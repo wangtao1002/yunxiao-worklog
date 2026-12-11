@@ -30,7 +30,7 @@
   }
 
   function onEsc(e) {
-    if (e.key === 'Escape' || e.key === 'Esc') {
+    if (!e.defaultPrevented && (e.key === 'Escape' || e.key === 'Esc')) {
       e.preventDefault();
       e.stopPropagation();
       closeOptions();
@@ -54,24 +54,13 @@
     const box = document.createElement('div');
     box.style.cssText = [
       'position:relative', 'width:min(96vw,1080px)', 'height:min(92vh,900px)',
-      'border-radius:16px', 'overflow:hidden', 'background:#fff',
+      'border-radius:16px', 'overflow:hidden',
       'box-shadow:0 24px 70px rgba(8,14,26,.42)'
     ].join(';');
 
-    const close = document.createElement('button');
-    close.type = 'button';
-    close.textContent = '✕';
-    close.title = '关闭设置（Esc）';
-    close.style.cssText = [
-      'position:absolute', 'top:10px', 'right:12px', 'z-index:2',
-      'width:30px', 'height:30px', 'border-radius:8px', 'cursor:pointer',
-      'border:1px solid rgba(127,127,127,.35)', 'background:rgba(255,255,255,.86)',
-      'color:#333', 'font-size:15px', 'line-height:1'
-    ].join(';');
-    close.addEventListener('click', closeOptions);
-
     const frame = document.createElement('iframe');
-    frame.style.cssText = 'width:100%;height:100%;border:0;display:block;background:transparent;';
+    frame.title = '云效工时统计 · 设置';
+    frame.style.cssText = 'width:100%;height:100%;border:0;display:block;color-scheme:light dark;';
     // srcdoc 才能保持同源：src=blob: 在部分浏览器里会被当成不同源，拿不到 contentDocument
     frame.srcdoc = NS.__optionsHtml || '<p>设置页未打包进来</p>';
 
@@ -91,6 +80,21 @@
           a.rel = 'noopener noreferrer';
         });
 
+        // 关闭按钮跟 iframe 内的设置页共用同一套主题。
+        const close = doc.createElement('button');
+        close.type = 'button';
+        close.className = 'btn';
+        close.textContent = '✕';
+        close.title = '关闭设置（Esc）';
+        close.setAttribute('aria-label', '关闭设置');
+        close.style.cssText = [
+          'position:fixed', 'top:10px', 'right:12px', 'z-index:2',
+          'width:30px', 'height:30px', 'padding:0', 'font-size:15px', 'line-height:1'
+        ].join(';');
+        close.addEventListener('click', closeOptions);
+        doc.body.insertBefore(close, doc.body.firstChild);
+        doc.addEventListener('keydown', onEsc);
+
         if (typeof NS.__optionsApp === 'function') NS.__optionsApp(win, doc);
       } catch (e) {
         warn(e);
@@ -98,7 +102,6 @@
     });
 
     box.appendChild(frame);
-    box.appendChild(close);
     host.appendChild(box);
     (document.body || document.documentElement).appendChild(host);
     document.addEventListener('keydown', onEsc, true);

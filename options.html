@@ -8,6 +8,7 @@
   *, *::before, *::after { box-sizing: border-box; }
 
   :root {
+    color-scheme: only light;
     --bg: #f4f6fa;
     --bg-soft: #edf1f8;
     --card: #ffffff;
@@ -27,6 +28,7 @@
 
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
+      color-scheme: only dark;
       --bg: #0e1118;
       --bg-soft: #151a24;
       --card: #161b25;
@@ -45,6 +47,7 @@
   }
 
   :root[data-theme="dark"] {
+    color-scheme: only dark;
     --bg: #0e1118;
     --bg-soft: #151a24;
     --card: #161b25;
@@ -60,8 +63,6 @@
     --ok: #4ecb8a;
     --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 12px 32px rgba(0, 0, 0, .35);
   }
-
-  html { color-scheme: light dark; }
 
   body {
     margin: 0;

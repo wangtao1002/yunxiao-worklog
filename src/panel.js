@@ -49,7 +49,7 @@
     '  --yxp-good:#0e9d68;--yxp-warn:#dd8400;--yxp-bad:#e04437;',
     '  --yxp-h0:#eef1f7;--yxp-h1:#d6e2ff;--yxp-h2:#a8c3ff;--yxp-h3:#6f9bff;--yxp-h4:#2f6bff;',
     '  --yxp-h4-text:#ffffff;--yxp-h3-text:#ffffff;',
-    '  --yxp-edit:#fff6e2;--yxp-fail:#ffe9e6;--yxp-scheme:light;',
+    '  --yxp-edit:#fff6e2;--yxp-fail:#ffe9e6;',
     '  font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;',
     '}',
     '@media (prefers-color-scheme:dark){',
@@ -61,7 +61,7 @@
     '    --yxp-good:#3fc08c;--yxp-warn:#f0a53a;--yxp-bad:#ff6b5c;',
     '    --yxp-h0:#232833;--yxp-h1:#25355a;--yxp-h2:#2f4a86;--yxp-h3:#3b62b8;--yxp-h4:#5b8cff;',
     '    --yxp-h4-text:#0d1220;--yxp-h3-text:#eaf0ff;',
-    '    --yxp-edit:#3a3018;--yxp-fail:#3d1f1c;--yxp-scheme:dark;',
+    '    --yxp-edit:#3a3018;--yxp-fail:#3d1f1c;',
     '  }',
     '}',
     // [data-theme] 显式覆盖，优先级高于系统偏好
@@ -73,7 +73,7 @@
     '  --yxp-good:#0e9d68;--yxp-warn:#dd8400;--yxp-bad:#e04437;',
     '  --yxp-h0:#eef1f7;--yxp-h1:#d6e2ff;--yxp-h2:#a8c3ff;--yxp-h3:#6f9bff;--yxp-h4:#2f6bff;',
     '  --yxp-h4-text:#ffffff;--yxp-h3-text:#ffffff;',
-    '  --yxp-edit:#fff6e2;--yxp-fail:#ffe9e6;--yxp-scheme:light;',
+    '  --yxp-edit:#fff6e2;--yxp-fail:#ffe9e6;',
     '}',
     ':host([data-theme="dark"]) .yxp-root{',
     '  --yxp-bg:#161a21;--yxp-bg-sub:#1d222b;--yxp-bg-soft:#1a1f27;',
@@ -83,7 +83,7 @@
     '  --yxp-good:#3fc08c;--yxp-warn:#f0a53a;--yxp-bad:#ff6b5c;',
     '  --yxp-h0:#232833;--yxp-h1:#25355a;--yxp-h2:#2f4a86;--yxp-h3:#3b62b8;--yxp-h4:#5b8cff;',
     '  --yxp-h4-text:#0d1220;--yxp-h3-text:#eaf0ff;',
-    '  --yxp-edit:#3a3018;--yxp-fail:#3d1f1c;--yxp-scheme:dark;',
+    '  --yxp-edit:#3a3018;--yxp-fail:#3d1f1c;',
     '}',
     '.yxp-hidden{display:none !important;}',
     '.yxp-root *{box-sizing:border-box;}',
@@ -256,8 +256,7 @@
     '  font-variant-numeric:tabular-nums;}',
     '.yxp-actinput:focus{outline:none;border-color:var(--yxp-primary);}',
     '.yxp-actinput.miss{border-color:var(--yxp-bad);color:var(--yxp-bad);font-weight:600;}',
-    // 原生日期框的日历图标跟 color-scheme 走，不跟面板主题变量走，暗色下要单独切
-    '.yxp-dateinput{width:120px;text-align:left;color-scheme:var(--yxp-scheme);}',
+    '.yxp-dateinput{width:120px;text-align:left;}',
     '.yxp-miss{color:var(--yxp-bad);font-weight:600;}',
     '.yxp-check{display:inline-flex;align-items:center;gap:5px;color:var(--yxp-text-dim);',
     '  font-size:12px;cursor:pointer;user-select:none;}',
@@ -435,10 +434,7 @@
   }
 
   function applyTheme() {
-    const theme = state.prefs && state.prefs.theme;
-    if (!refs.host) return;
-    if (theme === 'light' || theme === 'dark') refs.host.setAttribute('data-theme', theme);
-    else refs.host.removeAttribute('data-theme');
+    NS.ui.setTheme(refs.host, state.prefs && state.prefs.theme);
   }
 
   function lockScroll() {

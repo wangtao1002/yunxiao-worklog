@@ -32,7 +32,7 @@
 
   // 主色走靛蓝（indigo-blue），刻意避开云效自己的 #1890ff，保证插件有独立识别度
   const LIGHT_TOKENS = [
-    'color-scheme: light;',
+    'color-scheme: only light !important;',
     '--yx-bg:#f4f6fa;',
     '--yx-surface:#ffffff;',
     '--yx-surface-2:#eef1f7;',
@@ -47,6 +47,7 @@
     '--yx-ok:#1a9c62;',
     '--yx-warn:#c9781f;',
     '--yx-danger:#d34747;',
+    '--yx-on-danger:#ffffff;',
     '--yx-overlay:rgba(22,28,44,.42);',
     '--yx-radius:10px;',
     '--yx-radius-sm:7px;',
@@ -55,7 +56,7 @@
   ].join('');
 
   const DARK_TOKENS = [
-    'color-scheme: dark;',
+    'color-scheme: only dark !important;',
     '--yx-bg:#12151c;',
     '--yx-surface:#191d26;',
     '--yx-surface-2:#222836;',
@@ -70,6 +71,7 @@
     '--yx-ok:#33b87b;',
     '--yx-warn:#dda250;',
     '--yx-danger:#ef7069;',
+    '--yx-on-danger:#0e1220;',
     '--yx-overlay:rgba(5,8,14,.62);',
     '--yx-radius:10px;',
     '--yx-radius-sm:7px;',
@@ -95,7 +97,7 @@
   font-family:var(--yx-font);
   font-size:13px;
   line-height:1.5;
-  color:var(--yx-text);
+  color:var(--yx-text) !important; /* 与 color-scheme 一起覆盖 HOST_STYLE 的 all:initial */
   -webkit-font-smoothing:antialiased;
   text-rendering:optimizeLegibility;
 }
@@ -190,8 +192,8 @@ button,input,select,textarea{font:inherit;color:inherit;}
 .yx-btn:disabled,.yx-btn[disabled]{opacity:.45;cursor:not-allowed;transform:none;border-color:var(--yx-border-strong);color:var(--yx-text);background:var(--yx-surface);}
 .yx-btn.is-primary{background:var(--yx-accent);border-color:var(--yx-accent);color:var(--yx-on-accent);font-weight:600;}
 .yx-btn.is-primary:hover{background:var(--yx-accent-2);border-color:var(--yx-accent-2);color:var(--yx-on-accent);}
-.yx-btn.is-danger{background:var(--yx-danger);border-color:var(--yx-danger);color:#fff;font-weight:600;}
-.yx-btn.is-danger:hover{filter:brightness(1.08);background:var(--yx-danger);border-color:var(--yx-danger);color:#fff;}
+.yx-btn.is-danger{background:var(--yx-danger);border-color:var(--yx-danger);color:var(--yx-on-danger);font-weight:600;}
+.yx-btn.is-danger:hover{filter:brightness(1.08);background:var(--yx-danger);border-color:var(--yx-danger);color:var(--yx-on-danger);}
 .yx-btn.is-ghost{background:transparent;border-color:transparent;color:var(--yx-text-dim);}
 .yx-btn.is-ghost:hover{background:var(--yx-surface-2);color:var(--yx-accent);border-color:transparent;}
 .yx-btn.is-on{border-color:var(--yx-accent);color:var(--yx-accent);background:var(--yx-accent-soft);}

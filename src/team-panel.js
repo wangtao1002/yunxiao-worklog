@@ -216,6 +216,9 @@
       close();
     };
     document.addEventListener('keydown', refs.keydown, true);
+    NS.store.onChange(function (config) {
+      NS.ui.setTheme(refs.host, config.prefs.theme);
+    });
     state.mounted = true;
   }
 
@@ -997,6 +1000,8 @@
     render();
     try {
       const config = await NS.store.get();
+      if (!state.open || initSeq !== state.initSeq) return;
+      NS.ui.setTheme(refs.host, config.prefs.theme);
       const ctx = await NS.detect.context(true);
       if (!state.open || initSeq !== state.initSeq) return;
       if (!ctx || !ctx.orgId) throw new Error('无法识别当前组织');
@@ -1016,7 +1021,6 @@
       state.groups = groups;
       state.contacts = contacts;
       refs.org.textContent = current.orgName || current.orgId;
-      NS.ui.setTheme(refs.host, state.prefs.theme);
       if (!state.rangeKey || orgChanged) {
         const preset = U.rangePresets().filter(function (item) {
           return item.key === state.prefs.defaultRange;

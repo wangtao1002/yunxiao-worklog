@@ -39,6 +39,23 @@
     theme: 'auto'
   };
 
+  const DARK_TOKENS = [
+    '--yxwt-fg:#e6e8ee;',
+    '--yxwt-bar-bg:rgba(24,26,32,.94);',
+    '--yxwt-border:rgba(255,255,255,.16);',
+    '--yxwt-shadow:0 6px 20px rgba(0,0,0,.35);',
+    '--yxwt-drag-shadow:0 10px 28px rgba(0,0,0,.45);',
+    '--yxwt-muted:#aab4c4;',
+    '--yxwt-dim:#aab4c4;',
+    '--yxwt-accent:#8ba8ff;',
+    '--yxwt-accent-ink:#0d1220;',
+    '--yxwt-accent-soft:rgba(139,168,255,.16);',
+    '--yxwt-good:#3ddc97;',
+    '--yxwt-warn:#f5a524;',
+    '--yxwt-bad:#ff8275;',
+    '--yxwt-danger:#ff8275;'
+  ].join('');
+
   const CSS = [
     // 满宽条会盖住云效表格的横向滚动条、挡住点击，改成可拖拽的紧凑浮标：
     // 宽度按内容走，默认停在右下角，位置记在本地。
@@ -54,9 +71,9 @@
     '  -webkit-backdrop-filter:saturate(180%) blur(14px);',
     '  backdrop-filter:saturate(180%) blur(14px);',
     '  border:1px solid var(--yxwt-border,rgba(17,24,39,.12));',
-    '  box-shadow:0 6px 20px rgba(17,24,39,.14);',
+    '  box-shadow:var(--yxwt-shadow,0 6px 20px rgba(17,24,39,.14));',
     '}',
-    '.yxwt-sb.is-dragging{cursor:grabbing;box-shadow:0 10px 28px rgba(17,24,39,.22);}',
+    '.yxwt-sb.is-dragging{cursor:grabbing;box-shadow:var(--yxwt-drag-shadow,0 10px 28px rgba(17,24,39,.22));}',
     // 折叠态：只留一个小圆点，完全不挡页面
     '.yxwt-sb.is-mini{padding:0 4px 0 8px;gap:6px;}',
     '.yxwt-sb.is-mini .yxwt-sb__msg,.yxwt-sb.is-mini .yxwt-sb__btn{display:none;}',
@@ -90,7 +107,7 @@
     '  flex:0 0 auto;appearance:none;border:0;cursor:pointer;',
     '  height:22px;padding:0 10px;border-radius:6px;',
     '  font-family:inherit;font-size:12px;font-weight:600;',
-    '  color:#fff;background:var(--yxwt-accent,#2f6bff);',
+    '  color:var(--yxwt-accent-ink,#fff);background:var(--yxwt-accent,#2f6bff);',
     '  transition:filter .15s ease,transform .15s ease;',
     '}',
     '.yxwt-sb__btn:hover{filter:brightness(1.08);}',
@@ -115,31 +132,9 @@
     '  .yxwt-sb__msg{gap:10px;}',
     '}',
     '@media (prefers-color-scheme:dark){',
-    '  :host(:not([data-theme="light"])) .yxwt-sb{',
-    '    color:var(--yxwt-fg,#e6e8ee);',
-    '    background:var(--yxwt-bar-bg,rgba(24,26,32,.86));',
-    '    border-top-color:var(--yxwt-border,rgba(255,255,255,.12));',
-    '    box-shadow:0 -6px 20px rgba(0,0,0,.35);',
-    '  }',
-    '  :host(:not([data-theme="light"])) .yxwt-sb__k,',
-    '  :host(:not([data-theme="light"])) .yxwt-sb__text{color:var(--yxwt-muted,#9aa4b2);}',
-    '  :host(:not([data-theme="light"])) .yxwt-sb__v.is-good{color:var(--yxwt-good,#3ddc97);}',
-    '  :host(:not([data-theme="light"])) .yxwt-sb__v.is-warn{color:var(--yxwt-warn,#f5a524);}',
-    '  :host(:not([data-theme="light"])) .yxwt-sb__v.is-bad{color:var(--yxwt-bad,#ff6b5c);}',
-    '  :host(:not([data-theme="light"])) .yxwt-sb__text.is-error{color:var(--yxwt-danger,#ff6b6b);}',
+    '  :host(:not([data-theme="light"])) .yxwt-sb{' + DARK_TOKENS + '}',
     '}',
-    ':host([data-theme="dark"]) .yxwt-sb{',
-    '  color:var(--yxwt-fg,#e6e8ee);',
-    '  background:var(--yxwt-bar-bg,rgba(24,26,32,.86));',
-    '  border-top-color:var(--yxwt-border,rgba(255,255,255,.12));',
-    '  box-shadow:0 -6px 20px rgba(0,0,0,.35);',
-    '}',
-    ':host([data-theme="dark"]) .yxwt-sb__k,',
-    ':host([data-theme="dark"]) .yxwt-sb__text{color:var(--yxwt-muted,#9aa4b2);}',
-    ':host([data-theme="dark"]) .yxwt-sb__v.is-good{color:var(--yxwt-good,#3ddc97);}',
-    ':host([data-theme="dark"]) .yxwt-sb__v.is-warn{color:var(--yxwt-warn,#f5a524);}',
-    ':host([data-theme="dark"]) .yxwt-sb__v.is-bad{color:var(--yxwt-bad,#ff6b5c);}',
-    ':host([data-theme="dark"]) .yxwt-sb__text.is-error{color:var(--yxwt-danger,#ff6b6b);}'
+    ':host([data-theme="dark"]) .yxwt-sb{' + DARK_TOKENS + '}'
   ].join('\n');
 
   const HIDE_KEY = 'yxwt_sb_hidden';   // 本次会话内隐藏（sessionStorage，关标签页即失效）
@@ -435,12 +430,7 @@
 
   function applyTheme() {
     if (!state.host) return;
-    const theme = state.prefs ? state.prefs.theme : 'auto';
-    if (theme === 'dark' || theme === 'light') {
-      state.host.setAttribute('data-theme', theme);
-    } else {
-      state.host.removeAttribute('data-theme');
-    }
+    NS.ui.setTheme(state.host, state.prefs && state.prefs.theme);
   }
 
   /**
