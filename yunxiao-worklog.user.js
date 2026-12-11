@@ -5008,6 +5008,7 @@
   const CONCURRENCY = 3;
   const FINISH_PAD_DAYS = 90;
   const dailyInFlight = Object.create(null);
+  const memberInFlight = new Map();
 
   function fieldError(message) {
     const e = new Error(message);
@@ -5059,11 +5060,11 @@
     const ov = override || {};
     const ctx = await NS.detect.context();
     const orgId = String((ctx && ctx.orgId) || '');
-    const memberIds = Array.isArray(ov.memberIds)
-      ? ov.memberIds.slice()
-      : (orgId ? await NS.store.getMembers(orgId) : []);
-    const contacts = orgId ? await NS.store.getContacts(orgId) : {};
-    const fieldMap = await NS.detect.fieldMap();
+    const [memberIds, contacts, fieldMap] = await Promise.all([
+      Array.isArray(ov.memberIds) ? ov.memberIds.slice() : (orgId ? NS.store.getMembers(orgId) : []),
+      orgId ? NS.store.getContacts(orgId) : {},
+      NS.detect.fieldMap()
+    ]);
     if (!fieldMap) {
       throw fieldError('没探测到工时字段：云效里至少要有一个工作项，也可以到设置页手动指定字段 identifier。');
     }
@@ -5143,8 +5144,70 @@
     return hit;
   }
 
+  function fetchMember(scope, memberId, fieldId, start, end, signal, onProgress) {
+    if (signal) signal.throwIfAborted();
+    // 不同统计入口可共用同一成员的分页请求，归集和过滤仍由各自的区间快照处理。
+    const ctx = scope.ctx || {};
+    const key = JSON.stringify([ctx.orgId, ctx.userId, memberId, fieldId, start, end]);
+    let request = memberInFlight.get(key);
+    if (!request || request.controller.signal.aborted) {
+      const controller = new AbortController();
+      const listeners = new Set();
+      request = { controller: controller, listeners: listeners };
+      const current = request;
+      request.promise = Promise.resolve().then(function () {
+        controller.signal.throwIfAborted();
+        return NS.api.listWorkitems({
+          spaceType: 'User',
+          spaceIdentifier: memberId,
+          scope: 'personal',
+          category: '',
+          conditionGroups: [[
+            NS.api.cond.user('assignedTo', [memberId]),
+            NS.api.cond.dateBetween(fieldId, start, end)
+          ]],
+          orderBy: { fieldIdentifier: fieldId, order: 'desc', className: 'date', format: 'input' },
+          pageSize: 200,
+          maxPages: 20,
+          signal: controller.signal,
+          onProgress: function (loaded) {
+            listeners.forEach(function (listener) {
+              try { listener(loaded); } catch (e) { /* 一个入口的进度渲染不影响其它入口 */ }
+            });
+          }
+        });
+      }).finally(function () {
+        if (memberInFlight.get(key) === current) memberInFlight.delete(key);
+      });
+      memberInFlight.set(key, request);
+    }
+
+    return new Promise(function (resolve, reject) {
+      function release() {
+        request.listeners.delete(onProgress);
+        if (signal) signal.removeEventListener('abort', cancel);
+      }
+      function cancel() {
+        release();
+        // 切换区间只取消自己的等待，其它入口还在用时继续查。
+        if (!request.listeners.size) request.controller.abort();
+        reject(signal.reason);
+      }
+      request.listeners.add(onProgress);
+      if (signal) signal.addEventListener('abort', cancel, { once: true });
+      request.promise.then(function (result) {
+        release();
+        resolve(result);
+      }, function (error) {
+        release();
+        reject(error);
+      });
+    });
+  }
+
   async function fetchSnapshot(scope, opts) {
     const o = opts || {};
+    if (o.signal) o.signal.throwIfAborted();
     const start = String(o.start || '');
     const end = String(o.end || '');
     const dateBasis = o.dateBasis || 'planEnd';
@@ -5170,28 +5233,17 @@
     progress(done);
 
     const results = await U.pmap(members, function (m) {
-      return NS.api.listWorkitems({
-        spaceType: 'User',
-        spaceIdentifier: m.id,
-        scope: 'personal',
-        category: '',
-        conditionGroups: [[
-          NS.api.cond.user('assignedTo', [m.id]),
-          NS.api.cond.dateBetween(field.id, qStart, qEnd)
-        ]],
-        orderBy: { fieldIdentifier: field.id, order: 'desc', className: 'date', format: 'input' },
-        pageSize: 200,
-        maxPages: 20,
-        onProgress: function (loaded) {
-          loadedBy[m.id] = loaded || 0;
-          progress(done);
-        }
+      return fetchMember(scope, m.id, field.id, qStart, qEnd, o.signal, function (loaded) {
+        loadedBy[m.id] = loaded || 0;
+        progress(done);
       }).then(function (res) {
+        if (res && Array.isArray(res.items)) loadedBy[m.id] = res.items.length;
         done++;
         progress(done);
         return res;
       });
-    }, CONCURRENCY);
+    }, o.concurrency || CONCURRENCY);
+    if (o.signal) o.signal.throwIfAborted();
 
     const items = [];
     const seen = {};
@@ -9079,6 +9131,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
   const NS = (window.YXWT = window.YXWT || {});
   const U = NS.util;
   const HOST_ID = 'yxwt-team-host';
+  const QUERY_CONCURRENCY = 6;
   const CSS = [
     '.tmt-mask.yx-hide{display:none !important;}',
     '.tmt-panel{max-width:1200px;}',
@@ -9183,6 +9236,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
     memberSearch: '',
     initSeq: 0,
     reqSeq: 0,
+    loadController: null,
     scrollLock: null
   };
   const refs = {};
@@ -9296,8 +9350,10 @@ button,input,select,textarea{font:inherit;color:inherit;}
   function close() {
     if (!state.open) return;
     state.open = false;
-    state.reqSeq++;
+    cancelLoad();
     state.initSeq++;
+    state.loading = false;
+    state.progress = null;
     state.saving = false;
     state.importing = false;
     refs.mask.classList.add('yx-hide');
@@ -9305,7 +9361,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
   }
 
   function showOrgChanged() {
-    state.reqSeq++;
+    cancelLoad();
     state.initSeq++;
     state.loading = false;
     state.saving = false;
@@ -9319,6 +9375,14 @@ button,input,select,textarea{font:inherit;color:inherit;}
     state.error = '云效组织已切换，请重新打开小组统计以读取当前组织的小组。';
     refs.org.textContent = '组织已切换';
     render();
+  }
+
+  function cancelLoad() {
+    if (state.loadController) {
+      state.loadController.abort();
+      state.loadController = null;
+    }
+    return ++state.reqSeq;
   }
 
   async function ensureCurrentOrg(orgId, token) {
@@ -9369,7 +9433,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
     state.end = end;
     state.rangeKey = 'custom';
     if (!start || !end || start > end) {
-      state.reqSeq++;
+      cancelLoad();
       state.loading = false;
       state.scope = null;
       state.snapshot = null;
@@ -9529,7 +9593,6 @@ button,input,select,textarea{font:inherit;color:inherit;}
 			state.contacts = result.contacts
 			state.editingId = null
 			state.editIds = []
-			state.reqSeq++
 			state.scope = null
 			state.snapshot = null
 			state.error = ''
@@ -9762,14 +9825,17 @@ button,input,select,textarea{font:inherit;color:inherit;}
       if (!state.open || token !== state.initSeq) return;
       state.groups = groups;
       if (state.editingId === group.id) state.editingId = null;
-      if (selectedKey() !== before) {
-        state.reqSeq++;
+      const membersChanged = selectedKey() !== before;
+      if (membersChanged) {
+        cancelLoad();
+        state.loading = false;
+        state.progress = null;
         state.scope = null;
         state.snapshot = null;
         state.error = '';
       }
       render();
-      if (state.groups.length && selectedIds().length && selectedKey() !== before) load(true);
+      if (state.groups.length && selectedIds().length && membersChanged) load(true);
     } catch (error) {
       if (state.open && token === state.initSeq) toast('删除失败：' + errorText(error), 'error');
     }
@@ -9777,13 +9843,17 @@ button,input,select,textarea{font:inherit;color:inherit;}
 
   function renderFoot() {
     if (!refs.foot) return;
-    if (state.loading && state.progress) {
-      refs.foot.textContent = '正在查询 ' + state.progress.done + '/' + state.progress.total +
-        ' 位成员，已取 ' + state.progress.loaded + ' 条工作项…';
+    const snapshotTime = state.snapshot ? new Date(state.snapshot.savedAt).toLocaleString() : '';
+    if (state.loading) {
+      const progress = state.progress;
+      const detail = progress ? progress.done + '/' + progress.total +
+        ' 位成员，已取 ' + progress.loaded + ' 条工作项' : '小组成员工时';
+      refs.foot.textContent = '正在查询 ' + detail + '…' +
+        (snapshotTime ? ' 当前快照 ' + snapshotTime : '');
     } else if (state.rangeError) {
       refs.foot.textContent = '日期范围无效，未查询工时。';
     } else if (state.snapshot) {
-      refs.foot.textContent = '本地快照：' + new Date(state.snapshot.savedAt).toLocaleString() +
+      refs.foot.textContent = '本地快照：' + snapshotTime +
         ' · 小组配置仅保存在本机当前浏览器';
     } else {
       refs.foot.textContent = '小组配置仅保存在本机当前浏览器；没有自定义小组时不查询工时。';
@@ -9832,11 +9902,12 @@ button,input,select,textarea{font:inherit;color:inherit;}
     }
     if (state.error) {
       const failure = el('div', 'yx-card tmt-empty');
-      add(failure, el('strong', '', '统计未完成'), note(state.error), button('重新查询', function () {
+      const message = state.snapshot ? '刷新失败，显示上次结果' : '统计未完成';
+      add(failure, el('strong', '', message), note(state.error), button('重新查询', function () {
         load(false);
       }, 'is-primary'));
       add(report, failure);
-      return;
+      if (!state.snapshot) return;
     }
     if (!state.snapshot || !state.scope) {
       add(report, el('div', 'yx-card tmt-empty', '等待加载工时数据…'));
@@ -9977,8 +10048,8 @@ button,input,select,textarea{font:inherit;color:inherit;}
     return box;
   }
 
-  async function load(preferCache) {
-    const seq = ++state.reqSeq;
+  async function load(preferCache, verifiedContext) {
+    const seq = cancelLoad();
     const token = state.initSeq;
     const ids = selectedIds();
     if (!state.groups.length || !ids.length || !state.ctx || !state.ctx.orgId) {
@@ -9991,16 +10062,22 @@ button,input,select,textarea{font:inherit;color:inherit;}
       return;
     }
     if (state.rangeError || !state.start || !state.end || state.start > state.end) return;
+    const controller = new AbortController();
+    state.loadController = controller;
     state.loading = true;
     state.progress = null;
     state.error = '';
-    state.scope = null;
-    state.snapshot = null;
+    // 手动刷新的是同一区间，等待期间可继续看上次的结果。
+    if (preferCache) {
+      state.scope = null;
+      state.snapshot = null;
+    }
     renderFilters();
     renderReport();
     renderFoot();
     try {
-      if (!await ensureCurrentOrg(state.ctx.orgId, token)) return;
+      // 首次打开时已在读取小组配置后重新核验过身份。
+      if (verifiedContext !== state.ctx && !await ensureCurrentOrg(state.ctx.orgId, token)) return;
       if (seq !== state.reqSeq) return;
       const selfId = String(state.ctx.userId || '');
       const orgId = String(state.ctx.orgId);
@@ -10024,6 +10101,8 @@ button,input,select,textarea{font:inherit;color:inherit;}
       if (seq !== state.reqSeq || !state.open) return;
       if (!snapshot) {
         snapshot = await NS.rangeData.fetchSnapshot(scope, Object.assign({}, query, {
+          signal: controller.signal,
+          concurrency: QUERY_CONCURRENCY,
           onProgress: function (progress) {
             if (seq !== state.reqSeq || !state.open) return;
             state.progress = progress;
@@ -10039,6 +10118,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
       state.error = errorText(error);
     } finally {
       if (seq === state.reqSeq && state.open) {
+        state.loadController = null;
         state.loading = false;
         state.progress = null;
         renderFilters();
@@ -10078,8 +10158,9 @@ button,input,select,textarea{font:inherit;color:inherit;}
       if (!ctx || !ctx.orgId) throw new Error('无法识别当前组织');
       if (ctx.stale) throw new Error('当前组织身份暂不可验证，请稍后重试。');
       const orgChanged = previousOrgId !== String(ctx.orgId);
-      const groups = await NS.store.getGroups(ctx.orgId);
-      const contacts = await NS.store.getContacts(ctx.orgId);
+      const [groups, contacts] = await Promise.all([
+        NS.store.getGroups(ctx.orgId), NS.store.getContacts(ctx.orgId)
+      ]);
       const current = await NS.detect.context(true);
       if (!state.open || initSeq !== state.initSeq) return;
       if (current && current.stale) throw new Error('当前组织身份暂不可验证，请稍后重试。');
@@ -10104,7 +10185,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
       }
       state.editingId = null;
       render();
-      if (state.groups.length && selectedIds().length) load(true);
+      if (state.groups.length && selectedIds().length) load(true, current);
     } catch (error) {
       if (!state.open || initSeq !== state.initSeq) return;
       state.error = errorText(error);

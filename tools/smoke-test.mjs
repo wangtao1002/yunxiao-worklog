@@ -58,6 +58,7 @@ function makeChromeMock() {
 
 const sandbox = {
   console,
+  AbortController,
   setTimeout,
   clearTimeout,
   setInterval,
@@ -922,6 +923,57 @@ const partialSnapshot = await rangeData.fetchSnapshot(partialScope, {
 });
 eq('rangeData 成员失败项带 ID，避免同名成员误判小组完整性',
   partialSnapshot.memberErrors, [{ id: 'u-failed', name: '同名成员', error: '模拟加载失败' }]);
+
+const sharedQuery = { start: '2032-02-01', end: '2032-02-07', dateBasis: 'planEnd' };
+const sharedController = new AbortController();
+let sharedCalls = 0;
+let releaseMember;
+let memberSignal;
+api.listWorkitems = (query) => {
+  sharedCalls++;
+  memberSignal = query.signal;
+  return new Promise((resolve) => { releaseMember = resolve; });
+};
+const abandoned = rangeData.fetchSnapshot(dailyScope, { ...sharedQuery, signal: sharedController.signal })
+  .then(() => 'success', (error) => error.name);
+const remaining = rangeData.fetchSnapshot(dailyScope, sharedQuery);
+await Promise.resolve();
+eq('rangeData 同组织、成员、日期条件共用进行中的工作项请求', sharedCalls, 1);
+sharedController.abort();
+eq('rangeData 取消一个入口时保留其它入口的请求',
+  [await abandoned, memberSignal.aborted], ['AbortError', false]);
+releaseMember({ items: [], truncated: false });
+eq('rangeData 未取消的入口仍可保存完整区间快照', (await remaining).rows, []);
+
+sharedCalls = 0;
+api.listWorkitems = async () => {
+  sharedCalls++;
+  return { items: [], truncated: false };
+};
+const differentOrgScope = { ...dailyScope, ctx: { orgId: 'org-other' } };
+await Promise.all([
+  rangeData.fetchSnapshot(dailyScope, sharedQuery),
+  rangeData.fetchSnapshot(differentOrgScope, sharedQuery)
+]);
+eq('rangeData 不同组织的成员请求各自执行', sharedCalls, 2);
+
+const cancelledController = new AbortController();
+const cancelledQuery = { start: '2032-03-01', end: '2032-03-07', dateBasis: 'planEnd' };
+const cancelledMembers = [];
+api.listWorkitems = (query) => {
+  cancelledMembers.push(query.spaceIdentifier);
+  return new Promise((resolve, reject) => {
+    query.signal.addEventListener('abort', () => reject(query.signal.reason), { once: true });
+  });
+};
+const cancelledLoad = rangeData.fetchSnapshot(partialScope, {
+  ...cancelledQuery, signal: cancelledController.signal, concurrency: 1
+}).then(() => 'success', (error) => error.name);
+await Promise.resolve();
+cancelledController.abort();
+eq('rangeData 区间取消后停止排队成员并且不生成快照', [
+  await cancelledLoad, cancelledMembers, await rangeData.readSnapshot(partialScope, cancelledQuery)
+], ['AbortError', ['u-good'], null]);
 api.listWorkitems = originalListWorkitems;
 
 /* ------------------------------------------------------------------ *

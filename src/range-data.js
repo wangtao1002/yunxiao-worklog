@@ -9,6 +9,7 @@
   const CONCURRENCY = 3;
   const FINISH_PAD_DAYS = 90;
   const dailyInFlight = Object.create(null);
+  const memberInFlight = new Map();
 
   function fieldError(message) {
     const e = new Error(message);
@@ -60,11 +61,11 @@
     const ov = override || {};
     const ctx = await NS.detect.context();
     const orgId = String((ctx && ctx.orgId) || '');
-    const memberIds = Array.isArray(ov.memberIds)
-      ? ov.memberIds.slice()
-      : (orgId ? await NS.store.getMembers(orgId) : []);
-    const contacts = orgId ? await NS.store.getContacts(orgId) : {};
-    const fieldMap = await NS.detect.fieldMap();
+    const [memberIds, contacts, fieldMap] = await Promise.all([
+      Array.isArray(ov.memberIds) ? ov.memberIds.slice() : (orgId ? NS.store.getMembers(orgId) : []),
+      orgId ? NS.store.getContacts(orgId) : {},
+      NS.detect.fieldMap()
+    ]);
     if (!fieldMap) {
       throw fieldError('没探测到工时字段：云效里至少要有一个工作项，也可以到设置页手动指定字段 identifier。');
     }
@@ -144,8 +145,70 @@
     return hit;
   }
 
+  function fetchMember(scope, memberId, fieldId, start, end, signal, onProgress) {
+    if (signal) signal.throwIfAborted();
+    // 不同统计入口可共用同一成员的分页请求，归集和过滤仍由各自的区间快照处理。
+    const ctx = scope.ctx || {};
+    const key = JSON.stringify([ctx.orgId, ctx.userId, memberId, fieldId, start, end]);
+    let request = memberInFlight.get(key);
+    if (!request || request.controller.signal.aborted) {
+      const controller = new AbortController();
+      const listeners = new Set();
+      request = { controller: controller, listeners: listeners };
+      const current = request;
+      request.promise = Promise.resolve().then(function () {
+        controller.signal.throwIfAborted();
+        return NS.api.listWorkitems({
+          spaceType: 'User',
+          spaceIdentifier: memberId,
+          scope: 'personal',
+          category: '',
+          conditionGroups: [[
+            NS.api.cond.user('assignedTo', [memberId]),
+            NS.api.cond.dateBetween(fieldId, start, end)
+          ]],
+          orderBy: { fieldIdentifier: fieldId, order: 'desc', className: 'date', format: 'input' },
+          pageSize: 200,
+          maxPages: 20,
+          signal: controller.signal,
+          onProgress: function (loaded) {
+            listeners.forEach(function (listener) {
+              try { listener(loaded); } catch (e) { /* 一个入口的进度渲染不影响其它入口 */ }
+            });
+          }
+        });
+      }).finally(function () {
+        if (memberInFlight.get(key) === current) memberInFlight.delete(key);
+      });
+      memberInFlight.set(key, request);
+    }
+
+    return new Promise(function (resolve, reject) {
+      function release() {
+        request.listeners.delete(onProgress);
+        if (signal) signal.removeEventListener('abort', cancel);
+      }
+      function cancel() {
+        release();
+        // 切换区间只取消自己的等待，其它入口还在用时继续查。
+        if (!request.listeners.size) request.controller.abort();
+        reject(signal.reason);
+      }
+      request.listeners.add(onProgress);
+      if (signal) signal.addEventListener('abort', cancel, { once: true });
+      request.promise.then(function (result) {
+        release();
+        resolve(result);
+      }, function (error) {
+        release();
+        reject(error);
+      });
+    });
+  }
+
   async function fetchSnapshot(scope, opts) {
     const o = opts || {};
+    if (o.signal) o.signal.throwIfAborted();
     const start = String(o.start || '');
     const end = String(o.end || '');
     const dateBasis = o.dateBasis || 'planEnd';
@@ -171,28 +234,17 @@
     progress(done);
 
     const results = await U.pmap(members, function (m) {
-      return NS.api.listWorkitems({
-        spaceType: 'User',
-        spaceIdentifier: m.id,
-        scope: 'personal',
-        category: '',
-        conditionGroups: [[
-          NS.api.cond.user('assignedTo', [m.id]),
-          NS.api.cond.dateBetween(field.id, qStart, qEnd)
-        ]],
-        orderBy: { fieldIdentifier: field.id, order: 'desc', className: 'date', format: 'input' },
-        pageSize: 200,
-        maxPages: 20,
-        onProgress: function (loaded) {
-          loadedBy[m.id] = loaded || 0;
-          progress(done);
-        }
+      return fetchMember(scope, m.id, field.id, qStart, qEnd, o.signal, function (loaded) {
+        loadedBy[m.id] = loaded || 0;
+        progress(done);
       }).then(function (res) {
+        if (res && Array.isArray(res.items)) loadedBy[m.id] = res.items.length;
         done++;
         progress(done);
         return res;
       });
-    }, CONCURRENCY);
+    }, o.concurrency || CONCURRENCY);
+    if (o.signal) o.signal.throwIfAborted();
 
     const items = [];
     const seen = {};

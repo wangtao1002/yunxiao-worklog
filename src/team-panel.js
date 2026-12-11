@@ -8,6 +8,7 @@
   const NS = (window.YXWT = window.YXWT || {});
   const U = NS.util;
   const HOST_ID = 'yxwt-team-host';
+  const QUERY_CONCURRENCY = 6;
   const CSS = [
     '.tmt-mask.yx-hide{display:none !important;}',
     '.tmt-panel{max-width:1200px;}',
@@ -112,6 +113,7 @@
     memberSearch: '',
     initSeq: 0,
     reqSeq: 0,
+    loadController: null,
     scrollLock: null
   };
   const refs = {};
@@ -225,8 +227,10 @@
   function close() {
     if (!state.open) return;
     state.open = false;
-    state.reqSeq++;
+    cancelLoad();
     state.initSeq++;
+    state.loading = false;
+    state.progress = null;
     state.saving = false;
     state.importing = false;
     refs.mask.classList.add('yx-hide');
@@ -234,7 +238,7 @@
   }
 
   function showOrgChanged() {
-    state.reqSeq++;
+    cancelLoad();
     state.initSeq++;
     state.loading = false;
     state.saving = false;
@@ -248,6 +252,14 @@
     state.error = '云效组织已切换，请重新打开小组统计以读取当前组织的小组。';
     refs.org.textContent = '组织已切换';
     render();
+  }
+
+  function cancelLoad() {
+    if (state.loadController) {
+      state.loadController.abort();
+      state.loadController = null;
+    }
+    return ++state.reqSeq;
   }
 
   async function ensureCurrentOrg(orgId, token) {
@@ -298,7 +310,7 @@
     state.end = end;
     state.rangeKey = 'custom';
     if (!start || !end || start > end) {
-      state.reqSeq++;
+      cancelLoad();
       state.loading = false;
       state.scope = null;
       state.snapshot = null;
@@ -458,7 +470,6 @@
 			state.contacts = result.contacts
 			state.editingId = null
 			state.editIds = []
-			state.reqSeq++
 			state.scope = null
 			state.snapshot = null
 			state.error = ''
@@ -691,14 +702,17 @@
       if (!state.open || token !== state.initSeq) return;
       state.groups = groups;
       if (state.editingId === group.id) state.editingId = null;
-      if (selectedKey() !== before) {
-        state.reqSeq++;
+      const membersChanged = selectedKey() !== before;
+      if (membersChanged) {
+        cancelLoad();
+        state.loading = false;
+        state.progress = null;
         state.scope = null;
         state.snapshot = null;
         state.error = '';
       }
       render();
-      if (state.groups.length && selectedIds().length && selectedKey() !== before) load(true);
+      if (state.groups.length && selectedIds().length && membersChanged) load(true);
     } catch (error) {
       if (state.open && token === state.initSeq) toast('删除失败：' + errorText(error), 'error');
     }
@@ -706,13 +720,17 @@
 
   function renderFoot() {
     if (!refs.foot) return;
-    if (state.loading && state.progress) {
-      refs.foot.textContent = '正在查询 ' + state.progress.done + '/' + state.progress.total +
-        ' 位成员，已取 ' + state.progress.loaded + ' 条工作项…';
+    const snapshotTime = state.snapshot ? new Date(state.snapshot.savedAt).toLocaleString() : '';
+    if (state.loading) {
+      const progress = state.progress;
+      const detail = progress ? progress.done + '/' + progress.total +
+        ' 位成员，已取 ' + progress.loaded + ' 条工作项' : '小组成员工时';
+      refs.foot.textContent = '正在查询 ' + detail + '…' +
+        (snapshotTime ? ' 当前快照 ' + snapshotTime : '');
     } else if (state.rangeError) {
       refs.foot.textContent = '日期范围无效，未查询工时。';
     } else if (state.snapshot) {
-      refs.foot.textContent = '本地快照：' + new Date(state.snapshot.savedAt).toLocaleString() +
+      refs.foot.textContent = '本地快照：' + snapshotTime +
         ' · 小组配置仅保存在本机当前浏览器';
     } else {
       refs.foot.textContent = '小组配置仅保存在本机当前浏览器；没有自定义小组时不查询工时。';
@@ -761,11 +779,12 @@
     }
     if (state.error) {
       const failure = el('div', 'yx-card tmt-empty');
-      add(failure, el('strong', '', '统计未完成'), note(state.error), button('重新查询', function () {
+      const message = state.snapshot ? '刷新失败，显示上次结果' : '统计未完成';
+      add(failure, el('strong', '', message), note(state.error), button('重新查询', function () {
         load(false);
       }, 'is-primary'));
       add(report, failure);
-      return;
+      if (!state.snapshot) return;
     }
     if (!state.snapshot || !state.scope) {
       add(report, el('div', 'yx-card tmt-empty', '等待加载工时数据…'));
@@ -906,8 +925,8 @@
     return box;
   }
 
-  async function load(preferCache) {
-    const seq = ++state.reqSeq;
+  async function load(preferCache, verifiedContext) {
+    const seq = cancelLoad();
     const token = state.initSeq;
     const ids = selectedIds();
     if (!state.groups.length || !ids.length || !state.ctx || !state.ctx.orgId) {
@@ -920,16 +939,22 @@
       return;
     }
     if (state.rangeError || !state.start || !state.end || state.start > state.end) return;
+    const controller = new AbortController();
+    state.loadController = controller;
     state.loading = true;
     state.progress = null;
     state.error = '';
-    state.scope = null;
-    state.snapshot = null;
+    // 手动刷新的是同一区间，等待期间可继续看上次的结果。
+    if (preferCache) {
+      state.scope = null;
+      state.snapshot = null;
+    }
     renderFilters();
     renderReport();
     renderFoot();
     try {
-      if (!await ensureCurrentOrg(state.ctx.orgId, token)) return;
+      // 首次打开时已在读取小组配置后重新核验过身份。
+      if (verifiedContext !== state.ctx && !await ensureCurrentOrg(state.ctx.orgId, token)) return;
       if (seq !== state.reqSeq) return;
       const selfId = String(state.ctx.userId || '');
       const orgId = String(state.ctx.orgId);
@@ -953,6 +978,8 @@
       if (seq !== state.reqSeq || !state.open) return;
       if (!snapshot) {
         snapshot = await NS.rangeData.fetchSnapshot(scope, Object.assign({}, query, {
+          signal: controller.signal,
+          concurrency: QUERY_CONCURRENCY,
           onProgress: function (progress) {
             if (seq !== state.reqSeq || !state.open) return;
             state.progress = progress;
@@ -968,6 +995,7 @@
       state.error = errorText(error);
     } finally {
       if (seq === state.reqSeq && state.open) {
+        state.loadController = null;
         state.loading = false;
         state.progress = null;
         renderFilters();
@@ -1007,8 +1035,9 @@
       if (!ctx || !ctx.orgId) throw new Error('无法识别当前组织');
       if (ctx.stale) throw new Error('当前组织身份暂不可验证，请稍后重试。');
       const orgChanged = previousOrgId !== String(ctx.orgId);
-      const groups = await NS.store.getGroups(ctx.orgId);
-      const contacts = await NS.store.getContacts(ctx.orgId);
+      const [groups, contacts] = await Promise.all([
+        NS.store.getGroups(ctx.orgId), NS.store.getContacts(ctx.orgId)
+      ]);
       const current = await NS.detect.context(true);
       if (!state.open || initSeq !== state.initSeq) return;
       if (current && current.stale) throw new Error('当前组织身份暂不可验证，请稍后重试。');
@@ -1033,7 +1062,7 @@
       }
       state.editingId = null;
       render();
-      if (state.groups.length && selectedIds().length) load(true);
+      if (state.groups.length && selectedIds().length) load(true, current);
     } catch (error) {
       if (!state.open || initSeq !== state.initSeq) return;
       state.error = errorText(error);
