@@ -329,12 +329,19 @@ eq('util.isWeekend(周五)', util.isWeekend('2026-08-21'), false);
 // 注意：这里必须传字符串。smoke-test 在 vm 沙箱里跑，沙箱外造的 Date 对沙箱内的
 // `x instanceof Date` 是 false，rangePresets 会当没传参、退回「今天」，断言就随跑测的日子飘。
 const presets = util.rangePresets('2026-08-21');
-eq('util.rangePresets 共 8 个',
+eq('util.rangePresets 共 9 个',
   presets.map((p) => p.key),
-  ['today', 'yesterday', 'thisWeek', 'lastWeek', 'thisMonth', 'lastMonth', 'last7', 'last30']);
+  ['today', 'yesterday', 'thisWeek', 'lastWeek', 'nextWeek', 'thisMonth', 'lastMonth', 'last7', 'last30']);
 eq('util.rangePresets 本周 = 周一~周日',
   [presets[2].start, presets[2].end], ['2026-08-17', '2026-08-23']);
-eq('util.rangePresets 本月', [presets[4].start, presets[4].end], ['2026-08-01', '2026-08-31']);
+eq('util.rangePresets 下周 = 下周一~周日',
+  presets.find((p) => p.key === 'nextWeek'),
+  { key: 'nextWeek', label: '下周', start: '2026-08-24', end: '2026-08-30' });
+eq('util.rangePresets 周日计算跨年的下周',
+  util.rangePresets('2026-12-27').find((p) => p.key === 'nextWeek'),
+  { key: 'nextWeek', label: '下周', start: '2026-12-28', end: '2027-01-03' });
+const thisMonth = presets.find((p) => p.key === 'thisMonth');
+eq('util.rangePresets 本月', [thisMonth.start, thisMonth.end], ['2026-08-01', '2026-08-31']);
 ok('util.rangePresets 全是 YMD 字符串',
   presets.every((p) => /^\d{4}-\d{2}-\d{2}$/.test(p.start) && /^\d{4}-\d{2}-\d{2}$/.test(p.end)));
 eq('util.escapeHtml', util.escapeHtml('<a href="x">&\'</a>'),

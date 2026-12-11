@@ -122,12 +122,14 @@
     const y = addDays(t, -1);
     const ws = weekStart(t);
     const lws = addDays(ws, -7);
+    const nextWeekStart = addDays(ws, 7);
     const lm = new Date(t.getFullYear(), t.getMonth() - 1, 1);
     return [
       { key: 'today', label: '今天', start: toYMD(t), end: toYMD(t) },
       { key: 'yesterday', label: '昨天', start: toYMD(y), end: toYMD(y) },
       { key: 'thisWeek', label: '本周', start: toYMD(ws), end: toYMD(addDays(ws, 6)) },
       { key: 'lastWeek', label: '上周', start: toYMD(lws), end: toYMD(addDays(lws, 6)) },
+      { key: 'nextWeek', label: '下周', start: toYMD(nextWeekStart), end: toYMD(addDays(nextWeekStart, 6)) },
       { key: 'thisMonth', label: '本月', start: toYMD(monthStart(t)), end: toYMD(monthEnd(t)) },
       { key: 'lastMonth', label: '上月', start: toYMD(monthStart(lm)), end: toYMD(monthEnd(lm)) },
       { key: 'last7', label: '近7天', start: toYMD(addDays(t, -6)), end: toYMD(t) },
