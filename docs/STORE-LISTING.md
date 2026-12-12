@@ -64,11 +64,17 @@
 
 · 列表页合计条
   在工作项列表页底部常驻一条统计：共 N 条 · 预计 X h · 实际 Y h · 偏差 Z h。
-  按你当前视图的筛选条件全量拉取，不受页面分页限制，切换视图自动重算。
+  按设置中的默认时间范围和已选成员统计，可复用覆盖该范围的月度缓存。
 
 · 统计面板（快捷键 Alt+H）
   任务数 / 预计工时 / 实际工时 / 偏差 / 日均工时 / 逾期率，六个概览卡一屏看完。
-  时间范围支持今天、昨天、本周、上周、本月、上月、近 7 天、近 30 天与自定义区间。
+  时间范围支持今天、昨天、本周、上周、下周、本月、上月、近 7 天、近 30 天与自定义区间。
+  支持按任务状态多选，个人和小组统计、导出与合计条共用选择。切换状态无需重新查询。
+
+· 后台自动同步与断点续查
+  Chrome 运行期间每 15 分钟检查本月个人和小组工时，按需更新本地缓存。
+  同步默认开启，可在「设置 → 统计偏好」关闭。自动同步只读，依赖已有的云效登录会话。
+  手动查询可以暂停，暂停或中断后可从已完成的成员和分页继续查询。
 
 · 日历热力图
   按周排列，颜色深浅代表当日工时。工作日不足「每日标准工时」的格子会高亮描边，
@@ -78,7 +84,7 @@
   按项目 / 类别 / 状态 / 成员四个维度切换，横向条形图 + 数值排行。
 
 · 团队对比
-  把同事加入本地通讯录后可分人出数，看清团队的工时分布（受你自己的云效权限限制）。
+  按你在云效的访问权限查看成员工时。小组排名可在总工时和人均工时之间切换。
 
 · 导出日报周报
   一键复制 Markdown（按项目分组的表格 + 合计行，直接贴进日报），
@@ -100,9 +106,11 @@
 
 · 不收集、不上传、不共享任何数据，插件没有服务器。
 · 所有网络请求只发往 devops.aliyun.com，使用你浏览器中已有的登录状态，插件不接触账号密码。
-· 设置、字段映射缓存、通讯录、本人身份缓存与成员选择只保存在本机 chrome.storage.local，不同步、不上传，卸载即清除。
+· 设置、身份与字段映射、通讯录、成员与小组配置、工时快照和查询断点只保存在本机 chrome.storage.local。
+· 最多保留 12 份快照和 4 份断点。断点在查询开始 2 小时后失效，下次保存快照或断点时清理。
+· 「清除全部本地数据」和卸载扩展都会清除本地设置、快照和断点。
 · 没有分析埋点、没有远程配置、没有第三方 SDK、没有远程代码、没有广告。
-· 权限只申请 storage 与 devops.aliyun.com 单一域名，未申请 <all_urls>。
+· 申请 storage、alarms 和 devops.aliyun.com 单一域名的访问权限，未申请 <all_urls>。
 
 
 ■ 使用前提
@@ -117,7 +125,7 @@
 ## 4. 五条卖点（用于详情页要点 / 首图文案）
 
 1. **云效原生工时是 0，这里不是** —— 自动识别工时记在哪个自定义字段上，把散落的数字实时合计出来。
-2. **列表页底部常驻合计条** —— 按当前视图条件全量统计，不受分页限制，切视图自动重算。
+2. **列表页底部常驻合计条** —— 按设置中的默认时间范围统计，优先读取匹配的本地快照。
 3. **日历热力图一眼找出漏记的那天** —— 工作日不达标的格子高亮描边，不用再逐行核对。
 4. **日报周报一键导出** —— Markdown 直接贴进日报，CSV 带 BOM，Excel 打开不乱码。
 5. **零上传、零埋点、零依赖** —— 只连 devops.aliyun.com，数据全在本机；写回云效默认只预演，逐条确认。
@@ -131,14 +139,10 @@
 **中文：**
 
 ```
-本扩展程序的单一用途是：在阿里云云效（devops.aliyun.com）的工作项页面上，
-读取用户有权访问的工作项数据，计算并展示工时统计结果（合计、按日/项目/成员分组、逾期率），
-并支持将统计结果导出为 Markdown 或 CSV。
-
-所有功能都围绕这一个用途展开：列表页合计条、统计面板、日历热力图、分组统计与导出，
-都是同一份工时统计能力的不同呈现方式；可选的「批量补填工时」是在同一页面上，
-由用户逐条确认后把工时数值（预计工时 / 实际工时两个工时自定义字段）写回用户自己的工作项字段，
-仍属于工时统计与维护这一用途。
+本扩展用于统计和维护阿里云云效（devops.aliyun.com）的工作项工时。
+用户可在云效页面查看合计、每日分布和小组排名，导出 Markdown 或 CSV。
+后台自动同步只读取当前账号有权查看的数据，更新本月快照。暂停或中断的查询可从本地断点继续。
+只有用户主动开启写入并在面板确认更改后，才会写回工时或计划日期。
 
 本扩展程序不在其他任何网站上运行，不提供与工时统计无关的功能。
 ```
@@ -146,15 +150,11 @@
 **English:**
 
 ```
-The single purpose of this extension is to compute and display work-hour statistics for Alibaba Cloud
-DevOps (Yunxiao, devops.aliyun.com) work items that the signed-in user is already authorised to view,
-and to let the user export those statistics as Markdown or CSV.
-
-Every feature serves that one purpose: the list-page summary bar, the statistics panel, the calendar
-heatmap, the grouped breakdowns and the exports are all different presentations of the same work-hour
-computation. The optional "bulk fill actual hours" feature writes a work-hour value back to the user's
-own work-item field on the same site, item by item after explicit confirmation, which is part of
-maintaining those same work-hour records.
+The extension helps users track and maintain work hours on Alibaba Cloud DevOps (Yunxiao, devops.aliyun.com).
+It shows totals, daily breakdowns and group rankings and exports results as Markdown or CSV.
+Read-only background sync refreshes monthly snapshots using data the signed-in user may access.
+Local checkpoints let users resume interrupted queries. The extension writes hours or planned dates
+only when users enable writing and confirm their edits in the panel.
 
 The extension runs on no other website and offers no functionality unrelated to work-hour statistics.
 ```
@@ -170,38 +170,46 @@ The extension runs on no other website and offers no functionality unrelated to 
 **中文：**
 
 ```
-用于在本机保存五类数据，使用 chrome.storage.local（不使用 sync，不上传）：
-(1) 用户偏好设置：每日标准工时、默认时间范围、工时归集口径、主题、是否显示列表页合计条、写入模式开关，
-    以及运行时探测出的工时字段写入接口地址；
-(2) 工时字段映射缓存：本扩展在运行时探测出的当前组织工时字段与日期字段的 identifier 和名称。
-    不同组织的自定义字段 ID 不同且不可预知，必须探测后缓存，否则每次打开都要重新探测，既慢又会增加请求；
-(3) 本地通讯录：用户主动从当前视图导入的同事的用户 ID、显示名与头像地址，用于团队统计时选择统计对象。
-    云效没有可用的成员搜索接口，只能由用户按需在本地积累。头像地址仅作为元数据保存，界面一律显示
-    本地渲染的首字母占位块，不会向任何图片 CDN 发请求；
-(4) 本人身份缓存：当前登录用户自己的用户 ID、显示名、头像地址及所属组织的 ID 与名称，按组织分桶保存，
-    用于面板标题、「只看我」筛选，以及接口临时不可用时的降级回退；
-(5) 成员选择：用户在团队统计里勾选的同事用户 ID，按组织分桶保存。
-以上数据均不离开用户设备，卸载扩展程序即清除。
+扩展使用 chrome.storage.local 在本机保存统计所需的数据，不使用云端同步。
+(1) 偏好设置包含默认视图和日期范围、统计与排名口径、自动同步、显示和写入选项。
+(2) 用户和组织身份、工时及日期字段映射用于核对查询范围，避免反复探测字段。
+(3) 通讯录、已选成员和自定义小组按组织保存，供用户选择统计对象。
+(4) 最多保存 12 份完整快照，包含标准化工作项和更新时间。可在本地复用月快照计算较短区间的工时。
+(5) 最多保存 4 份断点，包含已取得的标准化工作项和成员、分页等查询进度，便于暂停或中断后续查。
+断点从查询开始起 2 小时后失效，过期记录在下次保存快照或断点时清理。
+「清除全部本地数据」和卸载扩展都会删除本地设置、快照和断点。
 ```
 
 **English:**
 
 ```
-Used to persist five kinds of data locally via chrome.storage.local (sync is not used, nothing is uploaded):
-(1) User preferences: daily target hours, default date range, date basis, theme, summary-bar toggle, write-mode
-    switch, and the write endpoint detected at runtime for the work-hour field;
-(2) Field-mapping cache: the identifiers and names of the work-hour and date fields detected at runtime for the
-    user's organisation. Custom field IDs differ per organisation and cannot be known in advance, so they must be
-    detected and cached — otherwise every session would repeat the detection requests;
-(3) A local contact list: user IDs, display names and avatar URLs of colleagues the user explicitly imported from
-    the current view, used to pick whose work hours to include in team statistics. Yunxiao offers no usable
-    member-search API, so this list is built up locally on demand. Avatar URLs are stored as metadata only — the UI
-    always renders a local initial-letter placeholder and never requests any image CDN;
-(4) Identity cache: the signed-in user's own user ID, display name and avatar URL, plus the ID and name of their
-    organisation, bucketed per organisation. Used for the panel header, the "only me" filter, and as a fallback
-    when the API is temporarily unavailable;
-(5) Member selection: the user IDs the user ticked for team statistics, bucketed per organisation.
-None of this data leaves the user's device; uninstalling the extension removes it.
+The extension uses chrome.storage.local to store data on the user's device without cloud sync.
+(1) Preferences include the default view and range, calculation and ranking settings, sync, display and write options.
+(2) User and organisation identity and field mappings verify the query scope and avoid repeated field detection.
+(3) Contacts, member selections and groups are stored by organisation for choosing whose hours to include.
+(4) Up to 12 complete snapshots contain normalised work items and refresh times. Monthly snapshots can supply shorter ranges.
+(5) Up to four checkpoints contain normalised work items and query progress by member and page, so interrupted queries can resume.
+Checkpoints expire two hours after a query starts. The next snapshot or checkpoint save removes expired records.
+Clearing all local data or uninstalling the extension deletes preferences, snapshots and checkpoints.
+```
+
+### `alarms`
+
+**中文：**
+
+```
+Chrome 运行期间，alarms 每 15 分钟唤醒后台服务。开启自动同步时，扩展检查个人和已配置小组的本月快照，
+按需更新，减少打开统计面板时的等待。浏览器启动和打开云效页面时也会检查。
+同步只读，默认开启，用户可在「设置 → 统计偏好 → 后台自动同步」关闭。
+```
+
+**English:**
+
+```
+Chrome uses the alarms API to wake the service worker every 15 minutes. When background sync is enabled,
+the extension checks the current month's personal and group snapshots and refreshes them as needed
+to reduce waiting time. It also checks at browser startup and when a Yunxiao page opens.
+Sync is read-only and enabled by default. Users can turn it off in Settings → Statistics preferences → Background sync.
 ```
 
 ### `host_permissions: https://devops.aliyun.com/*`
@@ -209,30 +217,24 @@ None of this data leaves the user's device; uninstalling the extension removes i
 **中文：**
 
 ```
-本扩展只在阿里云云效（devops.aliyun.com）上工作，需要该域名的访问权限才能：
-(1) 在云效工作项页面注入统计界面（列表页底部合计条与统计面板）；
-(2) 在该页面内以同源请求方式调用云效自身的工作项接口，读取用户已有权限查看的工作项数据
-    （标题、编号、状态、负责人、所属项目、计划/实际完成时间及工时自定义字段）来计算工时；
-(3) 在用户逐条确认后，把用户填写的工时数值（预计工时 / 实际工时两个工时自定义字段）
-    写回其本人的工作项字段。
-请求使用浏览器中已有的登录会话，扩展不读取也不存储任何登录凭据。
-权限范围严格限定为这一个域名，未申请 <all_urls> 或任何其他主机权限；
-没有该权限，扩展的全部功能都无法实现。
+扩展仅访问 devops.aliyun.com，在云效页面注入统计界面，使用已有登录会话读取用户有权查看的工作项。
+自动同步优先使用已打开的云效标签页。无可用页面时，后台服务只尝试调用该域名的身份和工作项列表接口。
+后台服务会先核验当前登录账号和组织与本地身份一致，并确认有可用的字段映射，再读取工作项。
+浏览器自行管理登录会话，扩展不读取或存储登录 Cookie。同步不会打开新标签页或写入云效。
+手动写回工时和计划日期须由用户开启写入并在面板确认变更。
 ```
 
 **English:**
 
 ```
-The extension works only on Alibaba Cloud DevOps (devops.aliyun.com) and needs access to that domain in order to:
-(1) inject its UI (the list-page summary bar and the statistics panel) into Yunxiao work-item pages;
-(2) call Yunxiao's own work-item endpoints as same-origin requests from those pages, reading the work items the
-    user is already authorised to see (title, number, status, assignee, project, planned/actual completion dates
-    and the work-hour custom fields) in order to compute the statistics;
-(3) write the user's entered work-hour values (the estimated-hours and actual-hours custom fields) back to the
-    user's own work items, after per-item confirmation.
-Requests rely on the browser session the user already has; the extension neither reads nor stores any credential.
-The scope is strictly limited to this single domain — <all_urls> and any other host permission are not requested.
-Without this permission none of the extension's functionality is possible.
+The extension injects its statistics UI into Yunxiao pages and uses the existing browser session
+to read authorised work items. Access is limited to devops.aliyun.com.
+Automatic sync first tries an open Yunxiao tab. If none is available, the service worker can call
+only the identity and work-item list endpoints on this domain. Before requesting work items,
+it checks that the signed-in account and organisation match the verified local identity and that
+field mappings are available. The browser manages the session. The extension never reads or stores
+login cookies. Sync never opens a tab or writes to Yunxiao. Writing hours or planned dates requires
+the user to enable writing and confirm the edits in the panel.
 ```
 
 ### 未申请的权限（如审核问到，可直接答复）
@@ -240,10 +242,8 @@ Without this permission none of the extension's functionality is possible.
 `tabs` / `activeTab` / `cookies` / `history` / `downloads` / `scripting` / `<all_urls>` 均未申请。
 
 - 导出文件通过页面内的 Blob + `a[download]` 完成，无需 `downloads` 权限。
-- service worker 只在用户点击工具栏图标时用 `chrome.tabs.sendMessage` / `reload` / `create`
-  操作**当前被点击的那个标签页**，这些方法本身不需要 `tabs` 权限；
-  判断该标签页是否为云效页面时读取的 `tab.url`，靠的是已授予的 `devops.aliyun.com` 主机权限
-  （非云效标签页读不到 URL，此时直接新开云效页面，不做任何探测）。
+- 后台服务用 `chrome.tabs.query` 查找已获主机权限的云效标签页，通过 `chrome.tabs.sendMessage` 通知其中一个页面同步。
+  同步不会创建或重载标签页。只有用户在非云效页面点击工具栏图标时才会通过 `chrome.tabs.create` 打开云效。
 - content script 通过 `manifest.json` 静态声明注入，因此不需要 `scripting` 权限。
 
 ---
@@ -260,7 +260,7 @@ Without this permission none of the extension's functionality is possible.
 | 是否收集位置信息 | 否 |
 | 是否收集网页浏览记录 | 否 |
 | 是否收集用户活动（点击流、鼠标位置等） | 否 |
-| 是否收集网站内容（文本、图片等） | 否（仅在用户本机内存中读取并展示，不传输、不留存到扩展之外） |
+| 是否收集网站内容（文本、图片等） | 否（标准化工作项保存在本机快照和查询断点中，不发送给开发者或第三方） |
 | 我不会将或使用用户数据用于与单项用途无关的目的 | ✅ 声明 |
 | 我不会将或使用用户数据来确定信誉度或用于放贷 | ✅ 声明 |
 | 我不会将用户数据出售给第三方 | ✅ 声明 |

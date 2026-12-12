@@ -419,6 +419,20 @@ button,input,select,textarea{font:inherit;color:inherit;}
 .yx-dlg-b strong,.yx-dlg-b b{color:var(--yx-text);}
 .yx-dlg-f{display:flex;justify-content:flex-end;gap:8px;padding:14px 18px 16px;}
 
+/* ---- 任务状态筛选 ---- */
+.yx-scope-trigger{max-width:190px;font-size:12px;padding-inline:10px;}
+.yx-scope-modes{width:100%;margin:4px 0 8px;}
+.yx-scope-modes button{flex:1;height:31px;padding-inline:4px;}
+.yx-scope-tools{margin:14px 0 6px;}
+.yx-scope-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:6px;}
+.yx-scope-list label{display:flex;gap:8px;align-items:center;padding:8px 10px;cursor:pointer;
+  color:var(--yx-text);border:1px solid var(--yx-border);border-radius:8px;overflow-wrap:anywhere;}
+.yx-scope-list label:hover,.yx-scope-list label:focus-within{border-color:var(--yx-accent);}
+.yx-scope-list label:has(:checked){background:var(--yx-accent-soft);border-color:var(--yx-accent);}
+.yx-scope-list input{margin:0;accent-color:var(--yx-accent);width:15px;height:15px;flex:none;}
+.yx-scope-list .yx-num{margin-left:auto;color:var(--yx-text-dim);font-size:12px;}
+.yx-scope-note{margin-top:12px;font-size:12px;}
+
 /* ---- 动效 ---- */
 @keyframes yx-spin{to{transform:rotate(360deg);}}
 @keyframes yx-fade{from{opacity:0;}to{opacity:1;}}
@@ -871,7 +885,8 @@ button,input,select,textarea{font:inherit;color:inherit;}
       });
 
       const body = h('div', { class: 'yx-dlg-b' });
-      appendChildren(body, o.body == null ? '' : o.body);
+      // 表单可随输入改变确认按钮的可用状态和文案。
+      appendChildren(body, typeof o.body === 'function' ? o.body(okBtn) : o.body);
 
       const dlg = h('div', {
         class: ['yx-dlg', danger ? 'is-danger' : ''],
@@ -922,7 +937,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
           // 不会让误触的回车触发不可撤销的写入。stopPropagation 是为了不把回车漏给云效页面。
           e.stopPropagation();
           const focused = r.activeElement || document.activeElement;
-          if (focused === okBtn) {
+          if (focused === okBtn && !okBtn.disabled) {
             e.preventDefault();
             done(true);
           }

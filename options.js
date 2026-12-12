@@ -60,7 +60,7 @@
   const BASIS_HINTS = {
     estimated: '按「预计工时」字段统计。适合排期驱动、靠计划工时管理进度的团队。',
     actual: '按「实际工时」字段统计。注意：云效里它是工时登记的累加值，团队没在用工时登记的话这一列会全是 0。',
-    both: '两个字段都要用。日均会显示两个数，未填提醒只要缺一个就标红；工作日偏差由“达标工时口径”单独控制。'
+    both: '日均会显示两个数。未填提醒优先突出预计工时，实际工时单独标注。工作日偏差由“达标工时口径”单独控制。'
   };
 
   const THEME_OPTIONS = [
@@ -312,16 +312,42 @@
     }
   }
 
+  function renderOrgTaskScopes(cfg) {
+    const wrap = $('orgTaskScopes');
+    wrap.textContent = '';
+    const stats = window.YXWT.stats;
+    Object.keys(cfg.prefs.taskScopeByOrg || {}).forEach(function (orgId) {
+      const ctx = cfg.contextByOrg[orgId];
+      const org = (ctx && ctx.orgName) || '组织 ' + orgId;
+      const scope = stats.taskScopeFor(cfg.prefs, orgId);
+      const reset = el('button', { class: 'btn sm', type: 'button', text: '恢复默认',
+        'aria-label': org + ' 恢复默认任务范围', onClick: async function () {
+          try {
+            await store.setTaskScope(orgId, null);
+            toast('已恢复默认任务范围', 'success');
+          } catch (error) {
+            toast('恢复失败：' + errText(error), 'error');
+          }
+        }
+      });
+      wrap.appendChild(el('div', { class: 'org-scope' }, [
+        el('span', { text: org + ' · ' + stats.taskScopeLabel(scope) }), reset
+      ]));
+    });
+  }
+
   function fillGeneral(cfg) {
     const p = cfg.prefs;
     $('dailyTargetHours').value = String(p.dailyTargetHours);
     $('dateBasis').value = p.dateBasis;
     $('taskScope').value = p.taskScope === 'completed' ? 'completed' : 'all';
+    renderOrgTaskScopes(cfg);
     $('workDiffBasis').value = p.workDiffBasis === 'estimated' || p.workDiffBasis === 'actual'
       ? p.workDiffBasis : 'max';
     $('workDiffBasisHint').textContent = WORK_DIFF_BASIS_HINTS[$('workDiffBasis').value] || '';
     $('defaultView').value = p.defaultView === 'team' ? 'team' : 'personal';
     $('defaultRange').value = p.defaultRange;
+    $('autoSync').checked = p.autoSync !== false;
     $('theme').value = p.theme;
     $('excludeCancelled').checked = !!p.excludeCancelled;
     $('hoursBasis').value = p.hoursBasis || 'estimated';
@@ -372,6 +398,13 @@
       savePrefs({ defaultRange: select.value, summaryBarItems: nextItems }).then(function (cfg) {
         if (!cfg) select.value = before.defaultRange || 'thisWeek';
         renderSummaryBarItems((cfg || state.cfg).prefs);
+      });
+    });
+    $('autoSync').addEventListener('change', function () {
+      const checkbox = this;
+      const enabled = checkbox.checked;
+      savePrefs({ autoSync: enabled }).then(function (cfg) {
+        if (!cfg && checkbox.checked === enabled) checkbox.checked = state.cfg.prefs.autoSync !== false;
       });
     });
     $('summaryBarItemsReset').addEventListener('click', function () {
@@ -779,7 +812,7 @@
     applyTheme(cfg.prefs.theme);
     if (!isEditingIn('#general')) {
       fillGeneral(cfg);
-    }
+    } else renderOrgTaskScopes(cfg);
     if (JSON.stringify(cfg.fieldMap || {}) !== state.fieldMapSig && !isEditingIn('#fieldmaps')) {
       renderFieldMaps(cfg);
     }

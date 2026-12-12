@@ -1,5 +1,5 @@
 /**
- * content.js —— 入口：消息通道 + 快捷键 + 合计条初始化。
+ * content.js —— 入口：消息通道、快捷键、合计条与本月缓存同步。
  * 顶层 try/catch 兜底：本插件任何异常都只写 console.warn，绝不影响云效自身。
  */
 (function () {
@@ -9,9 +9,9 @@
   const TOGGLE_MSG = 'YXWT_TOGGLE_PANEL';
   const REDETECT_MSG = 'YXWT_REDETECT_FIELDS';
 
-  function warn(e) {
+  function warn() {
     try {
-      console.warn('[云效工时统计]', e);
+      console.warn('[YXWT] 页面脚本异常');
     } catch (ignored) {
       // 控制台不可用时静默
     }
@@ -56,7 +56,7 @@
       const result = togglePanel();
       if (result && typeof result.catch === 'function') result.catch(warn);
     } catch (err) {
-      warn(err);
+      warn();
     }
   }
 
@@ -70,7 +70,7 @@
     try {
       if (typeof NS.detect.clearCache === 'function') NS.detect.clearCache();
     } catch (e) {
-      warn(e);
+      warn();
     }
     Promise.resolve()
       .then(function () { return NS.detect.fieldMap(true); })
@@ -78,7 +78,7 @@
         if (map) sendResponse({ ok: true, map: map });
         else sendResponse({ ok: false, error: '没探测到工时字段：云效里至少要有一个工作项' });
       }, function (e) {
-        warn(e);
+        warn();
         const m = (e && e.message) || String(e);
         sendResponse({ ok: false, error: m === 'YXWT_NOT_LOGGED_IN' ? '未登录云效或登录已过期' : m });
       });
@@ -86,13 +86,17 @@
 
   function onMessage(msg, sender, sendResponse) {
     if (!msg) return undefined;                              // 不是我们的消息，不占用响应通道
+    if (msg.type === 'YXWT_SYNC_MONTH' && sender && sender.id === chrome.runtime.id) {
+      sendResponse({ ok: startSync() });
+      return false;
+    }
     if (msg.type === REDETECT_MSG) {
       redetectFields(sendResponse);
       return true;                                           // 异步回响应，必须占住通道
     }
     if (msg.type !== TOGGLE_MSG) return undefined;
     function fail(error) {
-      warn(error);
+      warn();
       sendResponse({ ok: false, error: (error && error.message) || String(error) });
     }
     try {
@@ -114,7 +118,7 @@
         try {
           fn();
         } catch (e) {
-          warn(e);
+          warn();
         }
       }, { once: true });
       return;
@@ -125,11 +129,26 @@
   function initSummarybar() {
     const NS = ns();
     if (!NS || !NS.summarybar || typeof NS.summarybar.init !== 'function') {
-      warn('合计条模块未就绪');
+      console.warn('[YXWT] 合计条模块未就绪');
       return;
     }
     const r = NS.summarybar.init();
     if (r && typeof r.catch === 'function') r.catch(warn);
+  }
+
+  function startSync() {
+    const NS = ns();
+    if (!NS || !NS.rangeData || typeof NS.rangeData.syncCurrentMonth !== 'function') return false;
+    Promise.resolve().then(function () { return NS.rangeData.syncCurrentMonth(); }).catch(warn);
+    return true;
+  }
+
+  function initSync() {
+    const NS = ns();
+    if (!NS || !NS.rangeData || typeof NS.rangeData.syncCurrentMonth !== 'function') return;
+    // 首屏优先查询用户选择的区间。扩展由后台定时唤醒，油猴随页面存活。
+    setTimeout(startSync, 3000);
+    if (NS.__chromeShim) setInterval(startSync, NS.rangeData.SYNC_MINUTES * 60 * 1000);
   }
 
   try {
@@ -142,7 +161,8 @@
     document.addEventListener('keydown', onKeydown, true);
 
     whenReady(initSummarybar);
+    whenReady(initSync);
   } catch (e) {
-    warn(e);
+    warn();
   }
 })();

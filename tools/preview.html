@@ -49,16 +49,25 @@
 /* ---- chrome API 桩：内存版 storage ---- */
 (function () {
   const mem = {};
+  const listeners = new Set();
   const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
   window.chrome = {
     storage: {
       local: {
         get: () => Promise.resolve(clone(mem)),
-        set: (o) => { Object.assign(mem, clone(o)); return Promise.resolve(); },
+        set: (o) => {
+          const changes = {};
+          for (const k of Object.keys(o)) {
+            changes[k] = { oldValue: clone(mem[k]), newValue: clone(o[k]) };
+          }
+          Object.assign(mem, clone(o));
+          listeners.forEach(fn => fn(changes, 'local'));
+          return Promise.resolve();
+        },
         remove: (k) => { (Array.isArray(k) ? k : [k]).forEach((x) => delete mem[x]); return Promise.resolve(); },
         clear: () => { Object.keys(mem).forEach((k) => delete mem[k]); return Promise.resolve(); }
       },
-      onChanged: { addListener() {}, removeListener() {} }
+      onChanged: { addListener(fn) { listeners.add(fn); }, removeListener(fn) { listeners.delete(fn); } }
     },
     runtime: {
       onMessage: { addListener() {} },
@@ -77,9 +86,14 @@
 <script src="../src/detect.js"></script>
 <script src="../src/stats.js"></script>
 <script src="../src/team-stats.js"></script>
+<script src="../src/bonus.js"></script>
 <script src="../src/workcalendar.js"></script>
 <script src="../src/range-data.js"></script>
 <script src="../src/ui.js"></script>
+<script src="../src/task-scope.js"></script>
+<script src="../src/period.js"></script>
+<script src="../src/bonus-panel.js"></script>
+<script src="../src/display.js"></script>
 <script src="../src/member-source.js"></script>
 <script src="../src/panel.js"></script>
 <script src="../src/team-panel.js"></script>

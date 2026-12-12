@@ -30,6 +30,7 @@ function makeChromeMock() {
         get(keys, cb) {
           const out = keys === null || keys === undefined ? clone(store) : {};
           if (keys && typeof keys === 'string') out[keys] = clone(store[keys]);
+          if (Array.isArray(keys)) keys.forEach(k => { out[k] = clone(store[k]); });
           cb(out);
         },
         set(payload, cb) {
@@ -87,6 +88,7 @@ load('src/summary-items.js');
 load('src/workcalendar.js');
 load('src/stats.js');
 load('src/team-stats.js');
+load('src/bonus.js');
 load('src/store.js');
 // api.js 里有两个纯函数（viewFilterToGroups / normalizeViewSpace）必须被测到：
 // 视图筛选转换错了不会报错，只会静默返回 0 条，是最危险的一段。
@@ -144,16 +146,16 @@ const FIELD_MAP = {
 const ts = (y, m, d, hh) => new Date(y, m - 1, d, hh === undefined ? 10 : hh, 0, 0, 0).getTime();
 
 const P1 = { identifier: 'p1', name: '示例省机关', type: 'Project' };
-const P2 = { identifier: 'p2', name: '云食堂标准版', type: 'Project' };
+const P2 = { identifier: 'p2', name: '星帆演示工作台', type: 'Project' };
 const ME = { identifier: 'u-me', realName: '陈默', displayName: '陈默', avatar: 'https://a/1.png' };
 const OTHER = { identifier: 'u-2', realName: '李维', displayName: '李维', avatar: '' };
 
 // A：未完成、计划完成 08-20、预计 2h / 实际 1.5h
 const itemA = {
-  identifier: 'ida', serialNumber: 'HZFS-14', subject: '对接支付回调',
+  identifier: 'ida', serialNumber: 'DEMO-101', subject: '对接支付回调',
   gmtCreate: ts(2026, 8, 17), finishTime: null,
   categoryIdentifier: 'Task', category: { identifier: 'Task', name: '任务' },
-  status: { identifier: '100005', name: '待处理', stageId: 1 },
+  status: { identifier: '910001', name: '待处理', stageId: 1 },
   statusStage: { id: 1, name: '确认阶段' },
   spaceIdentifier: 'p1', space: P1, assignedTo: ME,
   customFields: [
@@ -167,10 +169,10 @@ const itemA = {
 
 // B：已完成但晚于计划完成日（08-21 计划，08-22 完成）→ 逾期；实际工时字段整条缺失 → 按 0
 const itemB = {
-  identifier: 'idb', serialNumber: 'HZFS-15', subject: '需求：报表导出, 含"引号"',
+  identifier: 'idb', serialNumber: 'DEMO-102', subject: '需求：报表导出, 含"引号"',
   gmtCreate: ts(2026, 8, 18), finishTime: ts(2026, 8, 22),
   categoryIdentifier: 'Req', category: { identifier: 'Req', name: '需求' },
-  status: { identifier: '100010', name: '已完成', stageId: 4 },
+  status: { identifier: '910003', name: '已完成', stageId: 4 },
   statusStage: { id: 4, name: '完成阶段' },
   spaceIdentifier: 'p2', space: P2, assignedTo: OTHER,
   customFields: [
@@ -181,19 +183,19 @@ const itemB = {
 
 // C：完全没有 customFields（云效无值时整条缺失）→ est/act/planEnd 全空
 const itemC = {
-  identifier: 'idc', serialNumber: 'HZFS-16', subject: '线上缺陷',
+  identifier: 'idc', serialNumber: 'DEMO-103', subject: '线上缺陷',
   gmtCreate: ts(2026, 8, 19), finishTime: null,
   categoryIdentifier: 'Bug', category: { identifier: 'Bug', name: '缺陷' },
-  status: { identifier: '100006', name: '处理中', stageId: 2 },
+  status: { identifier: '910004', name: '处理中', stageId: 2 },
   statusStage: { id: 2, name: '处理阶段' },
   spaceIdentifier: 'p1', space: P1, assignedTo: ME
 };
 
 // D：已取消，excludeCancelled 时必须被剔除
 const itemD = {
-  identifier: 'idd', serialNumber: 'HZFS-17', subject: '作废的任务',
+  identifier: 'idd', serialNumber: 'DEMO-104', subject: '作废的任务',
   finishTime: null, categoryIdentifier: 'Task', category: { identifier: 'Task', name: '任务' },
-  status: { identifier: '100099', name: '已取消', stageId: 4 },
+  status: { identifier: '910005', name: '已取消', stageId: 4 },
   statusStage: { id: 4, name: '完成阶段' },
   spaceIdentifier: 'p1', space: P1, assignedTo: ME,
   customFields: [
@@ -204,9 +206,9 @@ const itemD = {
 
 // E：已完成且按时（计划 08-21，实际 08-21）→ 不逾期
 const itemE = {
-  identifier: 'ide', serialNumber: 'HZFS-18', subject: '按时完成的任务',
+  identifier: 'ide', serialNumber: 'DEMO-105', subject: '按时完成的任务',
   finishTime: ts(2026, 8, 21), categoryIdentifier: 'Task', category: { identifier: 'Task', name: '任务' },
-  status: { identifier: '100010', name: '已完成', stageId: 4 },
+  status: { identifier: '910003', name: '已完成', stageId: 4 },
   statusStage: { id: 4, name: '完成阶段' },
   spaceIdentifier: 'p2', space: P2, assignedTo: OTHER,
   customFields: [
@@ -368,7 +370,7 @@ eq('normalize 剔除的正是已取消那条', rows.map((r) => r.id), ['ida', 'i
 
 const rA = rows[0], rB = rows[1], rC = rows[2], rE = rows[3];
 
-eq('A.sn', rA.sn, 'HZFS-14');
+eq('A.sn', rA.sn, 'DEMO-101');
 eq('A.project', rA.project, '示例省机关');
 eq('A.projectId', rA.projectId, 'p1');
 eq('A.category', rA.category, '任务');
@@ -401,6 +403,23 @@ eq('任务状态范围：全部任务保持原数据', stats.filterByTaskScope(r
   ['ida', 'idb', 'idc', 'ide']);
 eq('任务状态范围：仅已完成只认云效 finishTime', stats.filterByTaskScope(rows, 'completed').map((r) => r.id),
   ['idb', 'ide']);
+{
+  const statuses = ['开发完成', '已提测'];
+  const sample = stats.normalize([itemB, { ...itemA, status: { name: '开发完成' } },
+    { ...itemC, status: { name: '已提测' } }, { ...itemE, status: null }, itemD], FIELD_MAP, { excludeCancelled: true });
+  const picked = stats.filterByTaskScope(sample, statuses);
+  eq('指定状态按名称精确多选，保留原顺序，不要求实际完成时间', picked.map(r => r.id), ['ida', 'idc']);
+  eq('指定状态不把“开发完成”当成实际完成，不丢无状态的已完成任务',
+    stats.filterByTaskScope(sample, 'completed').map(r => r.id), ['idb', 'ide']);
+  eq('无状态可单独选中', stats.filterByTaskScope(sample, ['']).map(r => r.id), ['ide']);
+  eq('未命中与已排除的取消状态不会被加回', stats.filterByTaskScope(sample, ['完成', '已取消']), []);
+  eq('未排除时可单独统计取消', stats.filterByTaskScope(rowsAll, ['已取消']).map(r => r.id), ['idd']);
+  eq('选择状态未修改完整结果', stats.summarize(sample).count, 4);
+  eq('指定状态过滤后再统计工时', [stats.summarize(picked).est, stats.summarize(picked).act], [2, 1.5]);
+  eq('状态文案可识别无状态项', stats.taskScopeLabel(['', '已提测']), '(无状态)、已提测');
+  eq('旧用户保留完成时间筛选', stats.taskScopeFor({ taskScope: 'completed' }, 'org-a'), 'completed');
+  eq('无效配置回到默认范围', stats.taskScopeFor({ taskScopeByOrg: { a: [] } }, 'a'), 'all');
+}
 eq('达标工时口径：逐任务取预计/实际较大值后合计',
   stats.workHoursTotal([{ est: 6, act: 2 }, { est: 1, act: 5 }], 'max'), 11);
 eq('达标工时口径：可固定使用预计或实际', [
@@ -439,7 +458,7 @@ eq('summarize 浮点求和收敛到 2 位小数', fl.est, 0.3);
 
 const gp = stats.groupBy(rows, 'project');
 eq('groupBy(project) 组数', gp.length, 2);
-eq('groupBy(project) 按 est 降序', gp.map((g) => g.label), ['云食堂标准版', '示例省机关']);
+eq('groupBy(project) 按 est 降序', gp.map((g) => g.label), ['星帆演示工作台', '示例省机关']);
 eq('groupBy(project) p2 汇总', [gp[0].count, gp[0].est, gp[0].act], [2, 3.5, 0]);
 eq('groupBy(project) p1 汇总', [gp[1].count, gp[1].est, gp[1].act], [2, 2, 1.5]);
 eq('groupBy(project) key 用 projectId', gp.map((g) => g.key), ['p2', 'p1']);
@@ -489,6 +508,19 @@ eq('同一成员加入多个组时分别计入各组',
 eq('改按实际工时排名时顺序随口径改变',
   teamStats.aggregate(teamGroups, teamMembers, teamRows, { basis: 'act' }).groups.map((g) => [g.id, g.rank]),
   [['g-one', 1], ['g-three', 2], ['g-two', 3]]);
+
+const teamAverage = teamStats.aggregate(teamGroups, teamMembers, teamRows, { rankMode: 'average' });
+eq('按人均预计工时排名，含零工时成员，按展示值并列并保留总量',
+  teamAverage.groups.map((g) => [g.id, g.avgEst, g.est, g.rank]),
+  [['g-three', 5, 10, 1], ['g-two', 5, 5, 1], ['g-one', 2.67, 8, 3]]);
+eq('人均实际工时与预计工时分别排名，重复成员只计一次',
+  teamStats.aggregate([...teamGroups, { id: 'g-repeat', name: '四组', memberIds: ['u-b', 'u-c', 'u-c'] }],
+    teamMembers, teamRows, { rankMode: 'average', basis: 'act' }).groups.map((g) => [g.id, g.avgAct, g.rank]),
+  [['g-repeat', 3.5, 1], ['g-one', 3.33, 2], ['g-three', 1.5, 3], ['g-two', 0, 4]]);
+eq('成员失败、空组、未查询组不显示人均值或排名',
+  teamStats.aggregate([teamGroups[0], { id: 'empty', memberIds: [] }, { id: 'missing', memberIds: ['absent'] }],
+    teamMembers, teamRows, { rankMode: 'average', memberErrors: [{ id: 'u-b', error: '离线' }] })
+    .groups.map((g) => [g.avgAct, g.avgEst, g.rank]), Array(3).fill([null, null, null]));
 
 const teamTie = teamStats.aggregate([
   { id: 'tie-a', name: '甲组', memberIds: ['u-a'] },
@@ -670,8 +702,8 @@ ok('toMarkdown 表头按分组维度', mdLines[3].indexOf('| 项目 | 任务数 
 ok('toMarkdown 有合计行', md.indexOf('| **合计** | **4** | **5.5** | **1.5** |') > 0);
 // 默认带明细清单（日报/周报要看到具体做了什么，不能只有项目汇总）
 ok('toMarkdown 默认带明细段', md.indexOf('#### 明细') > 0);
-ok('toMarkdown 明细列出任务标题', md.indexOf('- HZFS-14 ') > 0, md.slice(-200));
-ok('toMarkdown 明细带状态与工时', /- HZFS-14 .+ — .+预计 /.test(md), 'no detail bits');
+ok('toMarkdown 明细列出任务标题', md.indexOf('- DEMO-101 ') > 0, md.slice(-200));
+ok('toMarkdown 明细带状态与工时', /- DEMO-101 .+ — .+预计 /.test(md), 'no detail bits');
 const mdNoDetail = stats.toMarkdown(rows, {
   groupKey: 'project', start: '2026-08-17', end: '2026-08-23', title: '本周工时', detail: false
 });
@@ -697,8 +729,53 @@ eq('store 默认 dryRun = true（首次使用必须是预演）', cfg0.prefs.dry
 eq('store 默认每日标准工时', cfg0.prefs.dailyTargetHours, 8);
 eq('store 默认归集口径', cfg0.prefs.dateBasis, 'planEnd');
 eq('store 默认统计全部任务', cfg0.prefs.taskScope, 'all');
+{
+  await Promise.all([store.setTaskScope('a', ['已提测', '已提测', '开发完成']),
+    store.setTaskScope('b', 'completed')]);
+  const prefs = await store.getPrefs();
+  eq('store 状态按组织保存，重名去重，无组织时只用默认值',
+    ['a', 'b', 'c', ''].map(org => stats.taskScopeFor(prefs, org)),
+    [['已提测', '开发完成'], 'completed', 'all', 'all']);
+  for (const [org, scope] of [['a', []], ['a', [false]], ['', 'completed']]) {
+    let rejected = false;
+    try { await store.setTaskScope(org, scope); } catch (e) { rejected = true; }
+    ok('store 拒绝空组织或无效状态选择 ' + JSON.stringify([org, scope]), rejected);
+  }
+  await store.setTaskScope('b', 'all');
+  const next = await store.getPrefs();
+  eq('其他组织恢复默认不干扰本组织', ['a', 'b'].map(org => stats.taskScopeChanged(prefs, next, org)), [false, true]);
+  await store.setTaskScope('a', null);
+  eq('恢复默认后清除对应组织的选择', (await store.getPrefs()).taskScopeByOrg, {});
+}
 eq('store 默认达标工时逐任务取较大值', cfg0.prefs.workDiffBasis, 'max');
 eq('store 默认时间范围', cfg0.prefs.defaultRange, 'thisWeek');
+{
+  const user = { orgId: 'org-range-a', userId: 'u-prefs' };
+  const read = (panel = 'team', ctx = user) => store.getPanelState(ctx, panel);
+  const range = { key: 'week:2026-12:1', start: '2026-12-01', end: '2026-12-06' };
+  eq('首次试算不预填总额', await read(), {});
+  await Promise.all([
+    store.setPanelState(user, 'team', { bonusCents: 120041 }),
+    store.setPanelState(user, 'team', { range, basis: 'act' }),
+    store.setPanelState(user, 'personal', { search: '示例', range: { key: 'today' } })
+  ]);
+  eq('并发保存筛选不覆盖已存总额', await read(), { bonusCents: 120041, range, basis: 'act' });
+  eq('个人关键词与小组日期互不覆盖', await read('personal'), { search: '示例', range: { key: 'today' } });
+  for (const ctx of [{ ...user, userId: 'other' }, { ...user, orgId: 'other' }, { ...user, stale: true }, {}]) {
+    eq('账号或组织切换、身份不可验证时不显示已存总额', await read('team', ctx), {});
+  }
+  for (const bonusCents of [-1, 2.3, Number.MAX_SAFE_INTEGER + 1]) {
+    let rejected = false;
+    try { await store.setPanelState(user, 'team', { bonusCents }); } catch { rejected = true; }
+    ok('拒绝非有效整数分 ' + bonusCents, rejected);
+  }
+  await store.setPanelState(user, 'team', { bonusCents: 0 });
+  eq('已保存零元和未保存有区别', (await read()).bonusCents, 0);
+  await store.setPanelState(user, 'team', { bonusCents: null });
+  eq('清除总额时保留日期和工时口径', await read(), { range, basis: 'act' });
+  await store.setPanelState(user, 'personal', { search: '' });
+  eq('清空搜索内容时保留日期', await read('personal'), { range: { key: 'today' } });
+}
 eq('store 旧配置默认打开个人统计', (await store.getPrefs()).defaultView, 'personal');
 await store.setPrefs({ defaultView: 'team' });
 eq('store 可从偏好读取小组默认视图', (await store.getPrefs()).defaultView, 'team');
@@ -980,6 +1057,134 @@ eq('rangeData 区间取消后停止排队成员并且不生成快照', [
 ], ['AbortError', ['u-good'], null]);
 api.listWorkitems = originalListWorkitems;
 
+// 月缓存只能覆盖相同身份、成员与口径，导出的子区间不额外占用快照名额。
+{
+  const scope = { ctx: { orgId: 'cache', userId: 'me' }, members: [{ id: 'me' }], fieldMap: FIELD_MAP };
+  const first = { start: '2030-02-01', end: '2030-02-28', dateBasis: 'planEnd' };
+  const second = { start: '2030-03-01', end: '2030-03-31', dateBasis: 'planEnd' };
+  const week = { ...first, start: '2030-02-22' };
+  const two = { ...week, end: '2030-03-05' };
+  const stamp = Date.now();
+  const key = (q) => rangeData.cacheKey(scope, q);
+  const rows = [{ id: 'a', date: first.start }, { id: 'b', date: week.start }, { id: 'c', date: first.end }];
+  const month = { ...first, savedAt: stamp, rows };
+  const derived = (q, sc = scope, snap = month) => rangeData.selectSnapshot({ [key(first)]: snap }, sc, q);
+  eq('月缓存复用区间含首尾且不返回区间外任务', derived(week).rows.map(r => r.id), ['b', 'c']);
+  eq('跨月缺一段不复用', derived(two), null);
+  eq('账号、成员、组织、字段与取消状态不可混用', [
+    derived(week, { ...scope, ctx: { ...scope.ctx, userId: 'other' } }),
+    derived(week, { ...scope, members: [{ id: 'other' }] }),
+    derived(week, { ...scope, ctx: { ...scope.ctx, orgId: 'other' } }),
+    derived(week, { ...scope, fieldMap: { ...FIELD_MAP, estimated: { id: 'new' } } }),
+    derived({ ...week, excludeCancelled: false }), derived({ ...week, dateBasis: 'planStart' })
+  ], Array(6).fill(null));
+  for (const patch of [{ truncated: true }, { memberErrors: [{ id: 'bad' }] }, { rows: [{ date: null }] }]) {
+    eq('不完整月快照或无法归集的行不能复用', derived(week, scope, { ...month, ...patch }), null);
+  }
+  await store.setRangeSnapshot(key(first), month);
+  await store.setRangeSnapshot(key(second), {
+    ...second, savedAt: stamp + 1, rows: [{ id: 'd', date: second.start }, { id: 'e', date: second.end }]
+  });
+  const across = await rangeData.loadSnapshot(scope, two);
+  eq('完整两个月直接取出跨月区间', [across.snapshot.rows.map(r => r.id), across.snapshot.savedAt],
+    [['b', 'c', 'd'], stamp]);
+  eq('派生区间不复制到本地', await store.getRangeSnapshot(key(two)), null);
+  await store.setRangeSnapshot(key(week), { ...week, savedAt: stamp - 1, rows: [] });
+  eq('新月数据替换过时的精确结果', (await rangeData.readSnapshot(scope, week)).rows.length, 2);
+  await store.setRangeSnapshot(key(week), { ...week, savedAt: stamp + 1, rows: [] });
+  eq('手动刷新后的精确结果优先于较早的月数据', (await rangeData.readSnapshot(scope, week)).rows.length, 0);
+}
+
+// 真实分页代码 + 模拟响应，暂停、网络错误与取消使用不同的恢复路径。
+{
+  const oldFetch = sandbox.fetch;
+  const scope = { ctx: { orgId: 'resume', userId: 'u-me' }, members: [{ id: 'u-me' }], fieldMap: FIELD_MAP };
+  const query = { start: '2026-08-01', end: '2026-08-31', dateBasis: 'planEnd' };
+  const key = rangeData.cacheKey(scope, query);
+  let items = Array.from({ length: 201 }, (_, i) => ({ ...itemA, identifier: 'row-' + i }));
+  const pages = [];
+  sandbox.fetch = makeFetchStub(() => {
+    const { toPage, pageSize } = sandbox.fetch.calls.at(-1).parsed;
+    pages.push(toPage);
+    return { json: { code: 200, totalCount: items.length, result: items.slice((toPage - 1) * pageSize, toPage * pageSize) } };
+  });
+  const pauseFirstPage = () => {
+    const ctrl = new AbortController();
+    return rangeData.loadSnapshot(scope, {
+      ...query, force: true, signal: ctrl.signal, onProgress: p => { if (p.loaded === 200) ctrl.abort('pause'); }
+    });
+  };
+  const resume = () => rangeData.loadSnapshot(scope, { ...query, force: true, resume: true });
+  const paused = await pauseFirstPage();
+  eq('第一页暂停不发第二页且不记为完整报表', [paused.paused, paused.progress.loaded, pages, await store.getRangeSnapshot(key)],
+    [true, 200, [1], null]);
+  const waiting = await rangeData.loadSnapshot(scope, { ...query, background: true, force: true });
+  eq('后台跳过用户手动暂停的同一区间', [waiting.paused, pages], [true, [1]]);
+  eq('重新打开保留暂停', (await rangeData.loadSnapshot(scope, query)).paused, true);
+  const done = await resume();
+  eq('续查只补未完成页并清理进度', [pages, done.snapshot.rows.length, !!(await store.getRangeProgress())[key]],
+    [[1, 2], 201, false]);
+  pages.length = 0;
+  await pauseFirstPage();
+  items.unshift({ ...itemA, identifier: 'insert' });
+  const moved = await resume();
+  eq('续查时分页边界变化会重新核对该成员', [pages, moved.snapshot.rows.length, moved.snapshot.rows[0].id],
+    [[1, 2, 1, 2], 202, 'insert']);
+  const rejected = await rangeData.loadSnapshot(scope, {
+    ...query, force: true, beforeSave() { throw new Error('身份变化'); }
+  }).then(() => false, () => true);
+  eq('提交前身份变化的结果不可续用', [rejected, !!(await store.getRangeProgress())[key]], [true, false]);
+  sandbox.fetch = makeFetchStub(() => ({ json: { code: 200, result: [], totalCount: 10 } }));
+  const broken = await rangeData.loadSnapshot(scope, { ...query, force: true });
+  eq('服务端数据不足时保留最近完整快照', [broken.paused, !!broken.error, broken.snapshot.rows.length], [true, true, 202]);
+  await store.set({ rangeProgress: { [key]: { startedAt: Date.now() - 7200001, records: {}, paused: true } } });
+  sandbox.fetch = makeFetchStub(() => ({ json: { code: 200, result: [], totalCount: 0 } }));
+  const expired = await rangeData.loadSnapshot(scope, { ...query, force: true });
+  eq('过期暂停不阻止查询，也不从旧断点继续', [expired.snapshot.rows.length, sandbox.fetch.calls[0].parsed.toPage], [0, 1]);
+  sandbox.fetch = oldFetch;
+}
+
+{
+  const query = { start: '2032-04-01', end: '2032-04-30' };
+  const key = rangeData.cacheKey(partialScope, query);
+  let fail = true;
+  const requests = [];
+  api.listWorkitems = async ({ spaceIdentifier: id }) => {
+    requests.push(id);
+    if (fail && id === 'u-failed') throw new Error('断线');
+    return { items: [{ ...itemA, identifier: id }] };
+  };
+  const partial = await rangeData.loadSnapshot(partialScope, query);
+  eq('一个成员失败时只保存断点并标记结果不完整',
+    [partial.paused, partial.progress.done, partial.snapshot.memberErrors.length, await store.getRangeSnapshot(key)],
+    [true, 1, 1, null]);
+  fail = false;
+  requests.length = 0;
+  const recovered = await rangeData.loadSnapshot(partialScope, { ...query, resume: true, force: true });
+  eq('断线后仅重查失败成员', [requests, recovered.snapshot.rows.length], [['u-failed'], 2]);
+  const ctrl = new AbortController();
+  let start;
+  const started = new Promise(resolve => { start = resolve; });
+  requests.length = 0;
+  api.listWorkitems = ({ spaceIdentifier, signal }) => new Promise((resolve, reject) => {
+    requests.push(spaceIdentifier);
+    signal.addEventListener('abort', () => reject(signal.reason));
+    start();
+  });
+  const auto = rangeData.loadSnapshot(partialScope, { ...query, background: true, force: true });
+  await started;
+  const manual = rangeData.loadSnapshot(partialScope, { ...query, force: true, signal: ctrl.signal });
+  await new Promise(resolve => setTimeout(resolve, 0));
+  ctrl.abort('pause');
+  const combined = await Promise.all([auto, manual]);
+  eq('前后台重叠查询共用一次请求，暂停保持生效', [
+    requests.length, combined.map(r => r.paused), (await store.getRangeProgress())[key].paused
+  ], [2, [true, true], true]);
+  await store.patchRangeSnapshots([{ id: 'u-good', est: 50 }]);
+  eq('写回作废旧断点', !!(await store.getRangeProgress())[key], false);
+  api.listWorkitems = originalListWorkitems;
+}
+
 /* ------------------------------------------------------------------ *
  * 10. api.viewFilterToGroups —— 视图筛选转换
  *     用例取自真实抓包（docs/API-VERIFY.md 第二节），错了会静默查不到数据
@@ -1050,12 +1255,14 @@ eq('viewFilter 标量 value 也接受',
  * 11. api.normalizeViewSpace —— 内置视图的 spaceIdentifier 是字面量 'system'
  * ------------------------------------------------------------------ */
 
+const currentUserId = 'a'.repeat(24);
+const customViewUserId = 'b'.repeat(24);
 eq('normalizeViewSpace: 内置视图 system -> 回落到当前用户',
-  api.normalizeViewSpace({ spaceType: 'User', spaceIdentifier: 'system', scope: 'personal' }, 'aabbccddeeff001122334455').spaceIdentifier,
-  'aabbccddeeff001122334455');
-eq('normalizeViewSpace: 自建视图的真实 24 位 id 原样保留',
-  api.normalizeViewSpace({ spaceType: 'User', spaceIdentifier: '61de3b64a96ac5d9b0cdbc7f' }, 'zz').spaceIdentifier,
-  '61de3b64a96ac5d9b0cdbc7f');
+  api.normalizeViewSpace({ spaceType: 'User', spaceIdentifier: 'system', scope: 'personal' }, currentUserId).spaceIdentifier,
+  currentUserId);
+eq('normalizeViewSpace: 自建视图的 24 位用户 ID 原样保留',
+  api.normalizeViewSpace({ spaceType: 'User', spaceIdentifier: customViewUserId }, 'zz').spaceIdentifier,
+  customViewUserId);
 eq('normalizeViewSpace: User 空间补 scope',
   api.normalizeViewSpace({ spaceType: 'User', spaceIdentifier: 'system' }, 'x').scope, 'personal');
 eq('normalizeViewSpace: 空 spaceIdentifier 也回落',
@@ -1072,8 +1279,8 @@ const F = (id, name, className, type) => ({
 const ids = (m) => [m.estimated && m.estimated.id, m.actual && m.actual.id,
   m.planStart && m.planStart.id, m.planEnd && m.planEnd.id];
 
-// 12.1 本组织真实字段集（实测抓包，见 docs/API-RESEARCH.md 第 3 节）
-const REAL_META = [
+// 12.1 按实测结构构造的示例字段集，见 docs/API-RESEARCH.md 第 3 节
+const SAMPLE_META = [
   F('workitemType', '工作项类型', 'workitemType', 'NativeField'),
   F('status', '状态', 'status', 'NativeField'),
   F('assignedTo', '负责人', 'user', 'NativeField'),
@@ -1081,15 +1288,15 @@ const REAL_META = [
   F('space', '归属项目', 'space', 'NativeField'),
   F('79', '计划开始时间', 'date'),
   F('80', '计划完成时间', 'date'),
-  F('101586', '预计工时', 'float'),
-  F('101587', '实际工时', 'float'),
+  F('900001', '预计工时', 'float'),
+  F('900002', '实际工时', 'float'),
   F('sumPlanedLaborHour', '预计工时汇总', 'auto'),
   F('sumActualLaborHour', '实际工时汇总', 'auto'),
   F('sprint', '迭代', 'sprint', 'Application')
 ];
-eq('matchFields 本组织真实字段集', ids(detect.matchFields(REAL_META)),
-  ['101586', '101587', '79', '80']);
-ok('matchFields 本组织字段集是高置信', detect.matchFields(REAL_META).lowConfidence === false);
+eq('matchFields 示例字段集', ids(detect.matchFields(SAMPLE_META)),
+  ['900001', '900002', '79', '80']);
+ok('matchFields 示例字段集是高置信', detect.matchFields(SAMPLE_META).lowConfidence === false);
 
 // 12.2 换一家企业：中文别名（预估/登记 + 计划开始日期/计划结束日期）
 eq('matchFields 中文别名（预估工时 / 登记工时）', ids(detect.matchFields([
@@ -1177,14 +1384,19 @@ eq('matchFields 退化路径认 integer', [
 ], ['800', '900']);
 
 // 12.15 describe 能出人话（设置页要展示给用户看）
-const desc = detect.describe(detect.matchFields(REAL_META));
-ok('describe 输出包含字段名与 id', desc.indexOf('预计工时') > 0 && desc.indexOf('101586') > 0, desc);
+const desc = detect.describe(detect.matchFields(SAMPLE_META));
+ok('describe 输出包含字段名与 id', desc.indexOf('预计工时') > 0 && desc.indexOf('900001') > 0, desc);
 
 /* ------------------------------------------------------------------ *
  * 13. api.saveWorkHours —— 工时写入的安全保证
  *     端点已在真实云效抓包实证：POST /workitem/workitem/time/estimate
  *     这是唯一能损坏用户云效数据的功能，每条保证都必须钉死
  * ------------------------------------------------------------------ */
+
+// 覆盖下方写入成功、接口失败、复核异常等路径。只统计调用次数，避免在测试输出中保留请求内容。
+let writeLogCount = 0;
+function countWriteLog() { writeLogCount++; }
+sandbox.console = { log: countWriteLog, warn: countWriteLog, info: countWriteLog, error: countWriteLog, debug: countWriteLog };
 
 function makeFetchStub(script) {
   const calls = [];
@@ -1568,6 +1780,8 @@ const formList = (body) => JSON.parse(decodeURIComponent(String(body).replace(/^
   ok('saveDateField 未登录时抛错', threw !== null);
 }
 
+sandbox.console = console;
+eq('工时和日期写入成功或失败均不向控制台输出详情', writeLogCount, 0);
 sandbox.fetch = () => Promise.reject(new Error('smoke-test 不联网'));
 
 /* ------------------------------------------------------------------ *
@@ -1731,7 +1945,7 @@ const mkKey = (over) => Object.assign(
 
 /* ---- background.js ---- */
 
-function makeBgSandbox() {
+function makeBgSandbox(withAlarms = false) {
   const rec = { created: [], sent: [], badge: [], title: [], optionsOpened: 0, reloaded: [] };
   const hooks = {};
   const box = {
@@ -1763,9 +1977,68 @@ function makeBgSandbox() {
     __hooks: hooks
   };
   box.window = box; box.self = box; box.globalThis = box;
+  if (withAlarms) {
+    box.AbortController = AbortController;
+    box.chrome.storage = makeChromeMock().storage;
+    box.chrome.alarms = {
+      onAlarm: { addListener(fn) { hooks.alarm = fn; } },
+      get: async () => undefined,
+      create: (name, opts) => { rec.alarm = { name, ...opts }; }
+    };
+    box.chrome.runtime.onStartup = { addListener(fn) { hooks.startup = fn; } };
+    box.chrome.tabs.query = async () => [];
+    box.importScripts = (...paths) => paths.forEach(file => {
+      vm.runInContext(readFileSync(path.join(ROOT, file), 'utf8'), box, { filename: file });
+    });
+  }
   vm.createContext(box);
   vm.runInContext(readFileSync(path.join(ROOT, 'background.js'), 'utf8'), box, { filename: 'background.js' });
   return box;
+}
+
+{
+  const bg = makeBgSandbox(true);
+  const { store, rangeData, api } = bg.YXWT;
+  const context = { orgId: 'sync-org', userId: 'me' };
+  const org = context.orgId;
+  await store.setContext(context);
+  await store.setFieldMap(org, FIELD_MAP);
+  await store.setGroups(org, [
+    { id: 'one', name: '第一组', memberIds: ['me', 'other'] },
+    { id: 'two', name: '第二组', memberIds: ['other'] }
+  ]);
+  let current = 'me';
+  bg.fetch = makeFetchStub(url => ({
+    json: url.endsWith('/me')
+      ? { code: 200, result: { user: { id: current }, sdkConfigs: { organizationId: org } } }
+      : { code: 200, result: [], totalCount: 0 }
+  }));
+  const requests = () => bg.fetch.calls.filter(call => call.parsed).map(call => call.parsed.spaceIdentifier);
+  const alarm = bg.__rec.alarm;
+  eq('扩展设置 15 分钟闹钟', alarm.periodInMinutes, 15);
+  await Promise.all([bg.__hooks.startup(), bg.__hooks.alarm(alarm)]);
+  eq('后台复用个人和重叠小组的成员查询', requests(), ['me', 'other']);
+  const snapshots = await store.getRangeSnapshots();
+  eq('后台为个人和小组各保存一份当月快照',
+    Object.values(snapshots).map(s => s.start), Array(2).fill(rangeData.currentMonthRange().start));
+  await bg.__hooks.alarm(alarm);
+  eq('新鲜月快照无需重查工作项', requests().length, 2);
+  for (const snap of Object.values(snapshots)) snap.savedAt -= 16 * 60000;
+  await store.set({ rangeSnapshots: snapshots });
+  current = 'different';
+  await bg.__hooks.alarm(alarm);
+  eq('账号变更时不在后台读取旧组织成员', requests().length, 2);
+  current = 'me';
+  await bg.__hooks.alarm(alarm);
+  eq('本月快照超过 15 分钟后重新查询', requests().length, 4);
+  eq('后台拒绝写请求', await api.req('/workitem/workitem/time', { method: 'POST' })
+    .then(() => false, error => error.code), 'YXWT_READ_ONLY');
+  ok('后台仅访问云效域名且不新开标签', bg.fetch.calls.every(call =>
+    call.url.startsWith('https://devops.aliyun.com/')) && bg.__rec.created.length === 0);
+  await store.setPrefs({ autoSync: false });
+  const count = bg.fetch.calls.length;
+  await bg.__hooks.alarm(alarm);
+  eq('关闭自动同步后闹钟不再请求身份或工作项', bg.fetch.calls.length, count);
 }
 
 {
@@ -1842,6 +2115,10 @@ function makeTabDom(spec) {
 }
 
 load('src/ui.js');
+load('src/task-scope.js');
+load('src/period.js');
+load('src/bonus-panel.js');
+load('src/display.js');
 load('src/panel.js');
 load('src/summarybar.js');
 const sb = YXWT.summarybar;
@@ -1880,7 +2157,8 @@ ok('options 保存任务状态范围和达标工时口径',
   optionsSource.includes('savePrefs({ taskScope: this.value })') &&
   optionsSource.includes('savePrefs({ workDiffBasis: this.value })'));
 ok('summarybar 对快照先按任务状态过滤，并用独立口径计算工作日偏差',
-  summarybarSource.includes('NS.stats.filterByTaskScope(snapshot.rows || [], prefs.taskScope)') &&
+  summarybarSource.includes('NS.stats.taskScopeFor(prefs, scope.ctx.orgId)') &&
+  summarybarSource.includes('NS.stats.filterByTaskScope(snapshot.rows || [], taskScope)') &&
   summarybarSource.includes('NS.stats.workHoursTotal(rows, prefs.workDiffBasis)'));
 ok('summarybar 自定义日均按统计展示口径选择预计、实际或两者',
   summarybarSource.includes("prefs.hoursBasis === 'actual' ? sum.avgPerDayAct : sum.avgPerDay") &&
@@ -1888,8 +2166,8 @@ ok('summarybar 自定义日均按统计展示口径选择预计、实际或两�
 
 const GROUPS = [
   { identifier: '29', name: '已完成', count: 2467 },
-  { identifier: '100011', name: '开发完成', count: 454 },
-  { identifier: '100005', name: '待处理', count: 25 },
+  { identifier: '910002', name: '开发完成', count: 454 },
+  { identifier: '910001', name: '待处理', count: 25 },
   { identifier: '30', name: '已修复', count: 27 }
 ];
 
@@ -1899,17 +2177,17 @@ const GROUPS = [
     { txt: '已完成2467' }, { txt: '开发完成454' }, { txt: '待处理25', on: true }, { txt: '已修复27' }
   ] }]);
   const p = sb._detectActiveGroup(GROUPS);
-  eq('分组检测：认出 aria-selected 的标签', p && p.identifier, '100005');
+  eq('分组检测：认出 aria-selected 的标签', p && p.identifier, '910001');
   eq('分组检测：带出分组名', p && p.name, '待处理');
 }
 
 // 15.2 转成 groupCondition，形状必须与云效实证一致
 {
   const c = sb._groupConditionOf({ identifier: 'status', className: 'status' },
-    { identifier: '100005', name: '待处理' });
+    { identifier: '910001', name: '待处理' });
   eq('groupCondition 形状与云效实证一致', c,
-    { fieldIdentifier: 'status', className: 'status', format: 'list', value: ['100005'], operator: 'EQUALS' });
-  eq('groupCondition 的 value 是 identifier 不是名字', c.value, ['100005']);
+    { fieldIdentifier: 'status', className: 'status', format: 'list', value: ['910001'], operator: 'EQUALS' });
+  eq('groupCondition 的 value 是 identifier 不是名字', c.value, ['910001']);
 }
 
 // 15.3 页面上别处的 tabs（详情抽屉「动态&评论 / 子项 / 工时」）不能被误判
@@ -1927,7 +2205,7 @@ const GROUPS = [
     { parent: 'group', tabs: [{ txt: '已完成2467' }, { txt: '待处理25', on: true }, { txt: '已修复27' }] }
   ]);
   eq('分组检测：多组 tabs 时挑名字对得上的那组',
-    (sb._detectActiveGroup(GROUPS) || {}).identifier, '100005');
+    (sb._detectActiveGroup(GROUPS) || {}).identifier, '910001');
 }
 
 // 15.4b 只有一个标签名碰巧撞上分组名（比如抽屉里恰好有个「已完成」tab）→ 不能认
@@ -1956,7 +2234,7 @@ const GROUPS = [
   const nodes = sandbox.document.querySelectorAll('[role="tab"]');
   nodes.forEach((n) => { n.getAttribute = () => null; });   // 模拟没有 aria
   eq('分组检测：aria 缺失时靠 class 兜底',
-    (sb._detectActiveGroup(GROUPS) || {}).identifier, '100005');
+    (sb._detectActiveGroup(GROUPS) || {}).identifier, '910001');
 }
 
 // 15.7 标签上的条数与后端对不上 → 说明认错了，宁可不筛也不给错数字
@@ -2160,6 +2438,7 @@ const GROUPS = [
 {
   const original = {
     h: YXWT.ui.h, mount: YXWT.ui.mount, icon: YXWT.ui.icon,
+    display: YXWT.display.open, bonus: YXWT.bonusPanel.create,
     createElement: sandbox.document.createElement,
     documentElement: sandbox.document.documentElement,
     body: sandbox.document.body,
@@ -2264,22 +2543,24 @@ const GROUPS = [
     ok('未建小组时独立模块显示创建入口',
       visibleText.includes('还没有自定义小组') && visibleText.includes('新建第一个小组'));
     eq('未建自定义小组时打开模块不请求成员工时', statsRequests, 0);
+    ok('空小组禁用试算和大屏', action('奖金试算').disabled && action('大屏模式').disabled);
     YXWT.teamPanel.close();
 
     await store.setGroups('org-empty-ui', [
-      { id: 'fold-a', name: '测试甲组', memberIds: ['fold-user-a'] },
+      { id: 'fold-a', name: '测试甲组', memberIds: ['fold-user-a', 'fold-user-c'] },
       { id: 'fold-b', name: '测试乙组', memberIds: ['fold-user-b'] }
     ]);
     const scope = {
-      ctx: { orgId: 'org-empty-ui' },
-      members: [{ id: 'fold-user-a', name: '甲成员' }, { id: 'fold-user-b', name: '乙成员' }],
+      ctx: { orgId: 'org-empty-ui', userId: 'u-me' },
+      members: [{ id: 'fold-user-a', name: '甲成员' }, { id: 'fold-user-b', name: '乙成员' }, { id: 'fold-user-c', name: '丙成员' }],
       fieldMap: { estimated: { id: 'fold-est' }, actual: { id: 'fold-act' } }
     };
     const snapshot = {
       savedAt: Date.now(), truncated: false, memberErrors: [],
       rows: [
-        { id: 'fold-task-a', assigneeId: 'fold-user-a', est: 6, act: 1 },
-        { id: 'fold-task-b', assigneeId: 'fold-user-b', est: 2, act: 8 }
+        { id: 'fold-task-a', assigneeId: 'fold-user-a', status: '开发完成', planEnd: '2026-12-18',
+          finishTime: '2026-12-16', est: 6, act: 1 },
+        { id: 'fold-task-b', assigneeId: 'fold-user-b', status: '测试中', est: 4, act: 8 }
       ]
     };
     rangeData.resolve = async () => scope;
@@ -2309,16 +2590,34 @@ const GROUPS = [
 		ok('点击成员姓名展开当前成员任务', !detail.hidden && detailText.includes('fold-task-a'))
 		ok('任务明细按 ID 隔离其他成员', !detailText.includes('fold-task-b'))
 		ok('明细任务数和预计实际工时与汇总一致', detailText.includes('1 条任务 · 预计 6h · 实际 1h'))
+		eq('成员任务明细在项目后显示计划完成时间', findAll(detail, node => node.tagName === 'TH')
+			.map(node => node.textContent), ['任务', '项目', '计划完成时间', '状态', '预计', '实际'])
+		eq('成员任务显示计划完成日期', findAll(detail, node => node.tagName === 'TD')[2].textContent, '2026-12-18')
 		eq('成员按钮展开状态正确', memberButton.getAttribute('aria-expanded'), 'true')
 		memberButton.onclick()
 		ok('再次点击姓名收起任务明细', detail.hidden)
 
     action('全部展开').onclick();
     eq('全部展开显示每组成员明细', cards().map(foldState), [['true', false], ['true', false]]);
+	const secondCard = cardByName('测试乙组')
+	findAll(secondCard, node => withClass(node, 'tmt-memberlink'))[0].onclick()
+	eq('旧快照的任务缺少计划完成日期时显示横线', findAll(secondCard, node => node.tagName === 'TD')[2].textContent, '—')
     action('全部收起').onclick();
     eq('全部收起隐藏每组成员明细', cards().map(foldState), [['false', true], ['false', true]]);
 
     cardControl(cardByName('测试甲组')).onclick();
+    eq('默认按小组总工时排名', action('总工时').getAttribute('aria-pressed'), 'true');
+    rangeData.resolve = async () => { statsRequests++; throw new Error('切换排名方式无需发起查询'); };
+    action('人均工时').onclick();
+    eq('切换人均工时后即时重排，保留展开状态', cards().map((card) => [cardName(card), ...foldState(card)]),
+      [['测试乙组', 'false', true], ['测试甲组', 'true', false]]);
+    eq('小组卡片显示两种人均工时', findAll(cardByName('测试甲组'), (node) => node.tagName === 'STRONG')
+      .map((node) => node.textContent), ['3h', '0.5h']);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    eq('记住小组排名方式', (await store.getPrefs()).teamRankMode, 'average');
+    action('总工时').onclick();
+    eq('切回总工时后排序恢复', cards().map(cardName), ['测试甲组', '测试乙组']);
+    eq('排名方式切换不触发查询', statsRequests, 0);
     const basis = findAll(root, (node) => node.tagName === 'SELECT' &&
       node.children.some((child) => child.textContent === '实际工时'))[0];
     basis.value = 'act';
@@ -2327,7 +2626,44 @@ const GROUPS = [
     eq('重新渲染后按小组保留展开状态',
       [foldState(cardByName('测试甲组')), foldState(cardByName('测试乙组'))],
       [['true', false], ['false', true]]);
+    const setScope = async scope => {
+      await store.setTaskScope('org-empty-ui', scope);
+      await new Promise(resolve => setTimeout(resolve, 0));
+    };
+    findAll(cardByName('测试甲组'), node => withClass(node, 'tmt-memberlink'))[0].onclick();
+    await setScope(['开发完成', '已提测']);
+    eq('小组状态多选后按匹配的任务重新排名', cards().map(cardName), ['测试甲组', '测试乙组']);
+    eq('切换状态保留小组及成员明细展开', [foldState(cards()[0]), findAll(cards()[0],
+      node => withClass(node, 'tmt-taskdetails'))[0].hidden], [['true', false], false]);
+    await setScope(['已提测']);
+    eq('筛选没有匹配任务时不显示全员零工时排名', cards().length, 0);
+    ok('筛选为空时不能将原有排名投到大屏', action('大屏模式').disabled);
+    await setScope(null);
+    eq('清除状态恢复原排名', cards().map(cardName), ['测试乙组', '测试甲组']);
+    eq('小组状态变更不触发查询', statsRequests, 0);
+
+    let plans = 0, trial, screen;
+    YXWT.bonusPanel.create = () => {
+      plans++;
+      return { render(host, data) { trial = data; } };
+    };
+    YXWT.display.open = data => {
+      screen = data;
+      return () => { screen = null; data.onClose(); };
+    };
+    action('奖金试算').onclick();
+    eq('奖金同分顺序以配置为准，独立于当前工时排名', trial.groups.map(g => g.name), ['测试甲组', '测试乙组']);
+    eq('奖金接收选中的工时字段', trial.basis, 'act');
+    await setScope(['开发完成']);
+    eq('试算按任务状态重算且包括零工时成员', trial.groups.map(g => g.act), [1, 0]);
+    action('大屏模式').onclick();
+    eq('大屏按筛选后的快照展示工时排名', [screen.rows.length, screen.summary.groups[0].act], [1, 1]);
+    ok('投屏前离开试算页且不传入试算方案', !('bonus' in screen) && cards().length === 2);
+    action('奖金试算').onclick();
+    eq('返回试算保留本次方案，不重新查询', [plans, statsRequests], [1, 0]);
     YXWT.teamPanel.close();
+    eq('关闭小组面板同步退出大屏', screen, null);
+    await store.setTaskScope('org-empty-ui', null);
   } catch (e) {
     ok('小组模块空状态与折叠交互可运行', false, e && e.message);
   } finally {
@@ -2335,6 +2671,8 @@ const GROUPS = [
     YXWT.ui.h = original.h;
     YXWT.ui.mount = original.mount;
     YXWT.ui.icon = original.icon;
+    YXWT.display.open = original.display;
+    YXWT.bonusPanel.create = original.bonus;
     sandbox.document.createElement = original.createElement;
     sandbox.document.documentElement = original.documentElement;
     sandbox.document.body = original.body;

@@ -1,7 +1,7 @@
 # 云效工时统计 —— 构建规格书（模块契约）
 
 面向 **Chrome 应用商店公开发布**。任何组织 id、用户 id、字段 id 都**必须运行时探测**，
-代码里出现 `101586` / `101587` / `61dbcd72...` 之类的硬编码即为不合格。
+代码中不得硬编码某个组织的用户、组织或字段标识。本文中的编号仅作示例。
 先读 `docs/API-RESEARCH.md`（实测接口文档），本文件只定义模块契约。
 
 ## 0. 全局约定
@@ -16,7 +16,7 @@
   })();
   ```
 - manifest 里的加载顺序（**依赖只能向前**）：
-  `util.js → summary-items.js → store.js → api.js → detect.js → stats.js → workcalendar.js → range-data.js → ui.js → panel.js → summarybar.js → content.js`
+  `util.js → summary-items.js → store.js → api.js → detect.js → stats.js → team-stats.js → workcalendar.js → range-data.js → ui.js → task-scope.js → member-source.js → panel.js → team-panel.js → summarybar.js → content.js`
 - 语言：界面中文。代码注释中文，只在不显而易见处写。
 - 缩进 2 空格，单引号，无分号结尾风格**不用**——统一**带分号**。
 - 严禁 `eval`、`innerHTML` 拼接用户数据（用 `textContent` 或 `escapeHtml`）。
@@ -65,6 +65,7 @@ const DEFAULTS = {
     dailyTargetHours: 8,
     dateBasis: 'planEnd',      // 'planEnd' | 'finishTime' | 'planStart'
     taskScope: 'all',          // 'all' | 'completed'，仅影响本地统计展示
+    taskScopeByOrg: {},        // 组织 ID 对应 'all' | 'completed' | 非空状态名数组，优先于 taskScope
     workDiffBasis: 'max',      // 'max' | 'estimated' | 'actual'，工作日目标偏差口径
     defaultView: 'personal', // 'personal' | 'team'
     defaultRange: 'thisWeek',
@@ -83,6 +84,7 @@ YXWT.store = {
   get(),                            // -> 完整配置（与 DEFAULTS 深合并）
   set(patch),                       // 浅合并顶层 key
   setPrefs(patch),                  // 合并 prefs
+  setTaskScope(orgId, scope),       // null 或与默认值相同则清除该组织的单独配置
   getFieldMap(orgId), setFieldMap(orgId, map),
   getContacts(orgId),               // -> {userId: {id,name,avatar}}
   addContacts(orgId, users),        // users: [{identifier|id, realName|displayName|name, avatar}]，去重合并
@@ -100,8 +102,8 @@ YXWT.store = {
 `FieldMap` 结构：
 ```js
 {
-  estimated: {id:'101586', name:'预计工时'} | null,
-  actual:    {id:'101587', name:'实际工时'} | null,
+  estimated: {id:'900001', name:'预计工时'} | null,
+  actual:    {id:'900002', name:'实际工时'} | null,
   planStart: {id:'79',     name:'计划开始时间'} | null,
   planEnd:   {id:'80',     name:'计划完成时间'} | null,
   detectedAt: 1787309149000,
@@ -225,7 +227,8 @@ YXWT.detect = {
 YXWT.stats = {
   normalize(items, fieldMap, opts),  // opts:{dateBasis, excludeCancelled}
   summarize(rows),
-  filterByTaskScope(rows, scope),    // scope:'all'|'completed'
+  taskScopeFor(prefs, orgId),        // 解析当前组织生效的统计范围
+  filterByTaskScope(rows, scope),    // 'all' | 'completed' | string[]，数组按状态名精确匹配任意项
   workHoursTotal(rows, basis),       // basis:'max'|'estimated'|'actual'
   groupBy(rows, key),
   byDay(rows, startYMD, endYMD, opts),
@@ -324,7 +327,8 @@ YXWT.panel = { toggle(), open(), close(), isOpen() };
 **顶栏**：标题「云效工时统计」+ 组织名 + 关闭按钮。
 
 **筛选行**：
-- 时间范围：预设按钮组（今天/昨天/本周/上周/本月/上月/近7天/近30天）+ 两个 date input 自定义
+- 日期栏显示今天、昨天、本月及月份选择，支持从当前月前 6 个月到后 3 个月。选月后可看整月或单独一周，周一至周日，按月界截断。原有周预设和滚动日期范围放在高级筛选中，保留起止日期自定义。
+- 个人和小组分别按组织及账号记忆上次选择的日期范围、个人任务搜索词和小组排序及归集口径。相对日期重新计算，超出可选范围的固定月和周回到默认区间。
 - 归集口径下拉：计划完成时间 / 实际完成时间 / 计划开始时间
 - 成员：默认「只看我」；点「+ 成员」展开通讯录多选（来自 `store.getContacts`），可在列表顶部按姓名或用户 ID 本地搜索。
   「从当前视图导入同事」扫描当前项目或视图查询结果的前 600 条工作项，将其中的 assignedTo 灌进通讯录，不自动勾选。
@@ -335,13 +339,12 @@ YXWT.panel = { toggle(), open(), close(), isOpen() };
 本周、本月再追加截止今日工时，以及“所选达标工时 − 截止今日工时”的偏差。两种目标偏差均为正数红色、负数绿色，0 使用普通颜色。
 原偏差为负显示绿色，正显示橙色；逾期率 >20% 显示红色。
 
-**未填工时告警**（`prefs.warnMissingEst`，默认开）：按 `hoursBasis` 检查预计、实际或两者，判据均为未取消且对应工时 `<= 0`
-（字段整条没值和明确填 0 都算，`row.estMissing` 只用于提示文案的措辞）。
-前置条件是「预计工时」字段已识别 —— 字段没识别时全表 est 都是 0，整套告警必须静默，
-否则会把字段映射问题误报成漏填。表现：概览上方一条警示（数字取**整个时间区间**，不随搜索/单日下钻变化）、
-第 7 张可点的「未填预计」卡（值随当前筛选）、明细行整行标红 + 左侧红条 + 默认置顶、
-明细工具条上「只看未填预计（N）」与「未填置顶」两个开关、列表页合计条上红色的「未填预计 N 条」。
-行内把预计工时补上后（尚未提交云效时也一样）标红与置顶立即消失，用 `effective()` 取值。
+**未填工时告警**（`prefs.warnMissingEst`，默认开）按展示口径与字段识别结果分别检查预计和实际。未取消任务的有效值（含本地草稿）小于或等于 0 时算未填。未识别的字段不提醒。
+顶部提醒条可按预计、实际或任一项未填筛选，双口径下优先标红缺预计的行，单独标注缺实际的单元格。页签按当前状态范围去重，明细内的提醒数字同时受搜索、日期和分组影响。
+
+**大屏模式**沿用打开时的统计范围，个人显示工时、未填任务数、趋势和状态，小组展示当前排名。关闭后恢复面板，投屏不显示奖金及个人明细。
+
+**奖金试算**按当前筛选后的小组人均工时排序，支持手动移动小组或组内名次。总额默认为空，选择组长并输入总额后按分试算。规则和限制见 README「奖金试算」。仅显式保存的总额按账号和组织保留在当前浏览器，可更新和清除。组长和手动排名关闭小组面板后清空。
 
 **日历热力图**：
 - 按周排列（周一起），每格显示日期 + 工时数
@@ -470,7 +473,7 @@ chrome.action.onClicked.addListener(async (tab) => {
   "background": {"service_worker": "background.js"},
   "content_scripts": [{
     "matches": ["https://devops.aliyun.com/*"],
-    "js": ["src/util.js","src/store.js","src/api.js","src/detect.js","src/stats.js","src/ui.js","src/panel.js","src/summarybar.js","src/content.js"],
+    "js": ["src/util.js","src/summary-items.js","src/store.js","src/api.js","src/detect.js","src/stats.js","src/team-stats.js","src/workcalendar.js","src/range-data.js","src/ui.js","src/task-scope.js","src/member-source.js","src/panel.js","src/team-panel.js","src/summarybar.js","src/content.js"],
     "run_at": "document_idle",
     "all_frames": false
   }],
@@ -486,7 +489,7 @@ chrome.action.onClicked.addListener(async (tab) => {
 1. `chrome://extensions` 加载 unpacked 无错误，云效页面控制台无 YXWT 报错。
 2. 打开云效工作项列表页，底部出现合计条且数字与页面列可核对。
 3. Alt+H 或点图标打开面板，默认展示「本周 · 只看我」的统计。
-4. 字段映射是探测出来的，代码里 grep 不到 `101586` / `101587`（文档除外）。
+4. 字段映射来自运行时探测，换一个组织后仍能识别该组织的字段。
 5. 团队模式下加 3 个同事，统计能分人出数。
 6. 导出的 CSV 用 Excel 打开不乱码；复制的 Markdown 能直接贴进日报。
 7. 写入默认 dry-run，确认弹窗里能看到每一条 `旧值 → 新值`。

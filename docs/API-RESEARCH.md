@@ -1,5 +1,6 @@
 # 云效 Projex 内部接口调研结果（实测，2026-08-21）
 
+> 接口结构来自实测。文中的标识、时间和业务数据为演示样例。
 > 全部接口均在 `https://devops.aliyun.com` 页面上下文中用 `fetch(..., {credentials:'include'})` 实测通过。
 > 无 CSRF header 要求。**必须在 content script 里同源发起**（popup / options 页面是 `chrome-extension://` 源，
 > 跨站 cookie 会被 SameSite 拦掉，不要在那里直接调）。
@@ -21,8 +22,8 @@ GET /uiless/api/sdk/users/me
 返回：
 ```json
 {"code":200,"success":true,"result":{
-  "user":{"id":"61de3b64a96ac5d9b0cdbc7f","email":"...","name":"陈默","avatarUrl":"https://..."},
-  "sdkConfigs":{"appUrl":"https://apps-devops.aliyun.com/category/all/detail/xxx?organitionId=61dbcd725356b19beeb1dc03", ...}
+  "user":{"id":"user-demo-01","email":"...","name":"陈默","avatarUrl":"https://..."},
+  "sdkConfigs":{"appUrl":"https://apps-devops.aliyun.com/category/all/detail/xxx?organitionId=org-demo-01", ...}
 }}
 ```
 - `result.user.id` → **userId**
@@ -107,26 +108,26 @@ Content-Type: application/json
 ### 2.1 工作项对象里有用的字段
 ```jsonc
 {
-  "identifier": "1eac18d5b338d59faa10d15744",   // 工作项 id（详情页 URL 用）
-  "serialNumber": "HZFS-14",                    // 人看的编号
+  "identifier": "workitem-demo-01",              // 工作项 id（详情页 URL 用）
+  "serialNumber": "DEMO-101",                    // 人看的编号
   "subject": "标题",
-  "gmtCreate": 1787305969000,                   // 毫秒时间戳
-  "gmtModified": 1787305980000,
+  "gmtCreate": 1704067200000,                    // 毫秒时间戳
+  "gmtModified": 1704153600000,
   "finishTime": null,                           // 实际完成时间，毫秒时间戳或 null
   "categoryIdentifier": "Task",                 // Task / Req / Bug / Risk
   "category": {"identifier":"Task","name":"任务"},
-  "status": {"identifier":"100005","name":"待处理", "stageId":1,
+  "status": {"identifier":"910001","name":"待处理", "stageId":1,
              "workflowStage":{"identifier":"1","name":"确认阶段","position":1}},
   "statusStage": {"id":1,"name":"确认阶段"},
-  "spaceIdentifier": "89f30684d41dc63ad3a4968cc2",
+  "spaceIdentifier": "project-demo-01",
   "space": {"identifier":"...","name":"示例省机关","type":"Project"},
   "assignedTo": {"identifier":"...","realName":"陈默","displayName":"陈默","avatar":"https://..."},
   "creator":    {"identifier":"...","realName":"孙岚", ...},
-  "workitemTypeIdentifier": "ba102e46bc6a8483d9b7f25c",
-  "parentIdentifier": "a058bbab00450408a53b33f30e",   // 可能为 null
+  "workitemTypeIdentifier": "type-demo-01",
+  "parentIdentifier": "workitem-demo-parent",   // 可能为 null
   "customFields": [
     {"fieldIdentifier":"80",    "fieldFormat":"input","fieldClassName":"date", "value":"2026-08-28 00:00:00"},
-    {"fieldIdentifier":"101586","fieldFormat":"input","fieldClassName":"float","value":"2"},
+    {"fieldIdentifier":"900001","fieldFormat":"input","fieldClassName":"float","value":"2"},
     {"fieldIdentifier":"workitem.tracker","fieldClassName":"user","objectValue":[ /* 用户对象数组 */ ]}
   ]
 }
@@ -166,14 +167,14 @@ GET /projex/api/workitem/workitem/field/{workitemIdentifier}?_input_charset=utf-
 | `space` | 归属项目 | space | list | NativeField |
 | `79` | 计划开始时间 | date | input | SystemCustomField |
 | `80` | 计划完成时间 | date | input | SystemCustomField |
-| **`101586`** | **预计工时** | **float** | input | SystemCustomField |
-| **`101587`** | **实际工时** | **float** | input | SystemCustomField |
+| **`900001`** | **预计工时** | **float** | input | SystemCustomField |
+| **`900002`** | **实际工时** | **float** | input | SystemCustomField |
 | `sumPlanedLaborHour` | 预计工时汇总 | auto | input | SystemCustomField |
 | `sumActualLaborHour` | 实际工时汇总 | auto | input | SystemCustomField |
 | `sprint` | 迭代 | sprint | list | Application |
 | `tag` | 标签 | tag | multiList | Application |
 
-⚠️ **`101586` / `101587` / `79` / `80` 是本组织的 id，别的企业不一样，绝对不能写死。**
+⚠️ 表中工时和日期字段 ID 仅作示例。不同组织的字段 ID 可能不同，必须动态探测。
 必须运行时按 `className ∈ {float, number}` + `displayName` 正则匹配来识别，并缓存。
 
 以下接口实测**不可用**，不要用：
@@ -190,18 +191,18 @@ GET /projex/api/workitem/view/{viewIdentifier}?_input_charset=utf-8
 返回：
 ```jsonc
 {"result":{
-  "identifier":"08400356a8e63eb206fad0bae4",
+  "identifier":"view-demo-01",
   "name":"我负责的-工时篇",
   "spaceType":"User","spaceIdentifier":"<userId>",
   "filter":"<JSON 字符串：二维数组，每项 {field:{...}, fieldIdentifier, operator, value, toValue}>",
-  "columns":"[\"subject\",\"status\",\"priority\",\"space\",\"101586\",\"101587\",\"80\"]",
+  "columns":"[\"subject\",\"status\",\"priority\",\"space\",\"900001\",\"900002\",\"80\"]",
   "groupBy":"{\"fieldIdentifier\":\"category\"}",
   "orderBy":"{\"fieldIdentifier\":\"80\",\"order\":\"desc\"}",
   "scope":"personal","type":"personalView","layout":"WorkitemViewType_list"
 }}
 ```
 `filter` 里 `value` 为空数组的条件表示"未启用"，要过滤掉。
-`filter` 项里的 `value` 元素形如 `{"label":"陈默","value":"61de3b64a96ac5d9b0cdbc7f"}`，
+`filter` 项里的 `value` 元素形如 `{"label":"陈默","value":"user-demo-01"}`，
 转成 list 接口的 `conditions` 时只取 `.value`（日期类的 `toValue` 也是 `{label,value}`，取 `.value`）。
 
 当前视图 id 来自 URL hash：`#viewIdentifier=xxxx`。
@@ -223,15 +224,11 @@ GET /projex/api/workitem/view/{viewIdentifier}?_input_charset=utf-8
 
 官方 OpenAPI 的等价能力（需要个人访问令牌，插件里没有，仅作参照）：
 `PUT /oapi/v1/projex/organizations/{orgId}/workitems/{id}`，body 里
-`updateWorkItemFields.customFieldValues = {"101587": "2"}`。
+`updateWorkItemFields.customFieldValues = {"900002": "2"}`。
 
 ---
 
-## 6. 本组织现状（用来解释「为什么必须自己做」）
-- 项目「工时」模块（`/projex/project/{id}/inventory`）显示：预估 0h / 登记 0h / 实登记人数 0-21。
-  说明本组织**没用云效原生工时登记**，原生工时统计和度量页永远是 0。
-- 真实工时记在自定义字段 `101586`（预计）/ `101587`（实际）上。
-- 实测数据：陈默 7 月 120 个任务 189.5h、8 月 77 个任务 95h；同组李维 8 月 24 个任务，
-  预计 116h / **实际 89h**（说明「实际工时」字段确实有人在用，不是死字段）。
-- 用户保存的视图日期条件全是写死的且大多过期（最久的停在 9 个月前），
-  这是插件要解决的核心痛点之一。
+## 6. 为什么要读取工作项字段
+
+组织可能把工时填在工作项的自定义字段里。即使原生工时登记页显示为零，工作项也可能已有预计和实际工时。
+插件需要先识别组织的工时字段，再按所选日期范围统计，避免沿用已过期的视图日期条件。

@@ -1,10 +1,9 @@
 /**
  * background service worker（SPEC 第 10 节）
  *
- * 职责只有两件：
  *   1. 点击工具栏图标 -> 通知当前云效标签页开关面板；不在云效页面就打开云效
  *   2. 首次安装打开设置页
- * 没有网络请求，没有埋点，不持有任何业务状态。
+ *   3. 定时刷新本月缓存，优先由一个已打开的云效页执行
  */
 'use strict';
 
@@ -17,6 +16,50 @@ function isYunxiaoUrl(url) {
 
 function hasTabId(tab) {
   return !!tab && typeof tab.id === 'number' && tab.id >= 0;
+}
+
+if (chrome.alarms) {
+  // 与页面共用身份校验、分页及快照逻辑。worker 没有 DOM，只执行只读同步。
+  self.window = self;
+  importScripts('src/util.js', 'src/store.js', 'src/api.js', 'src/stats.js', 'src/range-data.js');
+  const NS = self.YXWT;
+  const alarmName = 'yxwt-sync-month';
+  const periodInMinutes = NS.rangeData.SYNC_MINUTES;
+
+  async function syncMonth() {
+    if ((await NS.store.getPrefs()).autoSync === false) return;
+    const tabs = await chrome.tabs.query({ url: YX_PREFIX + '*' });
+    // 先用页面同源会话。有些浏览器限制扩展后台请求携带登录态。
+    for (const tab of tabs) {
+      if (!hasTabId(tab) || !isYunxiaoUrl(tab.url) || tab.discarded || tab.frozen) continue;
+      try {
+        const reply = await chrome.tabs.sendMessage(tab.id, { type: 'YXWT_SYNC_MONTH' });
+        if (reply && reply.ok) return;
+      } catch (e) {
+        // 刚关闭、尚未注入或仍在运行旧版脚本的页面不能接收消息。
+      }
+    }
+    await NS.rangeData.syncCurrentMonth();
+  }
+
+  function wake() {
+    return syncMonth().catch(function () {
+      console.warn('[YXWT] 后台同步未完成');
+    });
+  }
+
+  chrome.runtime.onStartup.addListener(wake);
+  chrome.alarms.onAlarm.addListener(function (alarm) {
+    if (alarm.name === alarmName) return wake();
+  });
+  // worker 可随时重启。只补缺失或周期不符的闹钟，避免每次唤醒都推迟下一次同步。
+  chrome.alarms.get(alarmName).then(function (alarm) {
+    if (!alarm || alarm.periodInMinutes !== periodInMinutes) {
+      return chrome.alarms.create(alarmName, { periodInMinutes: periodInMinutes });
+    }
+  }).catch(function () {
+    console.warn('[YXWT] 无法设置后台同步');
+  });
 }
 
 const HINT_TITLE = '插件已更新，请刷新这个云效页面（F5）后再点';
@@ -32,7 +75,7 @@ async function hintReload(tabId) {
     await chrome.action.setBadgeBackgroundColor({ tabId: tabId, color: '#dd8400' });
     await chrome.action.setTitle({ tabId: tabId, title: HINT_TITLE });
   } catch (e) {
-    console.warn('[YXWT] 设置提示徽标失败：', e);
+    console.warn('[YXWT] 设置提示徽标失败');
     return;
   }
   setTimeout(function () {
@@ -58,7 +101,7 @@ chrome.action.onClicked.addListener(async function (tab) {
       await hintReload(tab.id);
     }
   } catch (e) {
-    console.warn('[YXWT] 处理图标点击失败：', e);
+    console.warn('[YXWT] 处理图标点击失败');
   }
 });
 
@@ -89,11 +132,11 @@ chrome.runtime.onInstalled.addListener(function (details) {
   try {
     const ret = chrome.runtime.openOptionsPage();
     if (ret && typeof ret.catch === 'function') {
-      ret.catch(function (e) {
-        console.warn('[YXWT] 打开设置页失败：', e);
+      ret.catch(function () {
+        console.warn('[YXWT] 打开设置页失败');
       });
     }
   } catch (e) {
-    console.warn('[YXWT] 打开设置页失败：', e);
+    console.warn('[YXWT] 打开设置页失败');
   }
 });

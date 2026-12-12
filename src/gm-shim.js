@@ -27,7 +27,7 @@
       const obj = typeof raw === 'string' ? JSON.parse(raw) : raw;
       return obj && typeof obj === 'object' ? obj : {};
     } catch (e) {
-      warn(e);
+      warn();
       return {};
     }
   }
@@ -38,9 +38,9 @@
     GM_setValue(KEY, JSON.stringify(obj || {}));
   }
 
-  function warn(e) {
+  function warn() {
     try {
-      console.warn('[云效工时统计]', e);
+      console.warn('[YXWT] 油猴存储或消息处理异常');
     } catch (ignored) {
       // 控制台不可用时静默
     }
@@ -63,7 +63,7 @@
       try {
         fn(changes, 'local');
       } catch (e) {
-        warn(e);
+        warn();
       }
     });
   }
@@ -140,7 +140,7 @@
           prev = oldValue ? JSON.parse(oldValue) : {};
           next = newValue ? JSON.parse(newValue) : {};
         } catch (e) {
-          warn(e);
+          warn();
         }
         const changes = {};
         const keys = Object.keys(prev).concat(Object.keys(next));
@@ -153,7 +153,7 @@
       });
     }
   } catch (e) {
-    warn(e);
+    warn();
   }
 
   // 扩展版里这些是 background / options 页的活。油猴没有那两样东西，
@@ -174,7 +174,7 @@
       try {
         if (typeof NS.__openOptions === 'function') NS.__openOptions();
       } catch (e) {
-        warn(e);
+        warn();
       }
       if (typeof cb === 'function') defer(cb);
     },
@@ -204,7 +204,7 @@
       try {
         window.open((info && info.url) || 'https://devops.aliyun.com/projex/workitem', '_blank');
       } catch (e) {
-        warn(e);
+        warn();
       }
       if (typeof cb === 'function') defer(function () { cb(FAKE_TAB); });
     },
@@ -223,7 +223,7 @@
       try {
         if (typeof NS.detect.clearCache === 'function') NS.detect.clearCache();
       } catch (e) {
-        warn(e);
+        warn();
       }
       Promise.resolve()
         .then(function () { return NS.detect.fieldMap(true); })
@@ -231,7 +231,7 @@
           reply(map ? { ok: true, map: map }
                     : { ok: false, error: '没探测到工时字段：云效里至少要有一个工作项' });
         }, function (e) {
-          warn(e);
+          warn();
           const m = (e && e.message) || String(e);
           reply({ ok: false, error: m === 'YXWT_NOT_LOGGED_IN' ? '未登录云效或登录已过期' : m });
         });

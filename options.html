@@ -140,6 +140,9 @@
   .check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; }
   .unit { margin-left: 8px; font-size: 12.5px; color: var(--muted); }
   .field { display: flex; align-items: center; }
+  .org-scope { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; }
+  .org-scope span { overflow-wrap: anywhere; }
+  .org-scope button { flex: none; }
 
   .metric-picks { display: flex; flex-wrap: wrap; gap: 8px; max-width: 620px; }
   .metric-pick {
@@ -307,8 +310,16 @@
           </div>
 
           <div class="row">
-            <label class="lb" for="defaultRange">默认时间范围<small>悬浮统计和打开面板时默认使用的区间</small></label>
+            <label class="lb" for="defaultRange">默认时间范围<small>用于悬浮统计和首次打开面板。之后面板记住上次选择，修改此项可重设默认区间</small></label>
             <div><select id="defaultRange"></select></div>
+          </div>
+
+          <div class="row">
+            <div class="lb">后台自动同步<small>登录云效后生效，只读取数据</small></div>
+            <div>
+              <label class="check"><input type="checkbox" id="autoSync" aria-describedby="autoSyncHint"><span>每 15 分钟检查并更新本月工时</span></label>
+              <div class="hint" id="autoSyncHint">扩展版在 Chrome 运行时同步，油猴版需要保持云效页面打开。</div>
+            </div>
           </div>
 
           <div class="row">
@@ -341,8 +352,12 @@
           </div>
 
           <div class="row">
-            <label class="lb" for="taskScope">任务状态范围<small>全部任务，或仅统计云效已标记完成的任务</small></label>
-            <div><select id="taskScope"></select></div>
+            <label class="lb" for="taskScope">默认任务状态范围<small>“仅已完成”按云效的实际完成时间判断</small></label>
+            <div>
+              <select id="taskScope" aria-describedby="taskScopeHint"></select>
+              <div class="hint" id="taskScopeHint">在个人或小组统计里点“任务状态”可多选。单独设置的组织优先使用自己的范围。</div>
+              <div id="orgTaskScopes"></div>
+            </div>
           </div>
 
           <div class="row">
@@ -351,7 +366,7 @@
           </div>
 
           <div class="row">
-            <div class="lb">未填工时提醒<small>统计范围里没填工时的任务标红、置顶，合计条上也会显示条数</small></div>
+            <div class="lb">未填工时提醒<small>点击顶部提醒筛选待补任务。双口径时优先突出未填预计，实际单独标注</small></div>
             <div><label class="check"><input type="checkbox" id="warnMissingEst"><span>提醒没填工时的任务（按上面的统计展示口径）</span></label></div>
           </div>
         </section>
@@ -462,6 +477,7 @@
 
 <script src="src/summary-items.js"></script>
 <script src="src/store.js"></script>
+<script src="src/stats.js"></script>
 <script src="options.js"></script>
 </body>
 </html>

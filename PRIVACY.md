@@ -1,8 +1,8 @@
 # 隐私政策 / Privacy Policy
 
 **插件名称 / Extension:** 云效工时统计（Yunxiao Work-Hours Stats）
-**版本 / Version:** 0.3.6
-**生效日期 / Effective date:** 2026-11-16
+**版本 / Version:** 1.0.0
+**生效日期 / Effective date:** 2026-12-12
 
 ---
 
@@ -34,13 +34,17 @@
 
 **只发往 `https://devops.aliyun.com`，不发往任何其它域名。**
 
-插件在云效页面内以你**当前已有的浏览器登录状态**（Cookie）调用云效自身的接口，
-读取你本来就有权限看到的工作项数据。这与你手动在云效页面上点击浏览是完全等价的行为。
+插件通过浏览器中已有的云效登录会话读取你有权访问的工作项。**后台自动同步默认开启**，
+可在「设置 → 统计偏好 → 后台自动同步」关闭。自动同步只读取数据，不会写回云效。
+
+- Chrome 扩展在浏览器启动、打开云效页面时以及运行期间每 15 分钟检查个人和已配置小组的本月缓存，按需更新。
+  扩展优先通过已打开的云效标签页查询。如果没有可用页面，后台服务会尝试调用云效的身份和工作项列表接口。
+  只有登录账号、组织与本机已确认的身份一致，且已有可用字段映射时，后台服务才会查询工作项。同步不会自动打开标签页。
+- 油猴版需要保持云效页面打开。它在打开页面时及之后每 15 分钟检查本月缓存。
 
 - 插件**没有**任何自有服务器、后端、API、数据库或日志服务。
 - 插件**不会**把云效数据、统计结果、导出内容发送到开发者或任何第三方。
-- 插件**不接触**你的账号密码：它不读取、不存储、不传输任何登录凭据，
-  也不请求 `cookies` 权限，仅由浏览器在同源请求中自动携带既有会话。
+- 插件不读取、保存账号密码或登录 Cookie，也不请求 `cookies` 权限。浏览器根据自身策略在云效请求中携带已有会话。
 
 ### 3. 数据存在哪里
 
@@ -51,21 +55,25 @@
 
 | 内容 | 用途 |
 |---|---|
-| 偏好设置 | 每日标准工时、默认时间范围、归集口径、主题、是否显示合计条、写入模式；以及自动探测出的工时字段写入接口地址（`_writeEndpoint`） |
+| 偏好设置 | 每日标准工时、默认视图与时间范围、归集口径、各组织选中的任务状态、小组排名方式、主题、合计条和后台自动同步开关、写入模式及工时字段写入接口地址（`_writeEndpoint`） |
 | 字段映射缓存 | 你所在组织的工时/日期字段 identifier 与名称的对应关系，避免每次重新探测 |
 | 通讯录缓存 | 你主动从当前视图导入或手动添加的同事 userId、显示名、头像 URL，用于成员选择（头像 URL 只作为元数据保存，界面上一律显示首字母占位块，不会去加载远程图片） |
 | 身份缓存 | 你自己的 userId、云效显示名、头像 URL，以及所属组织的 id 与名称，按组织分桶保存。用于面板标题、「只看我」筛选，以及接口抖动时的降级回退 |
 | 成员选择 | 你在团队统计里勾选的同事 userId，按组织分桶保存 |
 | 自定义小组 | 你创建的小组名称、组 ID 和成员 userId，按组织分桶保存在本机，用于小组工时统计 |
-| 区间统计快照 | 最近 12 个已加载日期区间的标准化工作项统计数据，用于离线回显和手动按区间刷新 |
+| 区间统计快照 | 最多 12 份完整查询结果，包含标准化的工作项数据和更新时间。可从符合相同统计条件的月快照计算较短区间的结果 |
+| 查询断点 | 最多 4 份，包含已查询的标准化工作项和查询进度（范围、成员、页码、起始时间、暂停状态及错误提示），用于暂停或中断后继续查询 |
 
-**导出的 CSV / Markdown 由你自己触发下载或复制到剪贴板，插件不保留副本。**
+个人和小组的日期筛选、个人任务搜索词和小组工时口径按账号和组织保存在本机。只有点击「保存」才会把奖金总额保存在本机，可在试算页点击「清除已存」删除。未保存的试算金额、组长选择和手动名次在关闭面板后清空。奖金信息不会写回云效。大屏不显示奖金或个人明细。
+
+**插件不会对本地缓存和已保存的奖金总额另行加密。** 共用电脑时，请使用独立的浏览器个人资料。
+只有你主动操作时，插件才会导出文件或复制内容。奖金 CSV 含成员姓名和金额，小组配置 JSON 含成员姓名和 ID，写入失败详情可能含组织、工作项和错误信息。分享前请检查内容。
 
 ### 4. 数据保留与删除
 
-- 数据一直保存在本机，直到你主动删除。
-- 删除方式一：设置页底部「**清除全部本地数据**」。
-- 删除方式二：在 `chrome://extensions` 卸载本插件，浏览器会自动清除其全部本地存储。
+- 查询完成后删除对应断点。断点从查询开始起 2 小时后失效，过期记录在下次保存快照或断点时清理。
+- 快照和断点超过数量上限时先移除较早的记录。其他设置和缓存保留在本机，直至更新或删除。
+- 在设置页选择「**清除全部本地数据**」会一并删除设置、快照和断点。卸载 Chrome 扩展也会清除该扩展的本地存储。
 
 ### 5. 我们不做的事
 
@@ -79,28 +87,25 @@
 
 ### 6. 权限说明（逐条）
 
-插件遵循最小权限原则，只申请下列两项：
+Chrome 扩展使用以下权限。
 
 | 权限 | 为什么需要 |
 |---|---|
-| `storage` | 把你的偏好设置、组织工时字段映射缓存、本地通讯录保存在**本机**，让下次打开时不用重新配置、不用重新探测字段。仅使用 `storage.local`，不同步、不上传。 |
-| `host_permissions: https://devops.aliyun.com/*` | 插件只在云效页面上运行；它需要在该域名下注入统计界面，并以你已有的登录态调用云效自身的工作项接口来读取数据、计算工时。没有这项权限，插件无法工作。范围严格限定在这一个域名。 |
+| `storage` | 使用 `storage.local` 在本机保存设置、身份和字段映射、通讯录、成员和小组配置、区间快照及查询断点。 |
+| `alarms` | 每 15 分钟唤醒后台服务。开启自动同步时，检查并更新本月工时缓存。 |
+| `host_permissions: https://devops.aliyun.com/*` | 仅在云效页面注入统计界面，查找可用于同步的云效标签页，并通过该域名访问已授权的云效接口。后台服务只读取身份和工作项列表。 |
 
 **未申请**：`tabs`、`activeTab`、`cookies`、`history`、`bookmarks`、`downloads`、`<all_urls>` 等。
 
 ### 7. 写入行为说明
 
-插件提供「批量补填工时（预计工时 / 实际工时两个自定义字段）」功能，
-可以把你在界面上填的数值写回**你自己的**云效工作项字段。
-这属于对云效的写操作，因此做了以下限制：
+只有你在面板里手动提交并确认的改动才会写回云效。可编辑字段包括预计工时、实际工时、计划开始时间和计划完成时间。
 
-- **默认为「只读预演（dry-run）」**，不发出任何写请求；必须由你在设置页手动开启「允许写回云效」。
-  这一个开关同时管着上述两个工时字段的写回。
+- **默认为「只读预演（dry-run）」**，只有手动开启「允许写回云效」后才能提交写入。
 - 每次写入前弹出确认框，**逐条列出编号、标题、字段名、旧值 → 新值**，
   标题写明本次涉及哪几个字段。
 - 写入前先读取当前值，**值未变化的自动跳过**；写入后再次读取复核，不一致即报失败。
-- 写入的目标只有云效，且只写上述两个工时字段（且只写你在界面上改过的那些格子），
-  不修改任何其它字段。
+- 后台自动同步在两种写入模式下都只读。
 
 ### 8. 变更
 
@@ -146,15 +151,21 @@ Specifically, it does **not** collect any of the following:
 
 **Only to `https://devops.aliyun.com`. Nowhere else.**
 
-The extension runs inside Yunxiao pages and calls Yunxiao's own endpoints using the browser session
-(cookies) you **already** have, reading only work-item data you are already authorised to see.
-This is functionally identical to you clicking around Yunxiao yourself.
+The extension uses your existing Yunxiao session to read work items you are authorised to see.
+**Background sync is on by default.** You can turn it off in Settings → Statistics preferences →
+Background sync. Automatic sync never writes to Yunxiao.
+
+- The Chrome extension checks the current month's personal and configured group data at browser startup,
+  when you open a Yunxiao page and every 15 minutes while Chrome is running. It refreshes the cache as needed.
+  It first tries an open Yunxiao tab. If none is available, the service worker can call only Yunxiao's
+  identity and work-item list endpoints. It requests work items only if the signed-in account and organisation
+  match the verified local identity and the relevant field mappings are available. Sync never opens a tab.
+- The userscript checks the cache when a Yunxiao page opens and every 15 minutes while the page stays open.
 
 - The extension has **no** server, backend, API, database, or logging service of its own.
 - It **never** transmits Yunxiao data, computed statistics, or exported content to the developer or any third party.
-- It **never** touches your credentials: it does not read, store, or transmit any login credential,
-  and it does not request the `cookies` permission — the browser simply attaches your existing
-  session to same-origin requests.
+- It does not read or store passwords or login cookies and does not request the `cookies` permission.
+  The browser attaches the existing session to Yunxiao requests when its policies allow.
 
 ### 3. Where data is stored
 
@@ -165,21 +176,32 @@ Stored items are limited to:
 
 | Item | Purpose |
 |---|---|
-| Preferences | Daily target hours, default date range, date basis, theme, summary-bar toggle, write mode, and the auto-detected write endpoint for the work-hour field (`_writeEndpoint`) |
+| Preferences | Daily target hours, default view and date range, date basis, task statuses per organisation, group ranking method, theme, summary bar and background sync settings, write mode and the work-hour write endpoint (`_writeEndpoint`) |
 | Field-mapping cache | The identifiers and names of your organisation's work-hour / date fields, so they need not be re-detected every time |
 | Contacts cache | userId, display name and avatar URL of colleagues you explicitly imported from the current view or added by ID, used for member selection in team statistics (the avatar URL is kept as metadata only — the UI always renders a local initial-letter placeholder and never loads the remote image) |
 | Identity cache | Your own userId, Yunxiao display name and avatar URL, plus the id and name of your organisation, bucketed per organisation. Used for the panel header, the "only me" filter, and as a fallback when the API is temporarily unreachable |
 | Member selection | The userIds of colleagues you ticked for team statistics, bucketed per organisation |
 | Custom groups | Group names, group IDs, and member userIds you defined for group statistics, bucketed per organisation and stored locally |
-| Range snapshots | Normalized statistics for the 12 most recently loaded date ranges, used for local replay and manual range refresh |
+| Range snapshots | Up to 12 complete results containing normalised work items and refresh times. Monthly snapshots can supply shorter date ranges with matching filters. |
+| Query checkpoints | Up to four records of normalised work items and query progress, including the range, members, pages, start time, pause state and error messages. These let you resume paused or interrupted queries. |
 
-**Exported CSV / Markdown is downloaded or copied to your clipboard by your own action; no copy is retained.**
+The extension remembers date filters, personal task search terms and the group hours metric locally for each account and organisation.
+It stores the bonus total only when you select Save. You can delete it with “清除已存” in the bonus panel.
+Closing the panel clears unsaved amounts, leader selections and manual rankings. The extension never sends bonus data to Yunxiao.
+Display mode hides bonuses and individual details.
+
+**The extension adds no encryption to its local cache or saved bonus total.** On a shared computer, use a separate browser profile.
+The extension exports files or copies content only when you ask it to. Bonus CSVs contain names and amounts. Group configuration JSON files include member names and IDs.
+Write failure reports can include organisation names, work items and error details. Check the content before sharing it.
 
 ### 4. Retention and deletion
 
-- Data stays on your machine until you delete it.
-- Option 1: click "Clear all local data" at the bottom of the options page.
-- Option 2: uninstall the extension from `chrome://extensions`; Chrome removes all of its local storage automatically.
+- Completing a query removes its checkpoint. Checkpoints expire two hours after the query starts.
+  The next snapshot or checkpoint save removes expired records.
+- When the snapshot or checkpoint limit is exceeded, the extension removes older records first.
+  Other settings and cached data remain on your device until updated or deleted.
+- “Clear all local data” in Settings removes settings, snapshots and checkpoints together.
+  Uninstalling the Chrome extension also removes its local storage.
 
 ### 5. What we do not do
 
@@ -194,26 +216,26 @@ Stored items are limited to:
 
 ### 6. Permission justification
 
-The extension follows the principle of least privilege and requests only:
+The Chrome extension requests the following permissions.
 
 | Permission | Why it is needed |
 |---|---|
-| `storage` | To keep your preferences, the cached work-hour field mapping for your organisation, and your local contact list **on this device**, so settings persist and fields need not be re-detected on every use. Only `storage.local` is used — nothing is synced or uploaded. |
-| `host_permissions: https://devops.aliyun.com/*` | The extension runs only on Yunxiao. It needs to inject its statistics UI on that domain and to call Yunxiao's own work-item endpoints with your existing session in order to read data and compute work hours. Without this permission the extension cannot function. The scope is strictly limited to this single domain. |
+| `storage` | Saves preferences, identity and field mappings, contacts, member and group selections, snapshots and query checkpoints in `storage.local` on your device. |
+| `alarms` | Wakes the service worker every 15 minutes to check and refresh the current month's cache when background sync is enabled. |
+| `host_permissions: https://devops.aliyun.com/*` | Injects the statistics UI into Yunxiao pages, finds Yunxiao tabs for sync and accesses authorised endpoints on this domain alone. The service worker reads only identity and work-item lists. |
 
 **Not requested:** `tabs`, `activeTab`, `cookies`, `history`, `bookmarks`, `downloads`, `<all_urls>`, and others.
 
 ### 7. About the write feature
 
-The extension offers a "bulk fill actual hours" feature that can write values you typed back into
-**your own** Yunxiao work-item fields. Because this is a write operation, it is deliberately constrained:
+Only edits you submit and confirm in the panel can be written to Yunxiao. Editable fields are
+estimated hours, actual hours, planned start date and planned end date.
 
-- **Dry-run by default** — no write request is sent at all until you explicitly enable
-  "allow writing back to Yunxiao" in the options page.
+- **Dry-run by default.** You must explicitly enable writing to Yunxiao before submitting changes.
 - Every write is preceded by a confirmation dialog listing **each item's number, title, old value → new value**.
 - The current value is read first and **unchanged values are skipped**; after writing, the value is
   read back and verified — a mismatch is reported as a failure.
-- Writes go only to Yunxiao, and only to the single work-hour field you chose. No other field is modified.
+- Background sync remains read-only in both modes.
 
 ### 8. Changes
 

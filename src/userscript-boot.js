@@ -16,9 +16,9 @@
   const HOST_ID = 'yxwt-options-host';
   let restoreFocus = null;
 
-  function warn(e) {
+  function warn() {
     try {
-      console.warn('[云效工时统计]', e);
+      console.warn('[YXWT] 油猴启动或面板操作异常');
     } catch (ignored) {
       // 控制台不可用时静默
     }
@@ -115,7 +115,7 @@
 
         if (typeof NS.__optionsApp === 'function') NS.__optionsApp(win, doc);
       } catch (e) {
-        warn(e);
+        warn();
       }
     });
 
@@ -137,12 +137,12 @@
             if (r && typeof r.catch === 'function') r.catch(warn);
           }
         } catch (e) {
-          warn(e);
+          warn();
         }
       });
       GM_registerMenuCommand('设置', openOptions);
     }
   } catch (e) {
-    warn(e);
+    warn();
   }
 })();

@@ -1,5 +1,5 @@
 /**
- * YXWT.teamStats —— 自定义小组的成员工时、小组总工时与排名。
+ * YXWT.teamStats —— 自定义小组的成员工时、小组总工时、人均工时与排名。
  * 只汇总传入的小组成员；工作项和成员名单由调用方按同一区间准备。
  */
 (function () {
@@ -30,7 +30,7 @@
    * @param groups [{id, name, memberIds}]
    * @param members 本次实际请求的成员名单 [{id, name}]
    * @param rows stats.normalize() 生成的工作项
-   * @param options {basis:'est'|'act', memberErrors:[{id,name,error}], truncated:boolean}
+   * @param options {basis:'est'|'act', rankMode:'total'|'average', memberErrors:[{id,name,error}], truncated:boolean}
    *
    * 未加载成功的成员、未请求的成员和截断结果不能作为 0 工时参加正式排名。
    * 同一成员可以属于多个组，各组分别累计；调用方不应把各组总量相加成组织总量。
@@ -38,6 +38,7 @@
   function aggregate(groups, members, rows, options) {
     const opts = options || {};
     const field = opts.basis === 'act' ? 'act' : 'est';
+    const rankField = opts.rankMode === 'average' ? (field === 'act' ? 'avgAct' : 'avgEst') : field;
     const roster = Object.create(null);
     (Array.isArray(members) ? members : []).forEach(function (member) {
       const id = idOf(member && member.id);
@@ -103,6 +104,7 @@
       }).map(function (member) { return member.id; });
       const est = round2(people.reduce(function (total, member) { return total + member.est; }, 0));
       const act = round2(people.reduce(function (total, member) { return total + member.act; }, 0));
+      const complete = ids.length > 0 && failedMemberIds.length === 0 && !truncated && !unknownFailure;
       return {
         id: idOf(group && group.id),
         name: idOf(group && group.name),
@@ -111,7 +113,10 @@
         count: people.reduce(function (total, member) { return total + member.count; }, 0),
         est: est,
         act: act,
-        complete: ids.length > 0 && failedMemberIds.length === 0 && !truncated && !unknownFailure,
+        // 分母含组内所有去重后的成员，包括没有任务的人。数据不齐时不展示人均值。
+        avgEst: complete ? round2(est / ids.length) : null,
+        avgAct: complete ? round2(act / ids.length) : null,
+        complete: complete,
         rank: null,
         failedMemberIds: failedMemberIds
       };
@@ -119,7 +124,7 @@
 
     result.sort(function (a, b) {
       if (a.complete !== b.complete) return a.complete ? -1 : 1;
-      return bySelectedHours(a, b, field);
+      return bySelectedHours(a, b, rankField);
     });
     let rankableCount = 0;
     let previousHours = null;
@@ -127,7 +132,7 @@
     result.forEach(function (group) {
       if (!group.complete) return;
       rankableCount += 1;
-      const value = group[field];
+      const value = group[rankField];
       if (previousHours === null || value !== previousHours) currentRank = rankableCount;
       group.rank = currentRank;
       previousHours = value;

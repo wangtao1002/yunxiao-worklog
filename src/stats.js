@@ -266,12 +266,31 @@
     };
   }
 
-  /**
-   * 设置里的任务状态范围只影响本地统计，不参与接口查询和快照键。
-   * “已完成”严格沿用 normalize 产出的 isDone（云效原生 finishTime）。
-   */
+  // 未单独选择的组织沿用原设置。数组表示按工作流状态名多选，空字符串代表没有状态。
+  function taskScopeFor(prefs, orgId) {
+    const p = prefs || {};
+    const scope = orgId && p.taskScopeByOrg && p.taskScopeByOrg[orgId];
+    if (scope === 'all' || scope === 'completed') return scope;
+    if (Array.isArray(scope) && scope.length && scope.every(name => typeof name === 'string')) return scope;
+    return p.taskScope === 'completed' ? 'completed' : 'all';
+  }
+
+  function taskScopeLabel(scope) {
+    if (Array.isArray(scope)) return scope.map(name => name || '(无状态)').join('、');
+    return scope === 'completed' ? '仅已完成' : '全部任务';
+  }
+
+  function taskScopeChanged(before, after, orgId) {
+    return JSON.stringify(taskScopeFor(before, orgId)) !== JSON.stringify(taskScopeFor(after, orgId));
+  }
+
+  // 仅在读取快照后筛选。完成条件只认云效原生 finishTime，与状态名筛选互斥。
   function filterByTaskScope(rows, scope) {
     const list = Array.isArray(rows) ? rows : [];
+    if (Array.isArray(scope)) {
+      const selected = new Set(scope);
+      return list.filter(row => row && selected.has(row.status || ''));
+    }
     if (scope !== 'completed') return list.slice();
     return list.filter(function (row) { return !!(row && row.isDone); });
   }
@@ -595,7 +614,7 @@
   // 只作用于文本列；数值列走 csvNum，不经过这里，所以负数显示不受影响。
   function csvSafeText(v) {
     const s = str(v);
-    if (/^[=+\-@\t\r]/.test(s)) return '\'' + s;
+    if (/^\s*[=+\-@\t\r\n]/.test(s)) return '\'' + s;
     return s;
   }
 
@@ -634,6 +653,9 @@
   NS.stats = {
     normalize: normalize,
     summarize: summarize,
+    taskScopeFor: taskScopeFor,
+    taskScopeLabel: taskScopeLabel,
+    taskScopeChanged: taskScopeChanged,
     filterByTaskScope: filterByTaskScope,
     workHoursTotal: workHoursTotal,
     groupBy: groupBy,
@@ -646,6 +668,8 @@
     isMissingHours: isMissingHours,
     missingHours: missingHours,
     toMarkdown: toMarkdown,
+    csvCell: csvCell,
+    csvSafeText: csvSafeText,
     toCsv: toCsv
   };
 })();

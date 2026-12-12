@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         云效工时统计
 // @namespace    https://devops.aliyun.com/
-// @version      0.3.7
+// @version      1.0.0
 // @description  在阿里云云效 Projex 里一键统计工时：列表合计、日历热力图、团队对比、导出日报周报。所有数据只在本地处理。
 // @author       abner
 // @license      MIT
@@ -21,8 +21,8 @@
   'use strict';
 
   window.YXWT = window.YXWT || {};
-  window.YXWT.__version = "0.3.7";
-  window.YXWT.__optionsHtml = "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>云效工时统计 · 设置<\/title><style>\n  *, *::before, *::after { box-sizing: border-box; }\n\n  :root {\n    color-scheme: only light;\n    --bg: #f1f5f3;\n    --bg-soft: #edf3f0;\n    --card: #ffffff;\n    --border: #dce7e2;\n    --border-strong: #bccfc7;\n    --text: #182c28;\n    --muted: #526c64;\n    --accent: #086f61;\n    --accent-ink: #ffffff;\n    --accent-soft: rgba(8, 111, 97, .11);\n    --danger: #cf3438;\n    --danger-soft: rgba(207, 52, 56, .09);\n    --ok: #1c8b52;\n    --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 10px 28px rgba(16, 24, 40, .06);\n    --radius: 12px;\n  }\n\n  @media (prefers-color-scheme: dark) {\n    :root:not([data-theme=\"light\"]) {\n      color-scheme: only dark;\n      --bg: #111b1a;\n      --bg-soft: #243530;\n      --card: #182623;\n      --border: #30433d;\n      --border-strong: #48635a;\n      --text: #e5f0ec;\n      --muted: #a5bfb5;\n      --accent: #6be0c1;\n      --accent-ink: #0b211b;\n      --accent-soft: rgba(107, 224, 193, .14);\n      --danger: #ff6f72;\n      --danger-soft: rgba(255, 111, 114, .13);\n      --ok: #4ecb8a;\n      --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 12px 32px rgba(0, 0, 0, .35);\n    }\n  }\n\n  :root[data-theme=\"dark\"] {\n    color-scheme: only dark;\n    --bg: #111b1a;\n    --bg-soft: #243530;\n    --card: #182623;\n    --border: #30433d;\n    --border-strong: #48635a;\n    --text: #e5f0ec;\n    --muted: #a5bfb5;\n    --accent: #6be0c1;\n    --accent-ink: #0b211b;\n    --accent-soft: rgba(107, 224, 193, .14);\n    --danger: #ff6f72;\n    --danger-soft: rgba(255, 111, 114, .13);\n    --ok: #4ecb8a;\n    --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 12px 32px rgba(0, 0, 0, .35);\n  }\n\n  body {\n    margin: 0;\n    background: var(--bg);\n    color: var(--text);\n    font-family: -apple-system, \"PingFang SC\", \"Microsoft YaHei\", system-ui, sans-serif;\n    font-size: 14px;\n    line-height: 1.55;\n    -webkit-font-smoothing: antialiased;\n  }\n\n  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }\n  .num, input[type=\"number\"] { font-variant-numeric: tabular-nums; }\n\n  .wrap { max-width: 1100px; margin: 0 auto; padding: 30px 22px 64px; }\n  .settings-layout { display: grid; grid-template-columns: 164px minmax(0, 1fr); gap: 18px; align-items: start; }\n  .settings-nav {\n    position: sticky; top: 20px; display: grid; gap: 3px; padding: 8px;\n    border: 1px solid var(--border); border-radius: var(--radius); background: var(--card);\n  }\n  .settings-nav a {\n    text-decoration: none; color: var(--muted); padding: 8px 10px; border-radius: 7px;\n    font-size: 13px; font-weight: 600;\n  }\n  .settings-nav a:hover, .settings-nav a:focus-visible { color: var(--accent); background: var(--accent-soft); }\n  .settings-main { min-width: 0; }\n\n  /* 顶部 */\n  .hd { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }\n  .hd .logo { width: 42px; height: 42px; flex: none; border-radius: 11px; box-shadow: var(--shadow); }\n  .hd h1 { margin: 0; font-size: 19px; font-weight: 650; letter-spacing: .2px; }\n  .hd .sub { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }\n  .hd .ver {\n    margin-left: auto; font-size: 12px; color: var(--muted);\n    border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; background: var(--card);\n  }\n\n  /* 卡片 */\n  .card {\n    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);\n    box-shadow: var(--shadow); padding: 6px 22px 16px; margin-bottom: 14px; scroll-margin-top: 18px;\n  }\n  .card:target { border-color: var(--accent); }\n  .card > h2 {\n    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;\n    margin: 0; padding: 15px 0 12px; font-size: 16px; font-weight: 650;\n  }\n  .card > h2 .tools { margin-left: auto; display: flex; gap: 8px; }\n  .card > h2::before {\n    content: \"\"; width: 3px; height: 14px; border-radius: 2px; background: var(--accent); flex: none;\n  }\n  .card.danger { border-color: color-mix(in srgb, var(--danger) 40%, var(--border)); }\n  .card.danger > h2::before { background: var(--danger); }\n  .hint { margin: 0 0 14px; font-size: 12.5px; color: var(--muted); }\n\n  /* 设置行 */\n  .row {\n    display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 18px;\n    align-items: center; padding: 13px 0; border-top: 1px solid var(--border);\n  }\n  .row.top { align-items: start; }\n  .lb { font-size: 13px; font-weight: 600; }\n  .lb small { display: block; margin-top: 3px; font-size: 12px; font-weight: 400; color: var(--muted); }\n\n  input[type=\"text\"], input[type=\"number\"], select {\n    width: 100%; max-width: 320px; padding: 7px 10px; font: inherit; font-size: 13px;\n    color: var(--text); background: var(--bg-soft);\n    border: 1px solid var(--border-strong); border-radius: 8px; outline: none;\n  }\n  input[type=\"number\"] { max-width: 130px; }\n  input[type=\"text\"]:focus, input[type=\"number\"]:focus, select:focus {\n    border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); background: var(--card);\n  }\n  input[type=\"checkbox\"], input[type=\"radio\"] { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; }\n  .check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; }\n  .unit { margin-left: 8px; font-size: 12.5px; color: var(--muted); }\n  .field { display: flex; align-items: center; }\n\n  .metric-picks { display: flex; flex-wrap: wrap; gap: 8px; max-width: 620px; }\n  .metric-pick {\n    display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px;\n    border: 1px solid var(--border-strong); border-radius: 8px; background: var(--bg-soft);\n    font-size: 12.5px; cursor: pointer; user-select: none;\n  }\n  .metric-pick.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }\n  .metric-pick.fixed { cursor: default; }\n  .metric-pick .required { font-size: 10.5px; color: var(--muted); }\n  .metric-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 9px; }\n  .metric-note { color: var(--muted); font-size: 12px; }\n\n  .radios { display: flex; flex-direction: column; gap: 9px; }\n  .radios label { display: inline-flex; align-items: flex-start; gap: 9px; cursor: pointer; font-size: 13px; }\n  .radios label span small { display: block; color: var(--muted); font-size: 12px; }\n  .warn {\n    margin-top: 4px; padding: 10px 12px; border: 1px solid var(--danger);\n    background: var(--danger-soft); color: var(--danger);\n    border-radius: 9px; font-size: 12.5px; line-height: 1.65;\n  }\n  .warn strong { font-weight: 650; }\n  /* 读取本地设置失败时整块表单锁死，避免呈现一个「看着能改、其实存不进去」的界面 */\n  .is-disabled { opacity: .5; }\n  [hidden] { display: none !important; }\n\n  /* 按钮 */\n  .btn {\n    font: inherit; font-size: 12.5px; padding: 6px 13px; border-radius: 8px; cursor: pointer;\n    border: 1px solid var(--border-strong); background: var(--card); color: var(--text);\n    transition: background .12s, border-color .12s, opacity .12s;\n  }\n  .btn:hover { border-color: var(--accent); color: var(--accent); }\n  .btn:disabled { opacity: .5; cursor: default; border-color: var(--border-strong); color: var(--muted); }\n  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }\n  .btn.primary:hover { opacity: .88; color: var(--accent-ink); }\n  .btn.danger { border-color: var(--danger); color: var(--danger); background: transparent; }\n  .btn.danger:hover { background: var(--danger-soft); }\n  .btn.sm { padding: 3px 9px; font-size: 12px; border-radius: 7px; }\n  .btn.link { border: 0; background: none; color: var(--muted); padding: 3px 6px; }\n  .btn.link:hover { color: var(--danger); }\n\n  /* 组织块（字段映射 / 通讯录共用） */\n  .org { border: 1px solid var(--border); border-radius: 10px; background: var(--bg-soft); padding: 14px 16px; margin-bottom: 14px; }\n  .org:last-child { margin-bottom: 0; }\n  .org-hd { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-bottom: 12px; }\n  .org-hd .oid { font-size: 12px; color: var(--muted); word-break: break-all; }\n  .tag {\n    font-size: 11px; padding: 1px 8px; border-radius: 999px;\n    border: 1px solid var(--border-strong); color: var(--muted); background: var(--card); white-space: nowrap;\n  }\n  .tag.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }\n  .org-hd .sp { margin-left: auto; display: flex; gap: 8px; }\n\n  .fm-row { display: grid; grid-template-columns: 116px minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: center; margin-bottom: 8px; }\n  .fm-row .k { font-size: 12.5px; font-weight: 600; }\n  .fm-row .k small { display: block; font-weight: 400; font-size: 11.5px; color: var(--muted); }\n  .fm-row input { max-width: none; background: var(--card); }\n  .fm-foot { display: flex; align-items: center; gap: 10px; margin-top: 12px; }\n  .fm-foot .note { font-size: 12px; color: var(--muted); }\n\n  .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }\n  .person { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }\n  .avatar {\n    width: 28px; height: 28px; flex: none; border-radius: 50%; object-fit: cover;\n    background: var(--accent-soft); color: var(--accent);\n    display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 650;\n  }\n  .person .who { min-width: 0; flex: 1; }\n  .person .nm { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n  .person .uid { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n\n  .empty {\n    padding: 18px; border: 1px dashed var(--border-strong); border-radius: 10px;\n    color: var(--muted); font-size: 12.5px; text-align: center;\n  }\n\n  /* 页脚 */\n  .foot { margin-top: 26px; font-size: 12px; color: var(--muted); }\n  .foot details { margin-top: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); padding: 0 14px; }\n  .foot summary { cursor: pointer; padding: 10px 0; font-size: 12.5px; color: var(--text); }\n  .foot details p { margin: 0 0 12px; line-height: 1.7; }\n\n  /* toast */\n  .toast {\n    position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 14px);\n    padding: 9px 18px; border-radius: 999px; font-size: 13px;\n    background: var(--card); color: var(--text); border: 1px solid var(--border-strong);\n    box-shadow: var(--shadow); opacity: 0; pointer-events: none;\n    transition: opacity .16s ease, transform .16s ease; z-index: 2147483000;\n  }\n  .toast.show { opacity: 1; transform: translate(-50%, 0); }\n  .toast.success { border-color: var(--ok); color: var(--ok); }\n  .toast.error { border-color: var(--danger); color: var(--danger); }\n\n  /* 确认弹窗 */\n  .mask {\n    position: fixed; inset: 0; background: rgba(9, 12, 18, .48);\n    display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 2147483001;\n  }\n  .dialog {\n    width: 100%; max-width: 400px; background: var(--card); color: var(--text);\n    border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px;\n  }\n  .dialog h3 { margin: 0 0 8px; font-size: 15px; font-weight: 650; }\n  .dialog p { margin: 0 0 18px; font-size: 13px; color: var(--muted); line-height: 1.65; }\n  .dlg-actions { display: flex; justify-content: flex-end; gap: 10px; }\n\n  @media (max-width: 680px) {\n    .wrap { padding: 22px 14px 42px; }\n    .settings-layout { grid-template-columns: 1fr; gap: 12px; }\n    .settings-nav { position: static; display: flex; flex-wrap: wrap; }\n    .settings-nav a { padding: 6px 8px; }\n    .card { padding-inline: 14px; }\n    .row { grid-template-columns: 1fr; gap: 8px; }\n    .fm-row { grid-template-columns: 1fr; }\n    .fm-row .k { margin-top: 4px; }\n  }\n<\/style><\/head><body>\n<div class=\"wrap\">\n\n  <header class=\"hd\">\n    <svg class=\"logo\" viewBox=\"0 0 48 48\" aria-hidden=\"true\">\n      <defs>\n        <linearGradient id=\"lg\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n          <stop offset=\"0\" stop-color=\"#158a77\"/>\n          <stop offset=\"1\" stop-color=\"#08554a\"/>\n        <\/linearGradient>\n      <\/defs>\n      <rect x=\"0\" y=\"0\" width=\"48\" height=\"48\" rx=\"11\" fill=\"url(#lg)\"/>\n      <rect x=\"11\" y=\"27\" width=\"6\" height=\"11\" rx=\"2\" fill=\"#fff\" opacity=\".82\"/>\n      <rect x=\"21\" y=\"20\" width=\"6\" height=\"18\" rx=\"2\" fill=\"#fff\" opacity=\".92\"/>\n      <rect x=\"31\" y=\"12\" width=\"6\" height=\"26\" rx=\"2\" fill=\"#fff\"/>\n    <\/svg>\n    <div>\n      <h1>工时统计设置<\/h1>\n      <p class=\"sub\">设置自动保存到当前浏览器<\/p>\n    <\/div>\n    <span class=\"ver\" id=\"ver\">v-<\/span>\n  <\/header>\n\n  <div class=\"warn\" id=\"fatal\" hidden><\/div>\n\n  <div class=\"settings-layout\">\n    <nav class=\"settings-nav\" aria-label=\"设置分类\">\n      <a href=\"#stats\">统计偏好<\/a>\n      <a href=\"#appearance\">悬浮条与主题<\/a>\n      <a href=\"#write\">写入权限<\/a>\n      <a href=\"#fields\">字段映射<\/a>\n      <a href=\"#people\">通讯录<\/a>\n      <a href=\"#local-data\">本地数据<\/a>\n    <\/nav>\n    <main class=\"settings-main\">\n      <div id=\"general\">\n        <section class=\"card\" id=\"stats\">\n          <h2>统计偏好<\/h2>\n          <div class=\"row\">\n            <div class=\"lb\">\n              <label class=\"lb\" for=\"defaultView\">默认打开视图<\/label>\n              <small id=\"defaultViewHint\">适用于工具栏图标、Alt+H 和悬浮条入口<\/small>\n            <\/div>\n            <div><select id=\"defaultView\" aria-describedby=\"defaultViewHint\"><\/select><\/div>\n          <\/div>\n\n          <div class=\"row\">\n            <label class=\"lb\" for=\"defaultRange\">默认时间范围<small>悬浮统计和打开面板时默认使用的区间<\/small><\/label>\n            <div><select id=\"defaultRange\"><\/select><\/div>\n          <\/div>\n\n          <div class=\"row\">\n            <label class=\"lb\" for=\"dateBasis\">默认归集口径<small>把一个工作项算到哪一天头上<\/small><\/label>\n            <div><select id=\"dateBasis\"><\/select><\/div>\n          <\/div>\n\n          <div class=\"row\">\n            <label class=\"lb\" for=\"hoursBasis\">统计展示口径<small>热力图、日均工时、未填提醒和分组排序拿哪个字段当基准<\/small><\/label>\n            <div>\n              <select id=\"hoursBasis\"><\/select>\n              <div class=\"hint\" id=\"hoursBasisHint\"><\/div>\n            <\/div>\n          <\/div>\n\n          <div class=\"row\">\n            <label class=\"lb\" for=\"dailyTargetHours\">每日标准工时<small>用于日历热力图判断某天工时是否不足<\/small><\/label>\n            <div class=\"field\">\n              <input type=\"number\" id=\"dailyTargetHours\" min=\"0\" max=\"24\" step=\"0.5\" class=\"num\">\n              <span class=\"unit\">小时 / 天<\/span>\n            <\/div>\n          <\/div>\n\n          <div class=\"row\">\n            <label class=\"lb\" for=\"workDiffBasis\">达标工时口径<small>“工时偏差”和“截止今日工时偏差”拿哪组工时与工作日目标比较<\/small><\/label>\n            <div>\n              <select id=\"workDiffBasis\"><\/select>\n              <div class=\"hint\" id=\"workDiffBasisHint\"><\/div>\n            <\/div>\n          <\/div>\n\n          <div class=\"row\">\n            <label class=\"lb\" for=\"taskScope\">任务状态范围<small>全部任务，或仅统计云效已标记完成的任务<\/small><\/label>\n            <div><select id=\"taskScope\"><\/select><\/div>\n          <\/div>\n\n          <div class=\"row\">\n            <div class=\"lb\">排除已取消<small>状态名里带「取消」的工作项不计入统计<\/small><\/div>\n            <div><label class=\"check\"><input type=\"checkbox\" id=\"excludeCancelled\"><span>统计时排除已取消的工作项<\/span><\/label><\/div>\n          <\/div>\n\n          <div class=\"row\">\n            <div class=\"lb\">未填工时提醒<small>统计范围里没填工时的任务标红、置顶，合计条上也会显示条数<\/small><\/div>\n            <div><label class=\"check\"><input type=\"checkbox\" id=\"warnMissingEst\"><span>提醒没填工时的任务（按上面的统计展示口径）<\/span><\/label><\/div>\n          <\/div>\n        <\/section>\n        <section class=\"card\" id=\"appearance\">\n          <h2>悬浮条与主题<\/h2>\n          <div class=\"row\">\n            <label class=\"lb\" for=\"theme\">主题<\/label>\n            <div><select id=\"theme\"><\/select><\/div>\n          <\/div>\n\n          <div class=\"row\">\n            <div class=\"lb\">列表页合计条<small>在云效工作项列表页底部常驻一条合计<\/small><\/div>\n            <div><label class=\"check\"><input type=\"checkbox\" id=\"showSummaryBar\"><span>显示列表页合计条<\/span><\/label><\/div>\n          <\/div>\n\n          <div class=\"row top\">\n            <div class=\"lb\">悬浮条显示项<small>不选择时沿用当前默认样式；自定义后「范围」固定显示<\/small><\/div>\n            <div>\n              <div class=\"metric-picks\" id=\"summaryBarItems\"><\/div>\n              <div class=\"metric-foot\">\n                <span class=\"metric-note\" id=\"summaryBarItemsNote\"><\/span>\n                <button class=\"btn sm\" id=\"summaryBarItemsReset\" type=\"button\" hidden>恢复默认显示<\/button>\n              <\/div>\n            <\/div>\n          <\/div>\n        <\/section>\n        <section class=\"card\" id=\"write\">\n          <h2>写入权限<\/h2>\n          <div class=\"row top\">\n            <div class=\"lb\">写入模式<small>面板明细里修改工时（预计 / 实际）和计划开始 / 完成时间后如何处理<\/small><\/div>\n            <div class=\"radios\">\n              <label>\n                <input type=\"radio\" name=\"writeMode\" value=\"dryRun\">\n                <span>只读预演（dry-run）<small>只显示「旧值 → 新值」，不向云效发送任何写请求。推荐。<\/small><\/span>\n              <\/label>\n              <label>\n                <input type=\"radio\" name=\"writeMode\" value=\"live\">\n                <span>允许写回云效<small>确认后逐条写入云效的工作项字段。<\/small><\/span>\n              <\/label>\n              <div class=\"warn\" id=\"live-warn\" hidden>\n                <strong>注意：写回云效不可撤销。<\/strong>\n                云效的字段写入接口是从前端脚本里扫出来的，官方未公开，行为可能随云效改版变化。\n                插件会「先读原值 → 写入 → 再读复核」并逐条列出改动，但仍请先在少量工作项上验证，\n                确认无误后再批量提交。误写的值需要你自己在云效里改回来。\n              <\/div>\n            <\/div>\n          <\/div>\n        <\/section>\n      <\/div>\n\n      <section class=\"card\" id=\"fields\">\n        <h2>\n          工时字段映射\n          <span class=\"tools\"><button class=\"btn\" id=\"btn-redetect\" type=\"button\">重新探测<\/button><\/span>\n        <\/h2>\n        <p class=\"hint\">\n          工时字段的 identifier 每个企业都不一样，插件会在云效页面里自动探测并缓存到本地。\n          本页是扩展页面，无法直接访问云效接口，所以这里只展示已缓存的结果；\n          「重新探测」会通知一个已打开的云效标签页重新探测。手动保存后的映射标记为「手动」，自动探测不会再覆盖它。\n        <\/p>\n        <div id=\"fieldmaps\"><\/div>\n      <\/section>\n\n      <section class=\"card\" id=\"people\">\n        <h2>通讯录<\/h2>\n        <p class=\"hint\">\n          云效没有可用的成员搜索接口，团队统计的同事名单靠面板里的「从当前视图导入同事」逐步积累。\n          这里可以删掉不再需要的人。\n        <\/p>\n        <div id=\"contacts\"><\/div>\n      <\/section>\n\n      <section class=\"card danger\" id=\"local-data\">\n        <h2>本地数据<\/h2>\n        <p class=\"hint\">清除后字段映射需要重新探测，通讯录需要重新积累，偏好设置回到默认值。云效上的数据不受影响。<\/p>\n        <button class=\"btn danger\" id=\"btn-clear\" type=\"button\">清除全部本地数据<\/button>\n      <\/section>\n\n      <footer class=\"foot\">\n        <span id=\"foot-ver\">云效工时统计<\/span>\n        <details>\n          <summary>隐私说明<\/summary>\n          <p>\n            本插件不收集、不上传任何数据，也没有任何埋点或远程配置。\n            所有统计都在你的浏览器里完成，网络请求只发往你正在使用的云效（devops.aliyun.com）；\n            设置、字段映射和通讯录只保存在浏览器本地的 chrome.storage.local 里，\n            随时可以用上面的「清除全部本地数据」删掉。插件不含任何第三方脚本或远程资源。\n          <\/p>\n        <\/details>\n      <\/footer>\n    <\/main>\n  <\/div>\n\n<\/div>\n\n<div class=\"toast\" id=\"toast\" role=\"status\" aria-live=\"polite\"><\/div>\n\n<div class=\"mask\" id=\"mask\" hidden>\n  <div class=\"dialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"m-title\">\n    <h3 id=\"m-title\"><\/h3>\n    <p id=\"m-body\"><\/p>\n    <div class=\"dlg-actions\">\n      <button class=\"btn\" id=\"m-cancel\" type=\"button\">取消<\/button>\n      <button class=\"btn primary\" id=\"m-ok\" type=\"button\">确定<\/button>\n    <\/div>\n  <\/div>\n<\/div>\n\n\n\n\n<\/body><\/html>";
+  window.YXWT.__version = "1.0.0";
+  window.YXWT.__optionsHtml = "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>云效工时统计 · 设置<\/title><style>\n  *, *::before, *::after { box-sizing: border-box; }\n\n  :root {\n    color-scheme: only light;\n    --bg: #f1f5f3;\n    --bg-soft: #edf3f0;\n    --card: #ffffff;\n    --border: #dce7e2;\n    --border-strong: #bccfc7;\n    --text: #182c28;\n    --muted: #526c64;\n    --accent: #086f61;\n    --accent-ink: #ffffff;\n    --accent-soft: rgba(8, 111, 97, .11);\n    --danger: #cf3438;\n    --danger-soft: rgba(207, 52, 56, .09);\n    --ok: #1c8b52;\n    --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 10px 28px rgba(16, 24, 40, .06);\n    --radius: 12px;\n  }\n\n  @media (prefers-color-scheme: dark) {\n    :root:not([data-theme=\"light\"]) {\n      color-scheme: only dark;\n      --bg: #111b1a;\n      --bg-soft: #243530;\n      --card: #182623;\n      --border: #30433d;\n      --border-strong: #48635a;\n      --text: #e5f0ec;\n      --muted: #a5bfb5;\n      --accent: #6be0c1;\n      --accent-ink: #0b211b;\n      --accent-soft: rgba(107, 224, 193, .14);\n      --danger: #ff6f72;\n      --danger-soft: rgba(255, 111, 114, .13);\n      --ok: #4ecb8a;\n      --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 12px 32px rgba(0, 0, 0, .35);\n    }\n  }\n\n  :root[data-theme=\"dark\"] {\n    color-scheme: only dark;\n    --bg: #111b1a;\n    --bg-soft: #243530;\n    --card: #182623;\n    --border: #30433d;\n    --border-strong: #48635a;\n    --text: #e5f0ec;\n    --muted: #a5bfb5;\n    --accent: #6be0c1;\n    --accent-ink: #0b211b;\n    --accent-soft: rgba(107, 224, 193, .14);\n    --danger: #ff6f72;\n    --danger-soft: rgba(255, 111, 114, .13);\n    --ok: #4ecb8a;\n    --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 12px 32px rgba(0, 0, 0, .35);\n  }\n\n  body {\n    margin: 0;\n    background: var(--bg);\n    color: var(--text);\n    font-family: -apple-system, \"PingFang SC\", \"Microsoft YaHei\", system-ui, sans-serif;\n    font-size: 14px;\n    line-height: 1.55;\n    -webkit-font-smoothing: antialiased;\n  }\n\n  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }\n  .num, input[type=\"number\"] { font-variant-numeric: tabular-nums; }\n\n  .wrap { max-width: 1100px; margin: 0 auto; padding: 30px 22px 64px; }\n  .settings-layout { display: grid; grid-template-columns: 164px minmax(0, 1fr); gap: 18px; align-items: start; }\n  .settings-nav {\n    position: sticky; top: 20px; display: grid; gap: 3px; padding: 8px;\n    border: 1px solid var(--border); border-radius: var(--radius); background: var(--card);\n  }\n  .settings-nav a {\n    text-decoration: none; color: var(--muted); padding: 8px 10px; border-radius: 7px;\n    font-size: 13px; font-weight: 600;\n  }\n  .settings-nav a:hover, .settings-nav a:focus-visible { color: var(--accent); background: var(--accent-soft); }\n  .settings-main { min-width: 0; }\n\n  /* 顶部 */\n  .hd { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }\n  .hd .logo { width: 42px; height: 42px; flex: none; border-radius: 11px; box-shadow: var(--shadow); }\n  .hd h1 { margin: 0; font-size: 19px; font-weight: 650; letter-spacing: .2px; }\n  .hd .sub { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }\n  .hd .ver {\n    margin-left: auto; font-size: 12px; color: var(--muted);\n    border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; background: var(--card);\n  }\n\n  /* 卡片 */\n  .card {\n    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);\n    box-shadow: var(--shadow); padding: 6px 22px 16px; margin-bottom: 14px; scroll-margin-top: 18px;\n  }\n  .card:target { border-color: var(--accent); }\n  .card > h2 {\n    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;\n    margin: 0; padding: 15px 0 12px; font-size: 16px; font-weight: 650;\n  }\n  .card > h2 .tools { margin-left: auto; display: flex; gap: 8px; }\n  .card > h2::before {\n    content: \"\"; width: 3px; height: 14px; border-radius: 2px; background: var(--accent); flex: none;\n  }\n  .card.danger { border-color: color-mix(in srgb, var(--danger) 40%, var(--border)); }\n  .card.danger > h2::before { background: var(--danger); }\n  .hint { margin: 0 0 14px; font-size: 12.5px; color: var(--muted); }\n\n  /* 设置行 */\n  .row {\n    display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 18px;\n    align-items: center; padding: 13px 0; border-top: 1px solid var(--border);\n  }\n  .row.top { align-items: start; }\n  .lb { font-size: 13px; font-weight: 600; }\n  .lb small { display: block; margin-top: 3px; font-size: 12px; font-weight: 400; color: var(--muted); }\n\n  input[type=\"text\"], input[type=\"number\"], select {\n    width: 100%; max-width: 320px; padding: 7px 10px; font: inherit; font-size: 13px;\n    color: var(--text); background: var(--bg-soft);\n    border: 1px solid var(--border-strong); border-radius: 8px; outline: none;\n  }\n  input[type=\"number\"] { max-width: 130px; }\n  input[type=\"text\"]:focus, input[type=\"number\"]:focus, select:focus {\n    border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); background: var(--card);\n  }\n  input[type=\"checkbox\"], input[type=\"radio\"] { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; }\n  .check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; }\n  .unit { margin-left: 8px; font-size: 12.5px; color: var(--muted); }\n  .field { display: flex; align-items: center; }\n  .org-scope { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; }\n  .org-scope span { overflow-wrap: anywhere; }\n  .org-scope button { flex: none; }\n\n  .metric-picks { display: flex; flex-wrap: wrap; gap: 8px; max-width: 620px; }\n  .metric-pick {\n    display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px;\n    border: 1px solid var(--border-strong); border-radius: 8px; background: var(--bg-soft);\n    font-size: 12.5px; cursor: pointer; user-select: none;\n  }\n  .metric-pick.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }\n  .metric-pick.fixed { cursor: default; }\n  .metric-pick .required { font-size: 10.5px; color: var(--muted); }\n  .metric-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 9px; }\n  .metric-note { color: var(--muted); font-size: 12px; }\n\n  .radios { display: flex; flex-direction: column; gap: 9px; }\n  .radios label { display: inline-flex; align-items: flex-start; gap: 9px; cursor: pointer; font-size: 13px; }\n  .radios label span small { display: block; color: var(--muted); font-size: 12px; }\n  .warn {\n    margin-top: 4px; padding: 10px 12px; border: 1px solid var(--danger);\n    background: var(--danger-soft); color: var(--danger);\n    border-radius: 9px; font-size: 12.5px; line-height: 1.65;\n  }\n  .warn strong { font-weight: 650; }\n  /* 读取本地设置失败时整块表单锁死，避免呈现一个「看着能改、其实存不进去」的界面 */\n  .is-disabled { opacity: .5; }\n  [hidden] { display: none !important; }\n\n  /* 按钮 */\n  .btn {\n    font: inherit; font-size: 12.5px; padding: 6px 13px; border-radius: 8px; cursor: pointer;\n    border: 1px solid var(--border-strong); background: var(--card); color: var(--text);\n    transition: background .12s, border-color .12s, opacity .12s;\n  }\n  .btn:hover { border-color: var(--accent); color: var(--accent); }\n  .btn:disabled { opacity: .5; cursor: default; border-color: var(--border-strong); color: var(--muted); }\n  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }\n  .btn.primary:hover { opacity: .88; color: var(--accent-ink); }\n  .btn.danger { border-color: var(--danger); color: var(--danger); background: transparent; }\n  .btn.danger:hover { background: var(--danger-soft); }\n  .btn.sm { padding: 3px 9px; font-size: 12px; border-radius: 7px; }\n  .btn.link { border: 0; background: none; color: var(--muted); padding: 3px 6px; }\n  .btn.link:hover { color: var(--danger); }\n\n  /* 组织块（字段映射 / 通讯录共用） */\n  .org { border: 1px solid var(--border); border-radius: 10px; background: var(--bg-soft); padding: 14px 16px; margin-bottom: 14px; }\n  .org:last-child { margin-bottom: 0; }\n  .org-hd { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-bottom: 12px; }\n  .org-hd .oid { font-size: 12px; color: var(--muted); word-break: break-all; }\n  .tag {\n    font-size: 11px; padding: 1px 8px; border-radius: 999px;\n    border: 1px solid var(--border-strong); color: var(--muted); background: var(--card); white-space: nowrap;\n  }\n  .tag.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }\n  .org-hd .sp { margin-left: auto; display: flex; gap: 8px; }\n\n  .fm-row { display: grid; grid-template-columns: 116px minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: center; margin-bottom: 8px; }\n  .fm-row .k { font-size: 12.5px; font-weight: 600; }\n  .fm-row .k small { display: block; font-weight: 400; font-size: 11.5px; color: var(--muted); }\n  .fm-row input { max-width: none; background: var(--card); }\n  .fm-foot { display: flex; align-items: center; gap: 10px; margin-top: 12px; }\n  .fm-foot .note { font-size: 12px; color: var(--muted); }\n\n  .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }\n  .person { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }\n  .avatar {\n    width: 28px; height: 28px; flex: none; border-radius: 50%; object-fit: cover;\n    background: var(--accent-soft); color: var(--accent);\n    display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 650;\n  }\n  .person .who { min-width: 0; flex: 1; }\n  .person .nm { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n  .person .uid { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n\n  .empty {\n    padding: 18px; border: 1px dashed var(--border-strong); border-radius: 10px;\n    color: var(--muted); font-size: 12.5px; text-align: center;\n  }\n\n  /* 页脚 */\n  .foot { margin-top: 26px; font-size: 12px; color: var(--muted); }\n  .foot details { margin-top: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); padding: 0 14px; }\n  .foot summary { cursor: pointer; padding: 10px 0; font-size: 12.5px; color: var(--text); }\n  .foot details p { margin: 0 0 12px; line-height: 1.7; }\n\n  /* toast */\n  .toast {\n    position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 14px);\n    padding: 9px 18px; border-radius: 999px; font-size: 13px;\n    background: var(--card); color: var(--text); border: 1px solid var(--border-strong);\n    box-shadow: var(--shadow); opacity: 0; pointer-events: none;\n    transition: opacity .16s ease, transform .16s ease; z-index: 2147483000;\n  }\n  .toast.show { opacity: 1; transform: translate(-50%, 0); }\n  .toast.success { border-color: var(--ok); color: var(--ok); }\n  .toast.error { border-color: var(--danger); color: var(--danger); }\n\n  /* 确认弹窗 */\n  .mask {\n    position: fixed; inset: 0; background: rgba(9, 12, 18, .48);\n    display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 2147483001;\n  }\n  .dialog {\n    width: 100%; max-width: 400px; background: var(--card); color: var(--text);\n    border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px;\n  }\n  .dialog h3 { margin: 0 0 8px; font-size: 15px; font-weight: 650; }\n  .dialog p { margin: 0 0 18px; font-size: 13px; color: var(--muted); line-height: 1.65; }\n  .dlg-actions { display: flex; justify-content: flex-end; gap: 10px; }\n\n  @media (max-width: 680px) {\n    .wrap { padding: 22px 14px 42px; }\n    .settings-layout { grid-template-columns: 1fr; gap: 12px; }\n    .settings-nav { position: static; display: flex; flex-wrap: wrap; }\n    .settings-nav a { padding: 6px 8px; }\n    .card { padding-inline: 14px; }\n    .row { grid-template-columns: 1fr; gap: 8px; }\n    .fm-row { grid-template-columns: 1fr; }\n    .fm-row .k { margin-top: 4px; }\n  }\n<\/style><\/head><body>\n<div class=\"wrap\">\n\n  <header class=\"hd\">\n    <svg class=\"logo\" viewBox=\"0 0 48 48\" aria-hidden=\"true\">\n      <defs>\n        <linearGradient id=\"lg\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n          <stop offset=\"0\" stop-color=\"#158a77\"/>\n          <stop offset=\"1\" stop-color=\"#08554a\"/>\n        <\/linearGradient>\n      <\/defs>\n      <rect x=\"0\" y=\"0\" width=\"48\" height=\"48\" rx=\"11\" fill=\"url(#lg)\"/>\n      <rect x=\"11\" y=\"27\" width=\"6\" height=\"11\" rx=\"2\" fill=\"#fff\" opacity=\".82\"/>\n      <rect x=\"21\" y=\"20\" width=\"6\" height=\"18\" rx=\"2\" fill=\"#fff\" opacity=\".92\"/>\n      <rect x=\"31\" y=\"12\" width=\"6\" height=\"26\" rx=\"2\" fill=\"#fff\"/>\n    <\/svg>\n    <div>\n      <h1>工时统计设置<\/h1>\n      <p class=\"sub\">设置自动保存到当前浏览器<\/p>\n    <\/div>\n    <span class=\"ver\" id=\"ver\">v-<\/span>\n  <\/header>\n\n  <div class=\"warn\" id=\"fatal\" hidden><\/div>\n\n  <div class=\"settings-layout\">\n    <nav class=\"settings-nav\" aria-label=\"设置分类\">\n      <a href=\"#stats\">统计偏好<\/a>\n      <a href=\"#appearance\">悬浮条与主题<\/a>\n      <a href=\"#write\">写入权限<\/a>\n      <a href=\"#fields\">字段映射<\/a>\n      <a href=\"#people\">通讯录<\/a>\n      <a href=\"#local-data\">本地数据<\/a>\n    <\/nav>\n    <main class=\"settings-main\">\n      <div id=\"general\">\n        <section class=\"card\" id=\"stats\">\n          <h2>统计偏好<\/h2>\n          <div class=\"row\">\n            <div class=\"lb\">\n              <label class=\"lb\" for=\"defaultView\">默认打开视图<\/label>\n              <small id=\"defaultViewHint\">适用于工具栏图标、Alt+H 和悬浮条入口<\/small>\n            <\/div>\n            <div><select id=\"defaultView\" aria-describedby=\"defaultViewHint\"><\/select><\/div>\n          <\/div>\n\n          <div class=\"row\">\n            <label class=\"lb\" for=\"defaultRange\">默认时间范围<small>用于悬浮统计和首次打开面板。之后面板记住上次选择，修改此项可重设默认区间<\/small><\/label>\n            <div><select id=\"defaultRange\"><\/select><\/div>\n          <\/div>\n\n          <div class=\"row\">\n            <div class=\"lb\">后台自动同步<small>登录云效后生效，只读取数据<\/small><\/div>\n            <div>\n              <label class=\"check\"><input type=\"checkbox\" id=\"autoSync\" aria-describedby=\"autoSyncHint\"><span>每 15 分钟检查并更新本月工时<\/span><\/label>\n              <div class=\"hint\" id=\"autoSyncHint\">扩展版在 Chrome 运行时同步，油猴版需要保持云效页面打开。<\/div>\n            <\/div>\n          <\/div>\n\n          <div class=\"row\">\n            <label class=\"lb\" for=\"dateBasis\">默认归集口径<small>把一个工作项算到哪一天头上<\/small><\/label>\n            <div><select id=\"dateBasis\"><\/select><\/div>\n          <\/div>\n\n          <div class=\"row\">\n            <label class=\"lb\" for=\"hoursBasis\">统计展示口径<small>热力图、日均工时、未填提醒和分组排序拿哪个字段当基准<\/small><\/label>\n            <div>\n              <select id=\"hoursBasis\"><\/select>\n              <div class=\"hint\" id=\"hoursBasisHint\"><\/div>\n            <\/div>\n          <\/div>\n\n          <div class=\"row\">\n            <label class=\"lb\" for=\"dailyTargetHours\">每日标准工时<small>用于日历热力图判断某天工时是否不足<\/small><\/label>\n            <div class=\"field\">\n              <input type=\"number\" id=\"dailyTargetHours\" min=\"0\" max=\"24\" step=\"0.5\" class=\"num\">\n              <span class=\"unit\">小时 / 天<\/span>\n            <\/div>\n          <\/div>\n\n          <div class=\"row\">\n            <label class=\"lb\" for=\"workDiffBasis\">达标工时口径<small>“工时偏差”和“截止今日工时偏差”拿哪组工时与工作日目标比较<\/small><\/label>\n            <div>\n              <select id=\"workDiffBasis\"><\/select>\n              <div class=\"hint\" id=\"workDiffBasisHint\"><\/div>\n            <\/div>\n          <\/div>\n\n          <div class=\"row\">\n            <label class=\"lb\" for=\"taskScope\">默认任务状态范围<small>“仅已完成”按云效的实际完成时间判断<\/small><\/label>\n            <div>\n              <select id=\"taskScope\" aria-describedby=\"taskScopeHint\"><\/select>\n              <div class=\"hint\" id=\"taskScopeHint\">在个人或小组统计里点“任务状态”可多选。单独设置的组织优先使用自己的范围。<\/div>\n              <div id=\"orgTaskScopes\"><\/div>\n            <\/div>\n          <\/div>\n\n          <div class=\"row\">\n            <div class=\"lb\">排除已取消<small>状态名里带「取消」的工作项不计入统计<\/small><\/div>\n            <div><label class=\"check\"><input type=\"checkbox\" id=\"excludeCancelled\"><span>统计时排除已取消的工作项<\/span><\/label><\/div>\n          <\/div>\n\n          <div class=\"row\">\n            <div class=\"lb\">未填工时提醒<small>点击顶部提醒筛选待补任务。双口径时优先突出未填预计，实际单独标注<\/small><\/div>\n            <div><label class=\"check\"><input type=\"checkbox\" id=\"warnMissingEst\"><span>提醒没填工时的任务（按上面的统计展示口径）<\/span><\/label><\/div>\n          <\/div>\n        <\/section>\n        <section class=\"card\" id=\"appearance\">\n          <h2>悬浮条与主题<\/h2>\n          <div class=\"row\">\n            <label class=\"lb\" for=\"theme\">主题<\/label>\n            <div><select id=\"theme\"><\/select><\/div>\n          <\/div>\n\n          <div class=\"row\">\n            <div class=\"lb\">列表页合计条<small>在云效工作项列表页底部常驻一条合计<\/small><\/div>\n            <div><label class=\"check\"><input type=\"checkbox\" id=\"showSummaryBar\"><span>显示列表页合计条<\/span><\/label><\/div>\n          <\/div>\n\n          <div class=\"row top\">\n            <div class=\"lb\">悬浮条显示项<small>不选择时沿用当前默认样式；自定义后「范围」固定显示<\/small><\/div>\n            <div>\n              <div class=\"metric-picks\" id=\"summaryBarItems\"><\/div>\n              <div class=\"metric-foot\">\n                <span class=\"metric-note\" id=\"summaryBarItemsNote\"><\/span>\n                <button class=\"btn sm\" id=\"summaryBarItemsReset\" type=\"button\" hidden>恢复默认显示<\/button>\n              <\/div>\n            <\/div>\n          <\/div>\n        <\/section>\n        <section class=\"card\" id=\"write\">\n          <h2>写入权限<\/h2>\n          <div class=\"row top\">\n            <div class=\"lb\">写入模式<small>面板明细里修改工时（预计 / 实际）和计划开始 / 完成时间后如何处理<\/small><\/div>\n            <div class=\"radios\">\n              <label>\n                <input type=\"radio\" name=\"writeMode\" value=\"dryRun\">\n                <span>只读预演（dry-run）<small>只显示「旧值 → 新值」，不向云效发送任何写请求。推荐。<\/small><\/span>\n              <\/label>\n              <label>\n                <input type=\"radio\" name=\"writeMode\" value=\"live\">\n                <span>允许写回云效<small>确认后逐条写入云效的工作项字段。<\/small><\/span>\n              <\/label>\n              <div class=\"warn\" id=\"live-warn\" hidden>\n                <strong>注意：写回云效不可撤销。<\/strong>\n                云效的字段写入接口是从前端脚本里扫出来的，官方未公开，行为可能随云效改版变化。\n                插件会「先读原值 → 写入 → 再读复核」并逐条列出改动，但仍请先在少量工作项上验证，\n                确认无误后再批量提交。误写的值需要你自己在云效里改回来。\n              <\/div>\n            <\/div>\n          <\/div>\n        <\/section>\n      <\/div>\n\n      <section class=\"card\" id=\"fields\">\n        <h2>\n          工时字段映射\n          <span class=\"tools\"><button class=\"btn\" id=\"btn-redetect\" type=\"button\">重新探测<\/button><\/span>\n        <\/h2>\n        <p class=\"hint\">\n          工时字段的 identifier 每个企业都不一样，插件会在云效页面里自动探测并缓存到本地。\n          本页是扩展页面，无法直接访问云效接口，所以这里只展示已缓存的结果；\n          「重新探测」会通知一个已打开的云效标签页重新探测。手动保存后的映射标记为「手动」，自动探测不会再覆盖它。\n        <\/p>\n        <div id=\"fieldmaps\"><\/div>\n      <\/section>\n\n      <section class=\"card\" id=\"people\">\n        <h2>通讯录<\/h2>\n        <p class=\"hint\">\n          云效没有可用的成员搜索接口，团队统计的同事名单靠面板里的「从当前视图导入同事」逐步积累。\n          这里可以删掉不再需要的人。\n        <\/p>\n        <div id=\"contacts\"><\/div>\n      <\/section>\n\n      <section class=\"card danger\" id=\"local-data\">\n        <h2>本地数据<\/h2>\n        <p class=\"hint\">清除后字段映射需要重新探测，通讯录需要重新积累，偏好设置回到默认值。云效上的数据不受影响。<\/p>\n        <button class=\"btn danger\" id=\"btn-clear\" type=\"button\">清除全部本地数据<\/button>\n      <\/section>\n\n      <footer class=\"foot\">\n        <span id=\"foot-ver\">云效工时统计<\/span>\n        <details>\n          <summary>隐私说明<\/summary>\n          <p>\n            本插件不收集、不上传任何数据，也没有任何埋点或远程配置。\n            所有统计都在你的浏览器里完成，网络请求只发往你正在使用的云效（devops.aliyun.com）；\n            设置、字段映射和通讯录只保存在浏览器本地的 chrome.storage.local 里，\n            随时可以用上面的「清除全部本地数据」删掉。插件不含任何第三方脚本或远程资源。\n          <\/p>\n        <\/details>\n      <\/footer>\n    <\/main>\n  <\/div>\n\n<\/div>\n\n<div class=\"toast\" id=\"toast\" role=\"status\" aria-live=\"polite\"><\/div>\n\n<div class=\"mask\" id=\"mask\" hidden>\n  <div class=\"dialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"m-title\">\n    <h3 id=\"m-title\"><\/h3>\n    <p id=\"m-body\"><\/p>\n    <div class=\"dlg-actions\">\n      <button class=\"btn\" id=\"m-cancel\" type=\"button\">取消<\/button>\n      <button class=\"btn primary\" id=\"m-ok\" type=\"button\">确定<\/button>\n    <\/div>\n  <\/div>\n<\/div>\n\n\n\n\n\n<\/body><\/html>";
 
   // ---- options.js（原文照搬，只把 window / document 从全局改成形参）----
   window.YXWT.__optionsApp = function (window, document) {
@@ -81,7 +81,7 @@
   const BASIS_HINTS = {
     estimated: '按「预计工时」字段统计。适合排期驱动、靠计划工时管理进度的团队。',
     actual: '按「实际工时」字段统计。注意：云效里它是工时登记的累加值，团队没在用工时登记的话这一列会全是 0。',
-    both: '两个字段都要用。日均会显示两个数，未填提醒只要缺一个就标红；工作日偏差由“达标工时口径”单独控制。'
+    both: '日均会显示两个数。未填提醒优先突出预计工时，实际工时单独标注。工作日偏差由“达标工时口径”单独控制。'
   };
 
   const THEME_OPTIONS = [
@@ -333,16 +333,42 @@
     }
   }
 
+  function renderOrgTaskScopes(cfg) {
+    const wrap = $('orgTaskScopes');
+    wrap.textContent = '';
+    const stats = window.YXWT.stats;
+    Object.keys(cfg.prefs.taskScopeByOrg || {}).forEach(function (orgId) {
+      const ctx = cfg.contextByOrg[orgId];
+      const org = (ctx && ctx.orgName) || '组织 ' + orgId;
+      const scope = stats.taskScopeFor(cfg.prefs, orgId);
+      const reset = el('button', { class: 'btn sm', type: 'button', text: '恢复默认',
+        'aria-label': org + ' 恢复默认任务范围', onClick: async function () {
+          try {
+            await store.setTaskScope(orgId, null);
+            toast('已恢复默认任务范围', 'success');
+          } catch (error) {
+            toast('恢复失败：' + errText(error), 'error');
+          }
+        }
+      });
+      wrap.appendChild(el('div', { class: 'org-scope' }, [
+        el('span', { text: org + ' · ' + stats.taskScopeLabel(scope) }), reset
+      ]));
+    });
+  }
+
   function fillGeneral(cfg) {
     const p = cfg.prefs;
     $('dailyTargetHours').value = String(p.dailyTargetHours);
     $('dateBasis').value = p.dateBasis;
     $('taskScope').value = p.taskScope === 'completed' ? 'completed' : 'all';
+    renderOrgTaskScopes(cfg);
     $('workDiffBasis').value = p.workDiffBasis === 'estimated' || p.workDiffBasis === 'actual'
       ? p.workDiffBasis : 'max';
     $('workDiffBasisHint').textContent = WORK_DIFF_BASIS_HINTS[$('workDiffBasis').value] || '';
     $('defaultView').value = p.defaultView === 'team' ? 'team' : 'personal';
     $('defaultRange').value = p.defaultRange;
+    $('autoSync').checked = p.autoSync !== false;
     $('theme').value = p.theme;
     $('excludeCancelled').checked = !!p.excludeCancelled;
     $('hoursBasis').value = p.hoursBasis || 'estimated';
@@ -393,6 +419,13 @@
       savePrefs({ defaultRange: select.value, summaryBarItems: nextItems }).then(function (cfg) {
         if (!cfg) select.value = before.defaultRange || 'thisWeek';
         renderSummaryBarItems((cfg || state.cfg).prefs);
+      });
+    });
+    $('autoSync').addEventListener('change', function () {
+      const checkbox = this;
+      const enabled = checkbox.checked;
+      savePrefs({ autoSync: enabled }).then(function (cfg) {
+        if (!cfg && checkbox.checked === enabled) checkbox.checked = state.cfg.prefs.autoSync !== false;
       });
     });
     $('summaryBarItemsReset').addEventListener('click', function () {
@@ -800,7 +833,7 @@
     applyTheme(cfg.prefs.theme);
     if (!isEditingIn('#general')) {
       fillGeneral(cfg);
-    }
+    } else renderOrgTaskScopes(cfg);
     if (JSON.stringify(cfg.fieldMap || {}) !== state.fieldMapSig && !isEditingIn('#fieldmaps')) {
       renderFieldMaps(cfg);
     }
@@ -888,7 +921,7 @@
       const obj = typeof raw === 'string' ? JSON.parse(raw) : raw;
       return obj && typeof obj === 'object' ? obj : {};
     } catch (e) {
-      warn(e);
+      warn();
       return {};
     }
   }
@@ -899,9 +932,9 @@
     GM_setValue(KEY, JSON.stringify(obj || {}));
   }
 
-  function warn(e) {
+  function warn() {
     try {
-      console.warn('[云效工时统计]', e);
+      console.warn('[YXWT] 油猴存储或消息处理异常');
     } catch (ignored) {
       // 控制台不可用时静默
     }
@@ -924,7 +957,7 @@
       try {
         fn(changes, 'local');
       } catch (e) {
-        warn(e);
+        warn();
       }
     });
   }
@@ -1001,7 +1034,7 @@
           prev = oldValue ? JSON.parse(oldValue) : {};
           next = newValue ? JSON.parse(newValue) : {};
         } catch (e) {
-          warn(e);
+          warn();
         }
         const changes = {};
         const keys = Object.keys(prev).concat(Object.keys(next));
@@ -1014,7 +1047,7 @@
       });
     }
   } catch (e) {
-    warn(e);
+    warn();
   }
 
   // 扩展版里这些是 background / options 页的活。油猴没有那两样东西，
@@ -1035,7 +1068,7 @@
       try {
         if (typeof NS.__openOptions === 'function') NS.__openOptions();
       } catch (e) {
-        warn(e);
+        warn();
       }
       if (typeof cb === 'function') defer(cb);
     },
@@ -1065,7 +1098,7 @@
       try {
         window.open((info && info.url) || 'https://devops.aliyun.com/projex/workitem', '_blank');
       } catch (e) {
-        warn(e);
+        warn();
       }
       if (typeof cb === 'function') defer(function () { cb(FAKE_TAB); });
     },
@@ -1084,7 +1117,7 @@
       try {
         if (typeof NS.detect.clearCache === 'function') NS.detect.clearCache();
       } catch (e) {
-        warn(e);
+        warn();
       }
       Promise.resolve()
         .then(function () { return NS.detect.fieldMap(true); })
@@ -1092,7 +1125,7 @@
           reply(map ? { ok: true, map: map }
                     : { ok: false, error: '没探测到工时字段：云效里至少要有一个工作项' });
         }, function (e) {
-          warn(e);
+          warn();
           const m = (e && e.message) || String(e);
           reply({ ok: false, error: m === 'YXWT_NOT_LOGGED_IN' ? '未登录云效或登录已过期' : m });
         });
@@ -1502,10 +1535,13 @@
     prefs: {
       dailyTargetHours: 8,
       dateBasis: 'planEnd',      // 'planEnd' | 'finishTime' | 'planStart'
-      taskScope: 'all',          // 'all' | 'completed'，仅影响本地展示与统计，不改变区间快照
+      taskScope: 'all',          // 未单独配置的组织沿用 'all' | 'completed'
+      taskScopeByOrg: {},        // { [orgId]: 'all' | 'completed' | 非空状态名数组 }，不改变区间快照
       // 工作日目标偏差采用的有效工时：逐任务取预计/实际较大值，或固定使用其中一列。
       workDiffBasis: 'max',      // 'max' | 'estimated' | 'actual'
       defaultView: 'personal',  // 'personal' | 'team'
+      autoSync: true,
+      teamRankMode: 'total',    // 'total' | 'average'
       defaultRange: 'thisWeek',
       // 空数组保持旧版悬浮条样式；非空时按所选概览指标显示，range 由 summaryItems 强制保留。
       summaryBarItems: [],
@@ -1677,13 +1713,63 @@
     });
   }
 
+  // 选择与默认范围相同或传入 null 时，恢复跟随设置页的默认值。
+  function setTaskScope(orgId, scope) {
+    const key = String(orgId || '');
+    if (!key || key === '__proto__') return Promise.reject(new Error('无法确定当前组织'));
+    if (scope !== null && scope !== 'all' && scope !== 'completed' &&
+        !(Array.isArray(scope) && scope.length && scope.every(name => typeof name === 'string'))) {
+      return Promise.reject(new Error('请至少选择一个任务状态'));
+    }
+    const value = Array.isArray(scope) ? Array.from(new Set(scope)) : scope;
+    return enqueue(async function () {
+      const prefs = await getPrefs();
+      if (value === null || value === prefs.taskScope) delete prefs.taskScopeByOrg[key];
+      else prefs.taskScopeByOrg[key] = value;
+      await rawSet({ prefs: prefs });
+    });
+  }
+
+  // 奖金总额与各面板的筛选独立存储，避免更新常用条件时读写工时快照或覆盖另一个面板。
+  const PANEL_PREFIX = 'yxwt-panel:';
+
+  function panelKey(ctx, panel) {
+    if (!ctx || !ctx.orgId || !ctx.userId || ctx.stale) return '';
+    return PANEL_PREFIX + JSON.stringify([String(ctx.orgId), String(ctx.userId), panel]);
+  }
+
+  async function getPanelState(ctx, panel) {
+    const key = panelKey(ctx, panel);
+    if (!key) return {};
+    await queue;
+    const raw = await callArea('get', key);
+    return isPlainObject(raw[key]) ? clone(raw[key]) : {};
+  }
+
+  async function setPanelState(ctx, panel, patch) {
+    const key = panelKey(ctx, panel);
+    if (!key) throw new Error('请先确认云效账号和组织。');
+    if ('bonusCents' in patch && patch.bonusCents !== null &&
+        (panel !== 'team' || !Number.isSafeInteger(patch.bonusCents) || patch.bonusCents < 0)) {
+      throw new Error('奖金总额无效。');
+    }
+    const changes = clone(patch);
+    return enqueue(async function () {
+      const raw = await callArea('get', key);
+      const next = { ...raw[key], ...changes };
+      if (next.bonusCents === null) delete next.bonusCents;
+      if (next.search === '') delete next.search;
+      await rawSet({ [key]: next });
+    });
+  }
+
   function getFieldMap(orgId) {
     const key = String(orgId || '');
     if (!key) {
       return Promise.resolve(null);
     }
-    return get().then(function (cfg) {
-      const map = cfg.fieldMap[key];
+    return callArea('get', 'fieldMap').then(function (cfg) {
+      const map = cfg.fieldMap && cfg.fieldMap[key];
       return isPlainObject(map) ? map : null;
     });
   }
@@ -1770,7 +1856,7 @@
       return Promise.resolve([]);
     }
     return enqueue(function () {
-      return rawGet().then(function (raw) {
+      return callArea('get', ['prefs', 'contacts', 'membersByOrg']).then(function (raw) {
         const cfg = deepMerge(DEFAULTS, raw);
         const patch = migrateMembers(cfg);
         if (!patch) {
@@ -1849,8 +1935,8 @@
     if (!key || key === '__proto__' || key === 'constructor' || key === 'prototype') {
       return Promise.resolve([]);
     }
-    return get().then(function (cfg) {
-      return normalizeGroups(cfg.groupsByOrg[key], false);
+    return callArea('get', 'groupsByOrg').then(function (cfg) {
+      return normalizeGroups(cfg.groupsByOrg && cfg.groupsByOrg[key], false);
     });
   }
 
@@ -1953,9 +2039,9 @@
 
   function getContext(orgId) {
     const key = String(orgId || '');
-    return get().then(function (cfg) {
+    return callArea('get', key ? 'contextByOrg' : 'context').then(function (cfg) {
       if (key) {
-        const hit = cfg.contextByOrg[key];
+        const hit = cfg.contextByOrg && cfg.contextByOrg[key];
         if (isPlainObject(hit) && hit.userId) {
           return clone(hit);
         }
@@ -1973,9 +2059,8 @@
     }
     const key = String(ctx.orgId || '');
     return enqueue(function () {
-      return rawGet().then(function (raw) {
-        const cfg = deepMerge(DEFAULTS, raw);
-        const byOrg = clone(cfg.contextByOrg);
+      return callArea('get', 'contextByOrg').then(function (raw) {
+        const byOrg = isPlainObject(raw.contextByOrg) ? raw.contextByOrg : {};
         if (key) {
           byOrg[key] = clone(ctx);
         }
@@ -1991,8 +2076,8 @@
     if (!key) {
       return Promise.resolve({});
     }
-    return get().then(function (cfg) {
-      const book = cfg.contacts[key];
+    return callArea('get', 'contacts').then(function (cfg) {
+      const book = cfg.contacts && cfg.contacts[key];
       return isPlainObject(book) ? book : {};
     });
   }
@@ -2110,22 +2195,43 @@
     });
   }
 
-  function getRangeSnapshot(cacheKey) {
-    const key = String(cacheKey || '');
-    if (!key) return Promise.resolve(null);
-    return get().then(function (cfg) {
-      const hit = cfg.rangeSnapshots[key];
-      return isPlainObject(hit) ? clone(hit) : null;
+  // 多个云效标签共享本地存储，串行合并快照与断点，避免另一标签的进度被旧副本覆盖。
+  function updateRanges(task) {
+    return enqueue(function () {
+      return typeof navigator !== 'undefined' && navigator.locks
+        ? navigator.locks.request('yxwt-range-write', task) : task();
     });
   }
 
-  function setRangeSnapshot(cacheKey, snapshot) {
+  function getRangeSnapshots() {
+    return callArea('get', 'rangeSnapshots').then(function (raw) {
+      return isPlainObject(raw.rangeSnapshots) ? raw.rangeSnapshots : {};
+    });
+  }
+
+  function getRangeSnapshot(cacheKey) {
+    const key = String(cacheKey || '');
+    if (!key) return Promise.resolve(null);
+    return getRangeSnapshots().then(function (all) {
+      const hit = all[key];
+      return isPlainObject(hit) ? hit : null;
+    });
+  }
+
+  function setRangeSnapshot(cacheKey, snapshot, startedAt, resume) {
     const key = String(cacheKey || '');
     if (!key || !isPlainObject(snapshot)) return Promise.resolve(null);
-    return enqueue(function () {
+    return updateRanges(function () {
       return rawGet().then(function (raw) {
-        const cfg = deepMerge(DEFAULTS, raw);
-        const all = clone(cfg.rangeSnapshots);
+        const all = raw.rangeSnapshots || {};
+        if (startedAt && raw.rangeEditedAt > startedAt) throw new Error('工时已变更，请重新查询。');
+        const progress = raw.rangeProgress || {};
+        const expired = pruneProgress(progress);
+        const pending = progress[key];
+        if (pending && pending.paused && (!resume || pending.startedAt > startedAt)) {
+          throw new Error('该查询已暂停，请点击继续查询。');
+        }
+        if (startedAt && all[key] && all[key].savedAt > startedAt) return all[key];
         const next = clone(snapshot);
         next.savedAt = typeof next.savedAt === 'number' ? next.savedAt : Date.now();
         all[key] = next;
@@ -2135,8 +2241,56 @@
         });
         keys.slice(12).forEach(function (oldKey) { delete all[oldKey]; });
 
-        return rawSet({ rangeSnapshots: all }).then(function () { return clone(next); });
+        const payload = { rangeSnapshots: all };
+        if (pending || expired) {
+          delete progress[key];
+          payload.rangeProgress = progress;
+        }
+        return rawSet(payload).then(function () { return next; });
       });
+    });
+  }
+
+  const PROGRESS_TTL = 2 * 60 * 60 * 1000;
+
+  function pruneProgress(progress) {
+    const oldest = Date.now() - PROGRESS_TTL;
+    let expired = false;
+    for (const key of Object.keys(progress)) {
+      if (!(progress[key] && progress[key].startedAt > oldest)) {
+        delete progress[key];
+        expired = true;
+      }
+    }
+    return expired;
+  }
+
+  async function getRangeProgress() {
+    const raw = await callArea('get', 'rangeProgress');
+    const progress = raw.rangeProgress || {};
+    pruneProgress(progress);
+    return progress;
+  }
+
+  function saveRangeProgress(key, draft, resume) {
+    return updateRanges(async function () {
+      const all = await getRangeProgress();
+      const { rangeEditedAt } = await callArea('get', 'rangeEditedAt');
+      if (rangeEditedAt > draft.startedAt) throw new Error('工时已变更，请重新查询。');
+      if (all[key] && (all[key].startedAt > draft.startedAt || (all[key].paused && !resume))) return;
+      all[key] = draft;
+      const keys = Object.keys(all).sort((a, b) => all[b].startedAt - all[a].startedAt);
+      for (const old of keys.slice(4)) delete all[old];
+      await rawSet({ rangeProgress: all });
+    });
+  }
+
+  function discardRangeProgress(key, startedAt) {
+    return updateRanges(async function () {
+      const all = await getRangeProgress();
+      if (!all[key] || all[key].startedAt !== startedAt) return;
+      delete all[key];
+      await rawSet({ rangeProgress: all });
     });
   }
 
@@ -2174,10 +2328,9 @@
     });
     if (!Object.keys(byId).length) return Promise.resolve({ snapshots: 0, rows: 0, dropped: 0 });
 
-    return enqueue(function () {
+    return updateRanges(function () {
       return rawGet().then(function (raw) {
-        const cfg = deepMerge(DEFAULTS, raw);
-        const all = clone(cfg.rangeSnapshots);
+        const all = raw.rangeSnapshots || {};
         let snapshotCount = 0;
         let rowCount = 0;
         let dropped = 0;
@@ -2218,8 +2371,10 @@
           }
         });
 
-        if (!snapshotCount && !dropped) return { snapshots: 0, rows: 0, dropped: 0 };
-        return rawSet({ rangeSnapshots: all }).then(function () {
+        // 已完成的分页可能带着写回前的旧值，作废断点，并阻止进行中的旧查询覆盖新值。
+        const patch = { rangeProgress: {}, rangeEditedAt: Date.now() };
+        if (snapshotCount || dropped) patch.rangeSnapshots = all;
+        return rawSet(patch).then(function () {
           return { snapshots: snapshotCount, rows: rowCount, dropped: dropped };
         });
       });
@@ -2230,7 +2385,7 @@
    * 监听本地配置变化。cb(cfg, changes)，cfg 是合并后的完整配置。
    * 返回取消监听的函数。
    */
-  function onChange(cb) {
+  function onChange(cb, onSnapshots) {
     const noop = function () {};
     if (typeof cb !== 'function') {
       return noop;
@@ -2242,14 +2397,18 @@
       if (areaName !== 'local') {
         return;
       }
+      if (changes.rangeSnapshots && onSnapshots) onSnapshots(changes.rangeSnapshots.newValue || {});
+      // 本月定时同步、保存分页时无需为每个监听器重新读一遍所有区间。
+      if (Object.keys(changes).every(key => key.startsWith(PANEL_PREFIX) ||
+          ['rangeProgress', 'rangeEditedAt', 'rangeSnapshots'].includes(key))) return;
       get().then(function (cfg) {
         try {
           cb(cfg, changes);
         } catch (e) {
-          console.warn('[YXWT.store] onChange 回调异常', e);
+          console.warn('[YXWT.store] onChange 回调异常');
         }
-      }, function (e) {
-        console.warn('[YXWT.store] onChange 读取配置失败', e);
+      }, function () {
+        console.warn('[YXWT.store] onChange 读取配置失败');
       });
     };
     chrome.storage.onChanged.addListener(handler);
@@ -2273,6 +2432,9 @@
     getPrefs: getPrefs,
     set: set,
     setPrefs: setPrefs,
+    setTaskScope: setTaskScope,
+    getPanelState,
+    setPanelState,
     getFieldMap: getFieldMap,
     setFieldMap: setFieldMap,
     getMembers: getMembers,
@@ -2288,6 +2450,10 @@
     addContacts: addContacts,
     removeContact: removeContact,
     getRangeSnapshot: getRangeSnapshot,
+    getRangeSnapshots: getRangeSnapshots,
+    getRangeProgress: getRangeProgress,
+    saveRangeProgress: saveRangeProgress,
+    discardRangeProgress: discardRangeProgress,
     setRangeSnapshot: setRangeSnapshot,
     patchRangeSnapshots: patchRangeSnapshots,
     onChange: onChange,
@@ -2303,6 +2469,8 @@
   const NS = (window.YXWT = window.YXWT || {});
 
   const PROJEX_BASE = '/projex/api';
+  const ME_PATH = '/uiless/api/sdk/users/me';
+  const WORKITEM_LIST_PATH = '/workitem/workitem/list';
   const CHARSET_KEY = '_input_charset';
   const NOT_LOGGED_IN = 'YXWT_NOT_LOGGED_IN';
   const MAX_PAGE_SIZE = 200;
@@ -2315,7 +2483,7 @@
    * 工时写入端点（**已在真实云效上抓包实证**，不是猜的）。
    *
    * 关键认知：云效的工时**不走通用字段接口**。虽然「预计工时 / 实际工时」在
-   * 工作项列表里以自定义字段（如 101586 / 101587）的形式读得到，但写入有专门的端点，
+   * 工作项列表里以自定义字段的形式读得到，但写入有专门的端点，
    * body 里还要带记录人、是否含休息日这些工时特有的参数。
    * 之前按 `field/value` 的形状写，云效一律回 400。
    *
@@ -2487,10 +2655,20 @@
     const opts = options || {};
     const base = opts.base || 'projex';
     const method = (opts.method || 'GET').toUpperCase();
-    const url = base === 'raw' ? String(path) : buildProjexUrl(path);
+    let url = base === 'raw' ? String(path) : buildProjexUrl(path);
 
     const headers = Object.assign({ Accept: 'application/json, text/plain, */*' }, opts.headers || {});
     const init = { method: method, credentials: 'include', headers: headers };
+    if (typeof document === 'undefined') {
+      // worker 无法使用云效页面的相对地址；只放行身份和工作项列表两个固定的读取请求。
+      if (!(method === 'GET' && url === ME_PATH) &&
+          !(method === 'POST' && url === buildProjexUrl(WORKITEM_LIST_PATH))) {
+        throw apiError('后台仅允许读取身份和工作项列表', 'YXWT_READ_ONLY', null);
+      }
+      url = 'https://devops.aliyun.com' + url;
+      init.redirect = 'error';
+      init.cache = 'no-store';
+    }
     if (opts.signal) {
       init.signal = opts.signal;
     }
@@ -2647,7 +2825,7 @@
   }
 
   async function me() {
-    const json = await req('/uiless/api/sdk/users/me', { base: 'raw' });
+    const json = await req(ME_PATH, { base: 'raw' });
     const result = (json && json.result) || {};
     const user = result.user || {};
     const userId = user.id || user.identifier || null;
@@ -2816,17 +2994,19 @@
     const orderBy = o.orderBy ? JSON.stringify(o.orderBy) : null;
     // 「按状态分组 / 按类别分组」那排标签选中哪一项，云效是靠这个独立参数发的，
     // 不在 conditions 里。不带它就等于统计整个视图（页面显示 25 条、插件显示 3307 条）。
-    // 实证形状（2026-08-22 抓的云效自己的请求）：
+    // 参数结构示例，状态 ID 由当前视图动态取得。
     //   {"fieldIdentifier":"status","className":"status","format":"list",
-    //    "value":["100005"],"operator":"EQUALS"}     ← value 是 identifier 不是名字
+    //    "value":["<statusId>"],"operator":"EQUALS"}     ← value 是 identifier 不是名字
     const groupCondition = o.groupCondition ? JSON.stringify(o.groupCondition) : null;
 
     const items = [];
     let total = 0;
     let truncated = false;
-    let page = 1;
+    let page = toPositiveInt(o.startPage, 1, maxPages);
+    const offset = (page - 1) * pageSize;
 
     for (; page <= maxPages; page++) {
+      if (o.signal) o.signal.throwIfAborted();
       const body = {
         spaceType: spaceType,
         spaceIdentifier: String(o.spaceIdentifier == null ? '' : o.spaceIdentifier),
@@ -2848,37 +3028,40 @@
         body.groupCondition = groupCondition;
       }
 
-      const json = await req('/workitem/workitem/list', {
+      const json = await req(WORKITEM_LIST_PATH, {
         method: 'POST',
         body: body,
         signal: o.signal
       });
 
-      const arr = Array.isArray(json.result) ? json.result
-        : (json.result && Array.isArray(json.result.data) ? json.result.data : []);
+      const arr = Array.isArray(json.result) ? json.result : json.result && json.result.data;
+      if (!Array.isArray(arr)) throw new Error('云效返回的工作项列表格式异常，请重试。');
       const reported = Number(json.totalCount != null ? json.totalCount
         : (json.result && json.result.totalCount != null ? json.result.totalCount : NaN));
       for (let i = 0; i < arr.length; i++) {
         items.push(arr[i]);
       }
-      total = isFinite(reported) ? reported : items.length;
+      const loaded = offset + items.length;
+      const knownTotal = Number.isFinite(reported) && reported >= 0;
+      total = knownTotal ? reported : loaded;
+      if (arr.length < pageSize && loaded < total) {
+        throw new Error('云效返回的工作项数量不足，请重试。');
+      }
 
       if (onProgress) {
         try {
-          onProgress(items.length, total);
+          onProgress(loaded, knownTotal ? total : null, arr, page);
         } catch (e) {
           // 进度回调不该影响拉取
         }
       }
 
-      if (!arr.length || items.length >= total || arr.length < pageSize) {
+      if (arr.length < pageSize || (knownTotal && loaded >= total)) {
         break;
       }
     }
 
-    if (page > maxPages && items.length < total) {
-      truncated = true;
-    }
+    if (page > maxPages) truncated = true;
     return { items: items, total: total, truncated: truncated };
   }
 
@@ -3215,12 +3398,6 @@
           ((e && e.message) || '写入失败') +
           (e && e.code !== undefined && e.code !== null ? '（code ' + e.code + '）' : '') +
           (e && e.traceId ? ' traceId=' + e.traceId : ''));
-        try {
-          console.warn('[云效工时统计] 工时写入失败：', {
-            which: which, endpoint: writer.key, path: writer.path, body: body,
-            error: (e && e.message) || e, code: e && e.code, traceId: e && e.traceId
-          });
-        } catch (ignored) { /* 控制台不可用时静默 */ }
       }
     }
 
@@ -3263,14 +3440,6 @@
         from: before, to: target, delta: delta, endpoint: writer.key
       };
     }
-    // 写入成功也留一条日志：万一出现「提示成功但刷新后没有」，
-    // 这条能直接看出「写前是多少、写了多少、写后复核读回多少」，不用再猜。
-    try {
-      console.info('[云效工时统计] 工时已写入：', {
-        workitemId: workitemId, which: which, endpoint: writer.key,
-        before: before, target: target, delta: delta, verified: after
-      });
-    } catch (ignored) { /* 控制台不可用时静默 */ }
     return { ok: true, from: before, to: target, delta: delta, endpoint: writer.key };
   }
 
@@ -3378,12 +3547,6 @@
       const detail = 'fieldValue → ' + ((e && e.message) || '写入失败') +
         (e && e.code !== undefined && e.code !== null ? '（code ' + e.code + '）' : '') +
         (e && e.traceId ? ' traceId=' + e.traceId : '');
-      try {
-        console.warn('[云效工时统计] 日期字段写入失败：', {
-          workitemId: workitemId, fieldId: fieldId, body: body, csrf: !!token,
-          error: (e && e.message) || e, code: e && e.code, traceId: e && e.traceId
-        });
-      } catch (ignored) { /* 控制台不可用时静默 */ }
       return { ok: false, error: detail, attempts: [detail], from: before, to: target };
     }
 
@@ -3399,11 +3562,6 @@
         break;
       }
       if (ymdOf(after) === target) {
-        try {
-          console.info('[云效工时统计] 日期字段已写入：', {
-            workitemId: workitemId, fieldId: fieldId, before: before, target: target, verified: after
-          });
-        } catch (ignored) { /* 控制台不可用时静默 */ }
         return { ok: true, from: before, to: target, endpoint: 'fieldValue' };
       }
       if (i < waits.length - 1) await sleep(waits[i]);
@@ -4340,12 +4498,31 @@
     };
   }
 
-  /**
-   * 设置里的任务状态范围只影响本地统计，不参与接口查询和快照键。
-   * “已完成”严格沿用 normalize 产出的 isDone（云效原生 finishTime）。
-   */
+  // 未单独选择的组织沿用原设置。数组表示按工作流状态名多选，空字符串代表没有状态。
+  function taskScopeFor(prefs, orgId) {
+    const p = prefs || {};
+    const scope = orgId && p.taskScopeByOrg && p.taskScopeByOrg[orgId];
+    if (scope === 'all' || scope === 'completed') return scope;
+    if (Array.isArray(scope) && scope.length && scope.every(name => typeof name === 'string')) return scope;
+    return p.taskScope === 'completed' ? 'completed' : 'all';
+  }
+
+  function taskScopeLabel(scope) {
+    if (Array.isArray(scope)) return scope.map(name => name || '(无状态)').join('、');
+    return scope === 'completed' ? '仅已完成' : '全部任务';
+  }
+
+  function taskScopeChanged(before, after, orgId) {
+    return JSON.stringify(taskScopeFor(before, orgId)) !== JSON.stringify(taskScopeFor(after, orgId));
+  }
+
+  // 仅在读取快照后筛选。完成条件只认云效原生 finishTime，与状态名筛选互斥。
   function filterByTaskScope(rows, scope) {
     const list = Array.isArray(rows) ? rows : [];
+    if (Array.isArray(scope)) {
+      const selected = new Set(scope);
+      return list.filter(row => row && selected.has(row.status || ''));
+    }
     if (scope !== 'completed') return list.slice();
     return list.filter(function (row) { return !!(row && row.isDone); });
   }
@@ -4669,7 +4846,7 @@
   // 只作用于文本列；数值列走 csvNum，不经过这里，所以负数显示不受影响。
   function csvSafeText(v) {
     const s = str(v);
-    if (/^[=+\-@\t\r]/.test(s)) return '\'' + s;
+    if (/^\s*[=+\-@\t\r\n]/.test(s)) return '\'' + s;
     return s;
   }
 
@@ -4708,6 +4885,9 @@
   NS.stats = {
     normalize: normalize,
     summarize: summarize,
+    taskScopeFor: taskScopeFor,
+    taskScopeLabel: taskScopeLabel,
+    taskScopeChanged: taskScopeChanged,
     filterByTaskScope: filterByTaskScope,
     workHoursTotal: workHoursTotal,
     groupBy: groupBy,
@@ -4720,6 +4900,8 @@
     isMissingHours: isMissingHours,
     missingHours: missingHours,
     toMarkdown: toMarkdown,
+    csvCell: csvCell,
+    csvSafeText: csvSafeText,
     toCsv: toCsv
   };
 })();
@@ -4786,7 +4968,7 @@
 
   /* ================= src/team-stats.js ================= */
 /**
- * YXWT.teamStats —— 自定义小组的成员工时、小组总工时与排名。
+ * YXWT.teamStats —— 自定义小组的成员工时、小组总工时、人均工时与排名。
  * 只汇总传入的小组成员；工作项和成员名单由调用方按同一区间准备。
  */
 (function () {
@@ -4817,7 +4999,7 @@
    * @param groups [{id, name, memberIds}]
    * @param members 本次实际请求的成员名单 [{id, name}]
    * @param rows stats.normalize() 生成的工作项
-   * @param options {basis:'est'|'act', memberErrors:[{id,name,error}], truncated:boolean}
+   * @param options {basis:'est'|'act', rankMode:'total'|'average', memberErrors:[{id,name,error}], truncated:boolean}
    *
    * 未加载成功的成员、未请求的成员和截断结果不能作为 0 工时参加正式排名。
    * 同一成员可以属于多个组，各组分别累计；调用方不应把各组总量相加成组织总量。
@@ -4825,6 +5007,7 @@
   function aggregate(groups, members, rows, options) {
     const opts = options || {};
     const field = opts.basis === 'act' ? 'act' : 'est';
+    const rankField = opts.rankMode === 'average' ? (field === 'act' ? 'avgAct' : 'avgEst') : field;
     const roster = Object.create(null);
     (Array.isArray(members) ? members : []).forEach(function (member) {
       const id = idOf(member && member.id);
@@ -4890,6 +5073,7 @@
       }).map(function (member) { return member.id; });
       const est = round2(people.reduce(function (total, member) { return total + member.est; }, 0));
       const act = round2(people.reduce(function (total, member) { return total + member.act; }, 0));
+      const complete = ids.length > 0 && failedMemberIds.length === 0 && !truncated && !unknownFailure;
       return {
         id: idOf(group && group.id),
         name: idOf(group && group.name),
@@ -4898,7 +5082,10 @@
         count: people.reduce(function (total, member) { return total + member.count; }, 0),
         est: est,
         act: act,
-        complete: ids.length > 0 && failedMemberIds.length === 0 && !truncated && !unknownFailure,
+        // 分母含组内所有去重后的成员，包括没有任务的人。数据不齐时不展示人均值。
+        avgEst: complete ? round2(est / ids.length) : null,
+        avgAct: complete ? round2(act / ids.length) : null,
+        complete: complete,
         rank: null,
         failedMemberIds: failedMemberIds
       };
@@ -4906,7 +5093,7 @@
 
     result.sort(function (a, b) {
       if (a.complete !== b.complete) return a.complete ? -1 : 1;
-      return bySelectedHours(a, b, field);
+      return bySelectedHours(a, b, rankField);
     });
     let rankableCount = 0;
     let previousHours = null;
@@ -4914,7 +5101,7 @@
     result.forEach(function (group) {
       if (!group.complete) return;
       rankableCount += 1;
-      const value = group[field];
+      const value = group[rankField];
       if (previousHours === null || value !== previousHours) currentRank = rankableCount;
       group.rank = currentRank;
       previousHours = value;
@@ -4927,6 +5114,156 @@
   }
 
   NS.teamStats = { aggregate: aggregate };
+})();
+
+
+  /* ================= src/bonus.js ================= */
+/** YXWT.bonus —— 依据当前小组工时试算奖金。金额以分为单位，系数以十分之一为单位。 */
+(function () {
+  'use strict';
+
+  const NS = (window.YXWT = window.YXWT || {});
+  const TEAM = [19, 16, 13, 10, 7, 0];
+  const MEMBER = [15, 12, 9, 6];
+
+  function parseCents(text) {
+    const value = String(text == null ? '' : text).trim();
+    if (!value) return null;
+    if (!/^\d+(?:\.\d{1,2})?$/.test(value)) throw new Error('请输入非负金额，最多保留两位小数。');
+    const [yuan, fraction = ''] = value.split('.');
+    const cents = Number(yuan + fraction.padEnd(2, '0'));
+    if (!Number.isSafeInteger(cents)) throw new Error('奖金总额过大。');
+    return cents;
+  }
+
+  // 两级分摊均按最大余数补足分币，同余数时保留排名顺序。中间乘积可能超过安全整数。
+  function splitCents(cents, weights) {
+    const total = BigInt(weights.reduce((sum, weight) => sum + weight, 0));
+    const remainders = [];
+    const shares = weights.map(function (weight, index) {
+      const product = BigInt(cents) * BigInt(weight);
+      remainders.push({ index, value: Number(product % total) });
+      return Number(product / total);
+    });
+    const left = cents - shares.reduce((sum, share) => sum + share, 0);
+    remainders.sort((a, b) => b.value - a.value).slice(0, left).forEach(part => shares[part.index]++);
+    return shares;
+  }
+
+  function checkGroups(groups, basis) {
+    if (!groups.length) return '请先配置小组并查询工时。';
+    if (groups.length > TEAM.length) return '奖金规则最多支持 6 个小组。';
+    const ids = new Set();
+    const people = new Set();
+    for (const group of groups) {
+      if (!group.id || ids.has(group.id)) return '请检查小组编号是否为空或重复。';
+      ids.add(group.id);
+      if (group.members.length < 3 || group.members.length > MEMBER.length + 2) {
+        return '每组需有 3 至 6 人（含组长），请检查小组人数。';
+      }
+      if (!group.complete || !Number.isFinite(group[basis])) return '工时数据不完整，请重新查询。';
+      for (const member of group.members) {
+        if (!member.id || !member.complete || !Number.isFinite(member[basis])) return '工时数据不完整，请重新查询。';
+        if (people.has(member.id)) return '存在重复成员，请确保每人只参与一个小组。';
+        people.add(member.id);
+      }
+    }
+    if (!groups.some(group => group[basis] > 0)) return '当前筛选范围内暂无计入的工时。';
+    return '';
+  }
+
+  function calculate({ groups = [], basis = 'est', cents = null, leaders = {}, teamOrder, memberOrders = {} }) {
+    const blocked = checkGroups(groups, basis);
+    let reason = blocked;
+
+    function ordered(items, order, compare) {
+      if (Array.isArray(order) && order.length) {
+        const positions = new Map(order.map((id, index) => [id, index]));
+        if (positions.size === items.length && order.length === items.length && items.every(item => positions.has(item.id))) {
+          return items.slice().sort((a, b) => positions.get(a.id) - positions.get(b.id));
+        }
+        reason = reason || '手动排名与当前名单不一致，请重置排名。';
+      }
+      return items.slice().sort(compare);
+    }
+
+    // 总工时精度为 0.01 小时。交叉相乘比较人均工时，避免展示值舍入造成假并列。
+    const sorted = ordered(groups, teamOrder, (a, b) =>
+      Math.round(b[basis] * 100) * a.members.length - Math.round(a[basis] * 100) * b.members.length);
+    const teams = sorted.map(function (group, index) {
+      const leader = group.members.find(member => member.id === leaders[group.id]);
+      if (!leader) reason = reason || '请为每个小组选择组长。';
+      const others = ordered(group.members.filter(member => member !== leader), memberOrders[group.id],
+        (a, b) => b[basis] - a[basis] || a.name.localeCompare(b.name, 'zh-CN'));
+      const members = others.map(function (member, i) {
+        return {
+          ...member, lead: false, rank: blocked ? null : i + 1, cents: null,
+          coefficient: blocked || !leader ? null : (i === others.length - 1 ? 0 : MEMBER[i])
+        };
+      });
+      if (leader) members.unshift({ ...leader, lead: true, rank: null, coefficient: null, cents: null });
+      const coefficient = blocked ? null : TEAM[index];
+      return {
+        ...group, members, rank: blocked ? null : index + 1, coefficient,
+        weight: blocked ? null : coefficient * (group.members.length - 1),
+        cents: null, leadCents: null, memberPool: null
+      };
+    });
+    if (!reason && cents === null) reason = '请输入奖金总额。';
+    if (!reason && (!Number.isSafeInteger(cents) || cents < 0)) reason = '奖金总额无效，请重新输入。';
+    if (reason) return { reason, paid: null, teams };
+
+    const amounts = splitCents(cents, teams.map(team => team.weight));
+    teams.forEach(function (team, index) {
+      team.cents = amounts[index];
+      team.leadCents = Number((BigInt(team.cents) + 2n) / 5n);
+      team.memberPool = team.cents - team.leadCents;
+      team.members[0].cents = team.leadCents;
+      const members = team.members.slice(1);
+      const shares = splitCents(team.memberPool, members.map(member => member.coefficient));
+      members.forEach((member, i) => { member.cents = shares[i]; });
+    });
+    return { reason: '', paid: amounts.reduce((sum, amount) => sum + amount, 0), teams };
+  }
+
+  // 直接拆分十进制整数，避免大额金额除以 100 后丢失分位。
+  function yuan(cents) {
+    const digits = String(cents).padStart(3, '0');
+    return digits.slice(0, -2) + '.' + digits.slice(-2);
+  }
+
+  function toCsv(result, { query, basis, taskScope, manual } = {}) {
+    if (!result || result.reason || !Number.isSafeInteger(result.paid) || result.paid < 0 || !result.teams?.length) {
+      throw new Error('请先完成奖金试算再导出。');
+    }
+    const { csvCell, csvSafeText, taskScopeLabel } = NS.stats;
+    const dateLabels = { planEnd: '计划完成时间', finishTime: '实际完成时间', planStart: '计划开始时间' };
+    const scope = [
+      query.start, query.end, dateLabels[query.dateBasis], basis === 'act' ? '实际工时' : '预计工时',
+      taskScopeLabel(taskScope), query.excludeCancelled ? '是' : '否', manual ? '手动调整' : '按工时自动排名'
+    ];
+    const rows = [[
+      '小组', '小组名次', '小组人均工时（小时）', '姓名', '角色', '组员名次', '个人工时（小时）',
+      '个人奖金（元）', '小组奖金（元）', '试算总计（元）',
+      '开始日期', '结束日期', '归集口径', '工时口径', '任务状态', '排除已取消', '排名方式'
+    ]];
+    // 各级金额分列，小组奖金只在组长行列一次，按列求和都应等于试算总额。
+    for (const team of result.teams) {
+      for (const member of team.members) {
+        rows.push([
+          team.name, team.rank, basis === 'act' ? team.avgAct : team.avgEst,
+          member.name, member.lead ? '组长' : '组员', member.rank, member[basis],
+          yuan(member.cents), member.lead ? yuan(team.cents) : '', '', ...scope
+        ]);
+      }
+    }
+    rows.push(['总计', ...Array(8).fill(''), yuan(result.paid), ...scope]);
+    const lines = rows.map(row => row.map(value =>
+      csvCell(typeof value === 'string' ? csvSafeText(value) : value)).join(','));
+    return '\ufeff' + lines.join('\r\n') + '\r\n';
+  }
+
+  NS.bonus = { parseCents, calculate, toCsv };
 })();
 
 
@@ -5023,7 +5360,7 @@
 
   /* ================= src/range-data.js ================= */
 /**
- * YXWT.rangeData —— 面板与悬浮统计共用的“精确日期区间”加载和本地快照。
+ * YXWT.rangeData —— 面板、合计条和后台同步共用的区间查询、月快照与断点。
  */
 (function () {
   'use strict';
@@ -5032,8 +5369,12 @@
   const U = NS.util;
   const CONCURRENCY = 3;
   const FINISH_PAD_DAYS = 90;
-  const dailyInFlight = Object.create(null);
+  const SYNC_MINUTES = 15;
+  const MAX_PAGES = 20;
+  const PAGE_SIZE = 200;
+  const monthInFlight = Object.create(null);
   const memberInFlight = new Map();
+  const queries = new Map();
 
   function fieldError(message) {
     const e = new Error(message);
@@ -5090,6 +5431,10 @@
       orgId ? NS.store.getContacts(orgId) : {},
       NS.detect.fieldMap()
     ]);
+    return buildScope(ctx, prefs, ov.includeSelf, memberIds, contacts, fieldMap);
+  }
+
+  function buildScope(ctx, prefs, withSelf, memberIds, contacts, fieldMap) {
     if (!fieldMap) {
       throw fieldError('没探测到工时字段：云效里至少要有一个工作项，也可以到设置页手动指定字段 identifier。');
     }
@@ -5103,13 +5448,13 @@
 
     const meId = String((ctx && ctx.userId) || '');
     if (!meId) throw new Error('未取到当前用户');
-    let includeSelf = ov.includeSelf === undefined
+    let includeSelf = withSelf === undefined
       ? (!prefs || prefs.includeSelf !== false)
-      : !!ov.includeSelf;
+      : !!withSelf;
     const members = [];
     if (includeSelf) members.push({ id: meId, name: (ctx && ctx.name) || '我', self: true });
-    (memberIds || []).forEach(function (id) {
-      const uid = String(id || '');
+    const ids = [...new Set((memberIds || []).map(String))];
+    ids.forEach(function (uid) {
       if (!uid || uid === meId) return;
       const c = contacts[uid] || {};
       members.push({ id: uid, name: c.name || uid });
@@ -5124,7 +5469,7 @@
       ctx: ctx,
       prefs: prefs || {},
       includeSelf: includeSelf,
-      memberIds: (memberIds || []).map(String),
+      memberIds: ids,
       contacts: contacts || {},
       fieldMap: fieldMap,
       fieldWarn: fieldWarn,
@@ -5146,34 +5491,84 @@
     const fm = (scope && scope.fieldMap) || {};
     const fieldSig = ['estimated', 'actual', 'planStart', 'planEnd'].map(function (k) {
       return String((fm[k] && fm[k].id) || '');
-    }).join(',');
+    });
     const members = ((scope && scope.members) || []).map(function (m) { return String(m.id); }).sort();
-    return [
-      'v1',
+    return JSON.stringify([
+      'v2',
       String(scope && scope.ctx && scope.ctx.orgId || ''),
-      members.join(','),
+      String(scope && scope.ctx && scope.ctx.userId || ''),
+      members,
       String(o.dateBasis || 'planEnd'),
       String(o.start || ''),
       String(o.end || ''),
       o.excludeCancelled === false ? '0' : '1',
       fieldSig
-    ].join('|');
+    ]);
+  }
+
+  function complete(snapshot) {
+    return !!(snapshot && Array.isArray(snapshot.rows) && !snapshot.truncated &&
+      !(snapshot.memberErrors && snapshot.memberErrors.length));
+  }
+
+  // 仅使用完整覆盖的同口径月快照，跨月缺任何一段都交回原区间查询。
+  function fromMonths(all, scope, opts) {
+    const { start, end, dateBasis = 'planEnd' } = opts;
+    let date = U.parseYMD(start);
+    if (!date || !end || start > end) return null;
+    const months = [];
+    while (true) {
+      const first = U.toYMD(new Date(date.getFullYear(), date.getMonth(), 1));
+      date = new Date(date.getFullYear(), date.getMonth() + 1, 1);
+      const last = U.toYMD(U.addDays(date, -1));
+      if (start === first && end === last) return null;
+      const key = cacheKey(scope, { ...opts, start: first, end: last });
+      const month = all[key];
+      if (!complete(month) || month.rows.some(row => !row.id || !row.date || row.date < first || row.date > last)) return null;
+      months.push(month);
+      if (last >= end) break;
+      // 实际完成的候选计划日期窗口随区间变化，跨月拼接不能保证覆盖。
+      if (dateBasis === 'finishTime') return null;
+    }
+    const lower = U.toYMD(U.addDays(start, -FINISH_PAD_DAYS));
+    const upper = U.toYMD(U.addDays(end, FINISH_PAD_DAYS));
+    const byId = new Map();
+    for (const month of months) {
+      for (const row of month.rows) {
+        if (row.date < start || row.date > end) continue;
+        if (dateBasis === 'finishTime') {
+          if (!row.planEnd) return null;
+          if (row.planEnd < lower || row.planEnd > upper) continue;
+        }
+        if (byId.has(row.id)) return null; // 不同时间同步的两个月出现同一任务，需重新核对归属。
+        byId.set(row.id, row);
+      }
+    }
+    return {
+      start, end, dateBasis, savedAt: Math.min(...months.map(m => m.savedAt)),
+      rows: [...byId.values()], memberErrors: [], truncated: false, fromMonth: true
+    };
+  }
+
+  function selectSnapshot(all, scope, opts) {
+    const key = cacheKey(scope, opts);
+    const exact = all[key];
+    const monthly = fromMonths(all, scope, opts);
+    const hit = monthly && (!complete(exact) || monthly.savedAt > exact.savedAt) ? monthly : exact;
+    if (!hit || !Array.isArray(hit.rows)) return null;
+    return { ...hit, cacheKey: key };
   }
 
   async function readSnapshot(scope, opts) {
-    dateField(scope, opts && opts.dateBasis);
-    const key = cacheKey(scope, opts);
-    const hit = await NS.store.getRangeSnapshot(key);
-    if (!hit || !Array.isArray(hit.rows)) return null;
-    hit.cacheKey = key;
-    return hit;
+    dateField(scope, opts.dateBasis);
+    return selectSnapshot(await NS.store.getRangeSnapshots(), scope, opts);
   }
 
-  function fetchMember(scope, memberId, fieldId, start, end, signal, onProgress) {
+  function fetchMember(scope, memberId, fieldId, start, end, startPage, signal, onProgress) {
     if (signal) signal.throwIfAborted();
     // 不同统计入口可共用同一成员的分页请求，归集和过滤仍由各自的区间快照处理。
     const ctx = scope.ctx || {};
-    const key = JSON.stringify([ctx.orgId, ctx.userId, memberId, fieldId, start, end]);
+    const key = JSON.stringify([ctx.orgId, ctx.userId, memberId, fieldId, start, end, startPage]);
     let request = memberInFlight.get(key);
     if (!request || request.controller.signal.aborted) {
       const controller = new AbortController();
@@ -5192,12 +5587,13 @@
             NS.api.cond.dateBetween(fieldId, start, end)
           ]],
           orderBy: { fieldIdentifier: fieldId, order: 'desc', className: 'date', format: 'input' },
-          pageSize: 200,
-          maxPages: 20,
+          pageSize: PAGE_SIZE,
+          maxPages: MAX_PAGES,
+          startPage,
           signal: controller.signal,
-          onProgress: function (loaded) {
+          onProgress: function (loaded, total, items, page) {
             listeners.forEach(function (listener) {
-              try { listener(loaded); } catch (e) { /* 一个入口的进度渲染不影响其它入口 */ }
+              try { listener(loaded, total, items, page); } catch (e) { /* 一个入口的进度渲染不影响其它入口 */ }
             });
           }
         });
@@ -5230,131 +5626,301 @@
     });
   }
 
+  function progressOf(draft, total) {
+    const records = Object.values(draft.records);
+    return {
+      done: records.filter(record => record.done).length, total,
+      loaded: records.reduce((sum, record) => sum + record.count, 0)
+    };
+  }
+
   async function fetchSnapshot(scope, opts) {
     const o = opts || {};
-    if (o.signal) o.signal.throwIfAborted();
-    const start = String(o.start || '');
-    const end = String(o.end || '');
-    const dateBasis = o.dateBasis || 'planEnd';
+    const { signal, dateBasis = 'planEnd', start, end } = o;
+    if (signal) signal.throwIfAborted();
     if (!start || !end || start > end) throw new Error('统计日期范围无效');
     const field = dateField(scope, dateBasis);
-
-    let qStart = start;
-    let qEnd = end;
-    if (dateBasis === 'finishTime') {
-      qStart = U.toYMD(U.addDays(U.parseYMD(start), -FINISH_PAD_DAYS)) || start;
-      qEnd = U.toYMD(U.addDays(U.parseYMD(end), FINISH_PAD_DAYS)) || end;
-    }
-
+    const byFinish = dateBasis === 'finishTime';
+    const qStart = byFinish ? U.toYMD(U.addDays(start, -FINISH_PAD_DAYS)) : start;
+    const qEnd = byFinish ? U.toYMD(U.addDays(end, FINISH_PAD_DAYS)) : end;
     const members = scope.members || [];
-    const loadedBy = {};
-    const progress = function (done) {
-      if (typeof o.onProgress !== 'function') return;
-      let loaded = 0;
-      Object.keys(loadedBy).forEach(function (id) { loaded += loadedBy[id] || 0; });
-      o.onProgress({ done: done, total: members.length, loaded: loaded });
-    };
-    let done = 0;
-    progress(done);
-
-    const results = await U.pmap(members, function (m) {
-      return fetchMember(scope, m.id, field.id, qStart, qEnd, o.signal, function (loaded) {
-        loadedBy[m.id] = loaded || 0;
-        progress(done);
-      }).then(function (res) {
-        if (res && Array.isArray(res.items)) loadedBy[m.id] = res.items.length;
-        done++;
-        progress(done);
-        return res;
+    const draft = o.draft || { startedAt: Date.now(), records: {} };
+    const records = draft.records;
+    const normalize = function (items) {
+      const rows = NS.stats.normalize(items, scope.fieldMap, {
+        dateBasis, excludeCancelled: o.excludeCancelled !== false
       });
-    }, o.concurrency || CONCURRENCY);
-    if (o.signal) o.signal.throwIfAborted();
+      return byFinish ? rows.filter(r => r.date && r.date >= start && r.date <= end) : rows;
+    };
+    const progress = function () {
+      if (o.onProgress) o.onProgress(progressOf(draft, members.length));
+    };
+    progress();
+    async function queryMember(member) {
+      if (signal) signal.throwIfAborted();
+      const id = '@' + member.id;
+      const previous = records[id];
+      if (previous && previous.done) return previous;
+      // 同一轮个人和小组同步的成员顺序可能不同。已完成的成员也只取一次。
+      if (o.batch && o.batch.has(id)) {
+        records[id] = o.batch.get(id);
+        progress();
+        return records[id];
+      }
+      const startPage = previous ? previous.nextPage : 1;
+      const prefix = previous ? previous.rows : [];
+      const result = await fetchMember(scope, member.id, field.id, qStart, qEnd, startPage, signal,
+        function (count, total, items, page) {
+          // 只存连续完整的分页。中途加入共享请求的监听者不能跳过未收到的前几页。
+          const last = records[id];
+          if (count < total && (!previous || previous.total === total) &&
+              page < MAX_PAGES && page === (last ? last.nextPage : 1) &&
+              Array.isArray(items) && items.length === PAGE_SIZE) {
+            records[id] = {
+              nextPage: page + 1, count, total, rows: (last ? last.rows : []).concat(normalize(items))
+            };
+            if (o.checkpoint) o.checkpoint();
+            progress();
+          }
+        });
+      if (signal) signal.throwIfAborted();
+      // 暂停期间列表增删会移动页边界。总数变化或页间重复时只重查该成员。
+      if (previous) {
+        const known = new Set(prefix.map(row => row.id));
+        if (previous.total !== result.total || result.items.some(item => known.has(String(item.identifier)))) {
+          delete records[id];
+          return queryMember(member);
+        }
+      }
+      const record = {
+        done: true, truncated: !!result.truncated,
+        count: (startPage - 1) * PAGE_SIZE + result.items.length,
+        rows: prefix.concat(normalize(result.items))
+      };
+      records[id] = record;
+      if (o.batch && !record.truncated) o.batch.set(id, record);
+      if (o.checkpoint) o.checkpoint();
+      progress();
+      return record;
+    }
+    const results = await U.pmap(members, queryMember, o.concurrency || CONCURRENCY);
+    if (signal) signal.throwIfAborted();
 
-    const items = [];
-    const seen = {};
+    const rows = new Map();
     const memberErrors = [];
     let truncated = false;
-    results.forEach(function (r, i) {
-      if (!r || r.__error) {
+    results.forEach(function (result, i) {
+      if (!result || result.__error) {
         memberErrors.push({
-          id: members[i].id,
-          name: members[i].name,
-          error: errText(r && r.__error ? { message: r.__error } : null)
+          id: members[i].id, name: members[i].name,
+          error: errText(result && result.__error)
         });
         return;
       }
-      if (r.truncated) truncated = true;
-      (r.items || []).forEach(function (it) {
-        const id = it && it.identifier;
-        if (!id || seen[id]) return;
-        seen[id] = true;
-        items.push(it);
-      });
+      if (result.truncated) truncated = true;
+      for (const row of result.rows) {
+        if (row.id && !rows.has(row.id)) rows.set(row.id, row);
+      }
     });
     if (memberErrors.length && memberErrors.length === members.length) {
       throw new Error(memberErrors[0].error);
     }
 
-    let rows = NS.stats.normalize(items, scope.fieldMap, {
-      dateBasis: dateBasis,
-      excludeCancelled: o.excludeCancelled !== false
-    }) || [];
-    if (dateBasis === 'finishTime') {
-      rows = rows.filter(function (r) { return r.date && r.date >= start && r.date <= end; });
-    }
-
+    const key = cacheKey(scope, o);
     const snapshot = {
       savedAt: isFinite(Number(o.now)) ? Number(o.now) : Date.now(),
-      start: start,
-      end: end,
-      dateBasis: dateBasis,
-      rows: rows,
-      truncated: truncated,
-      memberErrors: memberErrors
+      start, end, dateBasis, rows: [...rows.values()], truncated, memberErrors
     };
-    const key = cacheKey(scope, o);
-    await NS.store.setRangeSnapshot(key, snapshot);
-    snapshot.cacheKey = key;
-    return snapshot;
+    // 不完整结果仅供本次界面提示，不能覆盖上次完整查询或成为其它区间的数据源。
+    if (!complete(snapshot)) return { ...snapshot, cacheKey: key };
+    if (o.beforeSave) await o.beforeSave();
+    if (signal) signal.throwIfAborted();
+    const saved = await NS.store.setRangeSnapshot(key, snapshot, draft.startedAt, o.resume);
+    return { ...saved, cacheKey: key };
   }
 
-  /**
-   * 每个“组织 + 成员 + 口径”的本月快照每天最多自动全量刷新一次。
-   * 失败时保留旧快照，让调用方决定是继续显示旧数据还是报错；同页并发调用共用同一个 Promise。
-   */
+  // 同一区间的面板、合计条、自动同步共享整轮查询。手动暂停作用于整轮，关闭面板只退出自己的订阅。
+  async function loadSnapshot(scope, opts, cached) {
+    const { signal, force, onProgress } = opts;
+    const key = cacheKey(scope, opts);
+    const [hit, pending] = await Promise.all([
+      cached === undefined ? NS.rangeData.readSnapshot(scope, opts) : cached,
+      NS.store.getRangeProgress()
+    ]);
+    const prior = pending[key];
+    if (signal && signal.reason !== 'pause') signal.throwIfAborted();
+    if (!force && hit && !(prior && prior.paused) && !(signal && signal.aborted)) return { snapshot: hit };
+
+    let job = queries.get(key);
+    if (!job || (job.controller.signal.aborted && job.controller.signal.reason !== 'pause')) {
+      job = { controller: new AbortController(), listeners: new Set() };
+      queries.set(key, job);
+    }
+    const listener = { onProgress };
+    job.listeners.add(listener);
+    function cancel() {
+      job.listeners.delete(listener);
+      if (!job.listeners.size || signal.reason === 'pause') job.controller.abort(signal.reason);
+    }
+    if (signal && signal.aborted) cancel();
+    else if (signal) signal.addEventListener('abort', cancel, { once: true });
+    if (!job.promise) {
+      job.promise = runQuery(scope, key, hit, prior, {
+        ...opts, signal: job.controller.signal,
+        onProgress(progress) {
+          for (const client of job.listeners) {
+            if (!client.onProgress) continue;
+            try { client.onProgress(progress); }
+            catch (error) { console.warn('[YXWT] 更新查询进度失败'); }
+          }
+        }
+      }).finally(function () {
+        if (queries.get(key) === job) queries.delete(key);
+      });
+    }
+    try {
+      const result = await job.promise;
+      if (signal && signal.reason !== 'pause') signal.throwIfAborted();
+      return result;
+    } finally {
+      job.listeners.delete(listener);
+      if (signal) signal.removeEventListener('abort', cancel);
+    }
+  }
+
+  async function runQuery(scope, key, hit, prior, opts) {
+    const { signal, force, resume, background } = opts;
+    const stopped = () => signal && signal.aborted && signal.reason === 'pause';
+    const draft = prior && (prior.paused || resume || !force || background)
+      ? prior : { startedAt: Date.now(), records: {} };
+    const paused = (error, partial) => ({
+      paused: true, progress: progressOf(draft, scope.members.length),
+      snapshot: hit || partial || null, error
+    });
+    if (prior && prior.paused && !resume) return paused(prior.error ? new Error(prior.error) : null);
+
+    // 节流落盘，暂停或请求失败时立即保存最后一页。断点与完整快照分开存。
+    let timer;
+    function checkpoint() {
+      if (timer) return;
+      timer = setTimeout(function () {
+        timer = null;
+        NS.store.saveRangeProgress(key, draft, resume).catch(() => console.warn('[YXWT] 保存查询进度失败'));
+      }, 250);
+    }
+    draft.paused = false;
+    delete draft.error;
+    let error = null;
+    let partial = null;
+    let committing = false;
+    try {
+      const result = await NS.rangeData.fetchSnapshot(scope, {
+        ...opts, draft, checkpoint, beforeSave: async function () {
+          clearTimeout(timer);
+          committing = true;
+          if (opts.beforeSave) await opts.beforeSave();
+        }
+      });
+      if (complete(result)) return { snapshot: result };
+      partial = result;
+      if (result.truncated) {
+        clearTimeout(timer);
+        await NS.store.discardRangeProgress(key, draft.startedAt);
+        return { snapshot: hit || result, error: new Error('结果已截断，请缩小日期范围后查询。') };
+      }
+      error = new Error(result.memberErrors.length + ' 位成员查询失败，' + result.memberErrors[0].error);
+    } catch (e) {
+      if (committing && !stopped()) {
+        await NS.store.discardRangeProgress(key, draft.startedAt);
+        throw e;
+      }
+      if (signal && signal.aborted && !stopped()) throw e;
+      if (!stopped()) error = e;
+    } finally {
+      clearTimeout(timer);
+    }
+    draft.paused = stopped() || !background;
+    if (error) draft.error = errText(error);
+    await NS.store.saveRangeProgress(key, draft, resume);
+    return paused(error, partial);
+  }
+
   function refreshThisMonthIfNeeded(scope, prefs, options) {
     const o = options || {};
     const range = currentMonthRange();
     const query = {
-      start: range.start,
-      end: range.end,
+      start: range.start, end: range.end,
       dateBasis: (prefs && prefs.dateBasis) || 'planEnd',
       excludeCancelled: !prefs || prefs.excludeCancelled !== false
     };
     const key = cacheKey(scope, query);
-    if (dailyInFlight[key]) return dailyInFlight[key];
-
+    if (monthInFlight[key]) return monthInFlight[key];
     const now = isFinite(Number(o.now)) ? Number(o.now) : Date.now();
-    const task = readSnapshot(scope, query).then(function (hit) {
-      if (hit && isSameLocalDay(hit.savedAt, now)) {
-        return { range: range, query: query, snapshot: hit, refreshed: false, error: null };
+    const task = readSnapshot(scope, query).then(async function (hit) {
+      const age = now - Number(hit && hit.savedAt);
+      if (complete(hit) && isSameLocalDay(hit.savedAt, now) && age >= 0 && age < SYNC_MINUTES * 60000) {
+        return { range, query, snapshot: hit, refreshed: false, error: null };
       }
-      return fetchSnapshot(scope, Object.assign({}, query, {
-        now: now,
-        onProgress: o.onProgress
-      })).then(function (snapshot) {
-        return { range: range, query: query, snapshot: snapshot, refreshed: true, error: null };
-      }, function (error) {
-        return { range: range, query: query, snapshot: hit || null, refreshed: false, error: error };
-      });
-    });
-
-    dailyInFlight[key] = task;
-    task.then(function () { delete dailyInFlight[key]; }, function () { delete dailyInFlight[key]; });
+      try {
+        const result = await loadSnapshot(scope, {
+          ...o, ...query, now, force: true, background: true
+        }, hit);
+        return { range, query, ...result, refreshed: !result.paused && !result.error, error: result.error || null };
+      } catch (error) {
+        return { range, query, snapshot: hit || null, refreshed: false, error };
+      }
+    }).finally(function () { delete monthInFlight[key]; });
+    monthInFlight[key] = task;
     return task;
   }
 
+  async function runSync() {
+    const prefs = await NS.store.getPrefs();
+    if (prefs.autoSync === false) return;
+    // 页面能探测字段。无云效标签时 worker 仅沿用已确认账号的映射，无法验证就不查。
+    const ctx = NS.detect ? await NS.detect.context(true) : await NS.store.getContext();
+    if (!ctx || !ctx.userId || !ctx.orgId || ctx.stale) return;
+    const org = String(ctx.orgId);
+    const sameAccount = current => current && String(current.orgId) === org &&
+      String(current.userId) === String(ctx.userId);
+    if (!NS.detect && !sameAccount(await NS.api.me())) return;
+    const [map, members, groups, contacts] = await Promise.all([
+      NS.detect ? NS.detect.fieldMap() : NS.store.getFieldMap(org),
+      NS.store.getMembers(org), NS.store.getGroups(org), NS.store.getContacts(org)
+    ]);
+    if (!map) return;
+    const personal = buildScope(ctx, prefs, undefined, members, contacts, map);
+    const ids = [...new Set(groups.flatMap(group => group.memberIds))];
+    const scopes = [personal];
+    if (ids.length) scopes.push(buildScope(ctx, prefs, ids.includes(ctx.userId), ids, contacts, map));
+
+    const beforeSave = async function () {
+      const [current, settings] = await Promise.all([NS.store.getContext(), NS.store.getPrefs()]);
+      if (!sameAccount(current) || settings.autoSync === false) throw new Error('账号或同步设置已变更');
+    };
+    const batch = new Map();
+    const results = await Promise.all(scopes.map(scope =>
+      refreshThisMonthIfNeeded(scope, prefs, { beforeSave, batch, concurrency: CONCURRENCY })
+    ));
+    for (const result of results) {
+      if (result.error) console.warn('[YXWT] 本月同步未完成');
+    }
+    return results;
+  }
+
+  let syncing;
+  function syncCurrentMonth() {
+    if (!syncing) {
+      const task = typeof navigator !== 'undefined' && navigator.locks
+        ? navigator.locks.request('yxwt-month-sync', { ifAvailable: true }, lock => lock && runSync())
+        : runSync();
+      syncing = task.finally(function () { syncing = null; });
+    }
+    return syncing;
+  }
+
   NS.rangeData = {
+    SYNC_MINUTES, syncCurrentMonth, loadSnapshot, selectSnapshot,
     FINISH_PAD_DAYS: FINISH_PAD_DAYS,
     rangeFromPrefs: rangeFromPrefs,
     currentMonthRange: currentMonthRange,
@@ -5789,6 +6355,20 @@ button,input,select,textarea{font:inherit;color:inherit;}
   white-space:pre-wrap;word-break:break-word;}
 .yx-dlg-b strong,.yx-dlg-b b{color:var(--yx-text);}
 .yx-dlg-f{display:flex;justify-content:flex-end;gap:8px;padding:14px 18px 16px;}
+
+/* ---- 任务状态筛选 ---- */
+.yx-scope-trigger{max-width:190px;font-size:12px;padding-inline:10px;}
+.yx-scope-modes{width:100%;margin:4px 0 8px;}
+.yx-scope-modes button{flex:1;height:31px;padding-inline:4px;}
+.yx-scope-tools{margin:14px 0 6px;}
+.yx-scope-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:6px;}
+.yx-scope-list label{display:flex;gap:8px;align-items:center;padding:8px 10px;cursor:pointer;
+  color:var(--yx-text);border:1px solid var(--yx-border);border-radius:8px;overflow-wrap:anywhere;}
+.yx-scope-list label:hover,.yx-scope-list label:focus-within{border-color:var(--yx-accent);}
+.yx-scope-list label:has(:checked){background:var(--yx-accent-soft);border-color:var(--yx-accent);}
+.yx-scope-list input{margin:0;accent-color:var(--yx-accent);width:15px;height:15px;flex:none;}
+.yx-scope-list .yx-num{margin-left:auto;color:var(--yx-text-dim);font-size:12px;}
+.yx-scope-note{margin-top:12px;font-size:12px;}
 
 /* ---- 动效 ---- */
 @keyframes yx-spin{to{transform:rotate(360deg);}}
@@ -6242,7 +6822,8 @@ button,input,select,textarea{font:inherit;color:inherit;}
       });
 
       const body = h('div', { class: 'yx-dlg-b' });
-      appendChildren(body, o.body == null ? '' : o.body);
+      // 表单可随输入改变确认按钮的可用状态和文案。
+      appendChildren(body, typeof o.body === 'function' ? o.body(okBtn) : o.body);
 
       const dlg = h('div', {
         class: ['yx-dlg', danger ? 'is-danger' : ''],
@@ -6293,7 +6874,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
           // 不会让误触的回车触发不可撤销的写入。stopPropagation 是为了不把回车漏给云效页面。
           e.stopPropagation();
           const focused = r.activeElement || document.activeElement;
-          if (focused === okBtn) {
+          if (focused === okBtn && !okBtn.disabled) {
             e.preventDefault();
             done(true);
           }
@@ -6335,6 +6916,849 @@ button,input,select,textarea{font:inherit;color:inherit;}
     toast: toast,
     confirmDialog: confirmDialog
   };
+})();
+
+
+  /* ================= src/task-scope.js ================= */
+/** 个人与小组共用任务状态选择器。应用前仅预览当前结果中的命中数。 */
+(function () {
+  'use strict';
+
+  const NS = window.YXWT;
+
+  function taskScopeButton({ root, prefs, orgId, rows, disabled }) {
+    const scope = NS.stats.taskScopeFor(prefs, orgId);
+    const label = NS.stats.taskScopeLabel(scope);
+    const short = Array.isArray(scope) && scope.length > 1 ? scope.length + ' 项' : label;
+    return NS.ui.h('button', {
+      type: 'button', class: 'yx-btn yx-scope-trigger' + (scope === 'all' ? '' : ' is-on'),
+      disabled: !orgId || !!disabled, title: '任务状态 · ' + label,
+      dataset: { focusKey: 'task-status' },
+      attrs: { 'aria-haspopup': 'dialog', 'aria-label': '任务状态，' + label },
+      onClick: function () {
+        chooseScope(root, orgId, scope, rows());
+      }
+    }, NS.ui.h('span', { class: 'yx-ellipsis', text: '任务状态 · ' + short }));
+  }
+
+  async function chooseScope(root, orgId, current, rows) {
+    const h = NS.ui.h;
+    const counts = new Map();
+    let completed = 0;
+    for (const row of rows) {
+      const name = row.status || '';
+      counts.set(name, (counts.get(name) || 0) + 1);
+      if (row.isDone) completed++;
+    }
+    const chosen = new Set(Array.isArray(current) ? current : []);
+    // 切换成员或日期后，仍能看见并取消上次选过、这次未出现的状态。
+    for (const name of chosen) if (!counts.has(name)) counts.set(name, 0);
+
+    let mode = Array.isArray(current) ? 'custom' : current;
+    function form(apply) {
+      const hint = h('div', { class: 'yx-sub', attrs: { role: 'status' } });
+      const modes = h('div', { class: 'yx-seg yx-scope-modes', attrs: { role: 'group', 'aria-label': '统计范围' } });
+      const list = h('div', { class: 'yx-scope-list' });
+      const checks = new Map();
+      const clear = h('button', { type: 'button', class: 'yx-btn is-ghost is-sm', text: '清空',
+        onClick: function () { chosen.clear(); update('custom'); } });
+      const selectAll = h('button', { type: 'button', class: 'yx-btn is-ghost is-sm', text: '全选',
+        onClick: function () { counts.forEach((count, name) => chosen.add(name)); update('custom'); } });
+      function update(next) {
+        mode = next;
+        for (const button of modes.children) {
+          const active = button.value === mode;
+          button.classList.toggle('is-on', active);
+          button.setAttribute('aria-pressed', String(active));
+        }
+        let n = 0;
+        checks.forEach(function (input, name) {
+          input.checked = mode === 'custom' && chosen.has(name);
+          if (input.checked) n += counts.get(name);
+        });
+        if (mode === 'completed') n = completed;
+        if (mode === 'all') n = rows.length;
+        clear.disabled = mode !== 'custom' || !chosen.size;
+        apply.disabled = mode === 'custom' && !chosen.size;
+        apply.textContent = '应用 · ' + n + ' 条';
+        hint.textContent = mode === 'completed' ? '只统计云效已记录实际完成时间的任务。' :
+          mode === 'all' ? '统计当前范围内的全部任务，包含以后新增的状态。' :
+          !chosen.size ? '请至少选择一个状态。' :
+          '已选 ' + chosen.size + ' 个状态，符合任意一个就计入统计。';
+      }
+      for (const [key, text] of [['all', '全部任务'], ['completed', '仅已完成'], ['custom', '指定状态']]) {
+        modes.appendChild(h('button', { type: 'button', value: key, text,
+          disabled: key === 'custom' && !counts.size, onClick: () => update(key) }));
+      }
+      for (const [name, count] of [...counts].sort((a, b) => b[1] - a[1])) {
+        const input = h('input', { type: 'checkbox', value: name, onChange: function () {
+          if (mode !== 'custom') chosen.clear();
+          if (input.checked) chosen.add(name);
+          else chosen.delete(name);
+          update('custom');
+        } });
+        checks.set(name, input);
+        list.appendChild(h('label', {}, input, h('span', { text: name || '(无状态)' }),
+          h('span', { class: 'yx-num', text: count + ' 条' })));
+      }
+      update(mode);
+      return h('div', {}, modes, hint, counts.size
+        ? h('div', { class: 'yx-row yx-scope-tools' }, h('strong', { class: 'yx-grow', text: '任务状态（可多选）' }),
+          selectAll, clear)
+        : h('div', { class: 'yx-scope-note', text: '当前没有可选状态，查询到任务后可多选。' }),
+      list, h('div', { class: 'yx-scope-note', text: '选择保存在本机，当前组织的个人统计、小组统计和合计条共用。' }));
+    }
+
+    if (!await NS.ui.confirmDialog(root, { title: '统计哪些任务', body: form })) return;
+    try {
+      await NS.store.setTaskScope(orgId, mode === 'custom' ? Array.from(chosen) : mode);
+    } catch (error) {
+      NS.ui.toast(root, '保存任务状态失败：' + error.message, 'error');
+    }
+  }
+
+  NS.ui.taskScopeButton = taskScopeButton;
+})();
+
+
+  /* ================= src/period.js ================= */
+/** YXWT.period —— 个人与小组共用的日期选择器。 */
+(function () {
+  'use strict';
+
+  const NS = window.YXWT;
+  const U = NS.util;
+  const MORE = ['thisWeek', 'lastWeek', 'nextWeek', 'last7', 'last30'];
+  const CSS = `
+.yx-period{display:flex;flex:1 1 405px;min-width:0;flex-direction:column;align-items:flex-start;gap:7px;container:yx-period / inline-size;}
+.yx-period-nav{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.yx-period .yx-seg button{height:28px;padding:0 9px;font-variant-numeric:tabular-nums;}
+.yx-period button:disabled,.yx-period select:disabled{opacity:.48;cursor:not-allowed;}
+.yx-period-month{width:114px;height:28px;font-weight:600;}
+.yx-period-month.is-on{color:var(--yx-accent);border-color:var(--yx-accent);}
+.yx-period-current{font-size:12px;font-weight:600;color:var(--yx-accent);}
+.yx-period .yx-period-weeks{display:grid;grid-auto-flow:column;grid-template-columns:50px;grid-auto-columns:84px;}
+.yx-period .yx-period-weeks button{height:42px;padding:0 4px;line-height:1.3;}
+.yx-period-weeks small{display:block;font-size:11px;margin-top:2px;}
+@container yx-period (max-width:576px){
+  .yx-period .yx-period-weeks{width:100%;grid-auto-flow:row;grid-template-columns:46px repeat(3,minmax(0,1fr));}
+  .yx-period .yx-period-weeks button:first-child{height:auto;grid-row:span 2;}
+}
+@container yx-period (max-width:310px){
+  .yx-period .yx-period-weeks{grid-template-columns:46px repeat(2,minmax(0,1fr));}
+  .yx-period .yx-period-weeks button:first-child{grid-row:span 3;}
+}
+`;
+
+  // 月份以每月 1 号为锚点，避免 29 至 31 日切换到短月时跳过整个月。
+  function months(today) {
+    const base = U.parseYMD(today);
+    if (!base) return [];
+    const list = [];
+    for (let offset = -6; offset <= 3; offset++) {
+      const first = new Date(base.getFullYear(), base.getMonth() + offset, 1);
+      const start = U.toYMD(first);
+      const end = U.toYMD(new Date(first.getFullYear(), first.getMonth() + 1, 0));
+      const id = start.slice(0, 7);
+      list.push({ id, start, end, label: first.getFullYear() + '年' + (first.getMonth() + 1) + '月' });
+    }
+    return list;
+  }
+
+  // 自然周按周一切分。首尾截在所选月内，逐周汇总时每一天恰好出现一次。
+  function weeks(month) {
+    const list = [];
+    let start = month.start;
+    while (start <= month.end) {
+      const sunday = U.toYMD(U.addDays(U.weekStart(start), 6));
+      const end = sunday < month.end ? sunday : month.end;
+      list.push({ key: 'week:' + month.id + ':' + (list.length + 1), start, end });
+      start = U.toYMD(U.addDays(end, 1));
+    }
+    return list;
+  }
+
+  function whole(month) {
+    return { key: 'month:' + month.id, start: month.start, end: month.end };
+  }
+
+  function validDay(value) {
+    return typeof value === 'string' && U.toYMD(U.parseYMD(value)) === value;
+  }
+
+  // 快捷键随今天滚动，手选月份和月内周按所选年月恢复。
+  function resolve(range, today = new Date()) {
+    if (!range || typeof range.key !== 'string') return null;
+    const { key, start, end } = range;
+    if (key === 'custom') {
+      return validDay(start) && validDay(end) && start <= end ? { key, start, end } : null;
+    }
+    if (!key.includes(':')) {
+      const preset = U.rangePresets(today).find(item => item.key === key);
+      return preset ? { key, start: preset.start, end: preset.end } : null;
+    }
+    const id = key.split(':')[1];
+    const month = months(today).find(item => item.id === id);
+    if (!month) return null;
+    if (key === 'month:' + month.id) return whole(month);
+    return weeks(month).find(item => item.key === key) || null;
+  }
+
+  function shortDate(ymd) {
+    return Number(ymd.slice(5, 7)) + '/' + Number(ymd.slice(8));
+  }
+
+  function more({ key, onChange, disabled, today = new Date() }) {
+    const { h } = NS.ui;
+    const select = h('select', { class: 'yx-select' });
+    const presets = U.rangePresets(today).filter(item => MORE.includes(item.key));
+    const active = presets.some(item => item.key === key) ? key : '';
+    select.dataset.focusKey = 'preset-more';
+    select.setAttribute('aria-label', '更多快捷日期');
+    select.disabled = !!disabled || !presets.length;
+    select.appendChild(h('option', { text: '更多快捷日期', value: '', disabled: true }));
+    for (const item of presets) select.appendChild(h('option', { text: item.label, value: item.key }));
+    select.value = active;
+    select.onchange = function () {
+      const target = presets.find(item => item.key === select.value);
+      select.value = active;
+      if (target) onChange({ key: target.key, start: target.start, end: target.end });
+    };
+    return select;
+  }
+
+  function picker({ key, start, end, onChange, disabled, today = new Date() }) {
+    const { h } = NS.ui;
+    const root = h('div', { class: 'yx-period' });
+    root.appendChild(h('style', { text: CSS }));
+    const nav = root.appendChild(h('div', { class: 'yx-period-nav' }));
+
+    function group(parent, label, cls) {
+      const box = parent.appendChild(h('div', { class: 'yx-seg' + (cls ? ' ' + cls : '') }));
+      box.setAttribute('role', 'group');
+      box.setAttribute('aria-label', label);
+      return box;
+    }
+
+    function button(parent, label, target, focusKey, selected) {
+      const control = parent.appendChild(h('button', { class: selected ? 'is-on' : '', text: label }));
+      control.type = 'button';
+      control.disabled = !!disabled || !target;
+      control.dataset.focusKey = 'preset-' + focusKey;
+      if (selected !== undefined) control.setAttribute('aria-pressed', String(selected));
+      if (target) {
+        control.title = target.start + ' 至 ' + target.end;
+        control.onclick = () => onChange(target);
+      }
+      return control;
+    }
+
+    const quick = group(nav, '快捷日期');
+    for (const [id, label] of [['today', '今天'], ['yesterday', '昨天'], ['thisMonth', '本月']]) {
+      button(quick, label, resolve({ key: id }, today), id, key === id);
+    }
+
+    const list = months(today);
+    const current = resolve({ key, start, end }, today);
+    const selected = current && (key === 'thisMonth' || key === 'lastMonth' || key.startsWith('month:') || key.startsWith('week:'));
+    const activeId = selected ? current.start.slice(0, 7) : '';
+    const index = list.findIndex(month => month.id === (activeId || U.toYMD(today).slice(0, 7)));
+    const previous = list[index - 1];
+    const next = list[index + 1];
+    const monthNav = group(nav, '按月查询');
+    button(monthNav, '上月', previous && whole(previous), 'prevMonth');
+    const select = monthNav.appendChild(h('select', { class: 'yx-select yx-period-month' + (selected ? ' is-on' : '') }));
+    select.dataset.focusKey = 'preset-month';
+    select.setAttribute('aria-label', '选择月份');
+    select.disabled = !!disabled;
+    if (!selected) select.appendChild(h('option', { text: '选择月份', value: '', disabled: true }));
+    for (const month of list) select.appendChild(h('option', { text: month.label, value: month.id }));
+    select.value = activeId;
+    select.onchange = function () {
+      const target = list.find(month => month.id === select.value);
+      // 编辑草稿可能使用户取消切换，待面板确认后再显示新月份。
+      select.value = activeId;
+      if (target) onChange(whole(target));
+    };
+    button(monthNav, '下月', next && whole(next), 'nextMonth');
+
+    if (current && (MORE.includes(key) || key === 'custom')) {
+      const label = key === 'custom' ? '自定义' : U.rangePresets(today).find(item => item.key === key).label;
+      nav.appendChild(h('span', { class: 'yx-period-current', text: label + ' · ' +
+        shortDate(current.start) + '–' + shortDate(current.end), title: current.start + ' 至 ' + current.end }));
+    }
+    if (selected) {
+      const month = list[index];
+      const segments = group(root, month.label + '统计范围', 'yx-period-weeks');
+      const isWeek = key.startsWith('week:');
+      button(segments, '整月', isWeek ? whole(month) : current, 'wholeMonth', !isWeek);
+      weeks(month).forEach((week, i) => {
+        const control = button(segments, '第' + (i + 1) + '周', week, week.key, key === week.key);
+        const dates = week.start === week.end ? shortDate(week.start)
+          : shortDate(week.start) + '–' + shortDate(week.end);
+        control.appendChild(h('small', { text: dates }));
+      });
+    }
+    return root;
+  }
+
+  NS.period = { resolve, picker, more };
+})();
+
+
+  /* ================= src/bonus-panel.js ================= */
+/** 小组奖金试算。仅显式保存总额，组长选择和手动排名在本次面板内有效。 */
+(function () {
+  'use strict';
+
+  const NS = window.YXWT;
+  const { h } = NS.ui;
+  const CSS = `
+.yxb{display:grid;gap:12px;margin-top:12px;font-variant-numeric:tabular-nums;}
+.yxb-tools{gap:12px;padding:14px 16px;}
+.yxb-total{display:flex;align-items:center;gap:8px;font-weight:600;}
+.yxb-total input{width:174px;height:38px;font-size:17px;font-weight:600;}
+.yxb-total input::placeholder{font-size:13px;font-weight:400;}
+.yxb-total input[aria-invalid=true]{border-color:var(--yx-danger);}
+.yxb-save{min-width:66px;height:38px;}
+.yxb-save.is-saved:disabled{color:var(--yx-accent);border-color:transparent;background:var(--yx-accent-soft);opacity:1;}
+.yxb-clear[hidden]{display:none;}
+.yxb-tools [role=status]{flex:1 1 180px;overflow-wrap:anywhere;}
+.yxb-ok{color:var(--yx-accent);font-weight:600;}
+.yxb-error{color:color-mix(in srgb,var(--yx-danger) 76%,var(--yx-text));}
+.yxb-columns{display:grid;gap:12px;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);align-items:start;}
+.yxb-sheet{min-width:0;padding:0;overflow:hidden;}
+.yxb-heading{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:14px 16px 11px;}
+.yxb-heading strong{font-size:15px;overflow-wrap:anywhere;}
+.yxb-row{display:grid;align-items:center;gap:9px;padding:9px 14px;border-top:1px solid var(--yx-border);}
+.yxb-team{grid-template-columns:54px minmax(85px,1.3fr) minmax(82px,1fr) minmax(84px,1fr) minmax(94px,1.15fr);}
+.yxb-member{grid-template-columns:54px minmax(66px,1fr) minmax(65px,.86fr) minmax(94px,1.2fr);}
+.yxb-row>*{min-width:0;overflow-wrap:anywhere;}
+.yxb-row> :is(:nth-child(3),:last-child){text-align:right;}
+.yxb-header{padding-block:8px;color:var(--yx-text-dim);font-size:12px;background:var(--yx-surface-2);}
+.yxb-team.is-selected{box-shadow:inset 3px 0 var(--yx-accent);background:var(--yx-accent-soft);}
+.yxb-row .yx-select{width:100%;padding-inline:6px;}
+.yxb-lead-wrap{display:flex;align-items:center;gap:5px;}
+.yxb-lead-wrap span{display:none;white-space:nowrap;}
+.yxb-rank{font-weight:650;color:var(--yx-accent);}
+.yxb-name{border:0;background:none;text-align:left;padding:0;cursor:pointer;color:var(--yx-text);font:inherit;font-weight:600;}
+.yxb-name:hover,.yxb-name[aria-pressed=true]{color:var(--yx-accent);text-decoration:underline;text-underline-offset:3px;}
+.yxb-amount{font-size:15px;font-weight:650;color:var(--yx-accent);}
+.yxb-sheetfoot{padding:11px 14px;border-top:1px solid var(--yx-border);overflow-wrap:anywhere;}
+.yxb-rule{font-size:12px;line-height:1.75;color:var(--yx-text-dim);}
+.yxb-rule summary{cursor:pointer;color:var(--yx-accent);font-weight:600;}
+.yxb-rule ol{margin:6px 0 0;padding-left:19px;}
+@media(max-width:1190px){.yxb-columns{grid-template-columns:minmax(0,1fr);}}
+@media(max-width:640px){
+  .yxb-tools{gap:8px;}.yxb-total{display:grid;width:100%;grid-template-columns:minmax(0,1fr) auto auto;gap:5px;}
+  .yxb-total label{grid-column:1/-1;}.yxb-total input{width:100%;}
+  .yxb-save,.yxb-clear{padding-inline:6px;}
+  .yxb-row{padding:9px;gap:6px;font-size:12px;}
+  .yxb-team{grid-template-columns:46px minmax(58px,1fr) minmax(54px,.85fr) minmax(78px,1fr);}
+  .yxb-header.yxb-team> :nth-child(4){display:none;}
+  .yxb-lead-wrap{grid-column:2/4;grid-row:2;}
+  .yxb-lead-wrap span{display:inline;}
+  .yxb-team:not(.yxb-header)> :last-child{grid-column:4;grid-row:1/3;}
+  .yxb-member{grid-template-columns:46px minmax(52px,1fr) minmax(50px,1fr) minmax(68px,1.15fr);}
+  .yxb-amount{font-size:13px;}
+}
+`;
+
+  function money(cents) {
+    if (cents == null) return '—';
+    const whole = Math.floor(cents / 100).toLocaleString('zh-CN');
+    return '¥' + whole + '.' + String(cents % 100).padStart(2, '0');
+  }
+
+  function cell(text, cls) {
+    return h('span', { text, class: cls || '' });
+  }
+
+  function header(type, labels) {
+    return h('div', { class: 'yxb-row yxb-header yxb-' + type }, labels.map(text => cell(text)));
+  }
+
+  function select(cls, title, entries, value, onChange) {
+    const node = h('select', { class: 'yx-select ' + cls, title, attrs: { 'aria-label': title } },
+      entries.map(([value, text]) => h('option', { value, text })));
+    node.value = value;
+    node.onchange = () => onChange(node.value);
+    return node;
+  }
+
+  function rankSelect(items, item, onOrder) {
+    if (item.rank == null || items.length < 2) return cell(item.rank || '—', 'yxb-rank');
+    const entries = items.map((_, i) => [i + 1, i + 1]);
+    return select('yxb-rank', item.name + '的名次', entries, item.rank, value => {
+      const ids = items.map(row => row.id);
+      ids.splice(item.rank - 1, 1);
+      ids.splice(Number(value) - 1, 0, item.id);
+      onOrder(ids);
+    });
+  }
+
+  function create({ savedCents = null, saveCents } = {}) {
+    const whole = Math.floor(savedCents / 100);
+    let amount = savedCents == null ? '' : String(whole) +
+      (savedCents % 100 ? '.' + String(savedCents % 100).padStart(2, '0') : '');
+    let saving = '';
+    let saveError = '';
+    let refreshAmount;
+    let selectedId;
+    let scopeKey;
+    let teamOrder;
+    let memberOrders = Object.create(null);
+    const leaders = Object.create(null);
+
+    async function persist(value) {
+      if (saving || savedCents === value) return;
+      const action = value === null ? '清除' : '保存';
+      saving = action;
+      saveError = '';
+      refreshAmount();
+      try {
+        await saveCents(value);
+        savedCents = value;
+        if (value === null) amount = '';
+      } catch {
+        saveError = action + '失败，请重试。';
+      } finally {
+        saving = '';
+        // 写入过程中可能切换日期或任务状态，只更新最近一次渲染的面板。
+        refreshAmount();
+      }
+    }
+
+    function manual() {
+      return !!teamOrder || Object.keys(memberOrders).length > 0;
+    }
+
+    function resetOrder() {
+      teamOrder = null;
+      memberOrders = Object.create(null);
+    }
+
+    function render(host, { groups, roster, basis, query, taskScope }) {
+      // 旧名次只对原有的成员、工时口径和统计范围有效。
+      const key = JSON.stringify([query, basis, taskScope, roster.map(g => [g.id, g.memberIds])]);
+      const reset = scopeKey !== key && manual();
+      if (scopeKey !== key) resetOrder();
+      scopeKey = key;
+      for (const group of roster) {
+        if (!group.memberIds.includes(leaders[group.id])) {
+          leaders[group.id] = group.memberIds.includes(group.leaderId) ? group.leaderId : '';
+        }
+      }
+      const field = basis === 'act' ? '实际' : '预计';
+      const avg = basis === 'act' ? 'avgAct' : 'avgEst';
+      const input = h('input', { class: 'yx-input yxb-input', id: 'yxb-total', type: 'text', value: amount,
+        inputMode: 'decimal', autocomplete: 'off', placeholder: '输入金额后试算' });
+      const save = h('button', { type: 'button', class: 'yx-btn yxb-save', title: '保存总额，下次打开自动带入' });
+      const clear = h('button', { type: 'button', class: 'yx-btn is-ghost yxb-clear', text: '清除已存',
+        title: '清除本机已保存的奖金总额并清空输入框', onClick: () => persist(null) });
+      const status = h('div', { attrs: { role: 'status' } });
+      const auto = h('button', { type: 'button', class: 'yx-btn', text: '恢复自动排名' });
+      const download = h('button', { type: 'button', class: 'yx-btn is-primary', text: '导出试算 CSV' });
+      const columns = h('div', { class: 'yxb-columns' });
+      const mode = h('span', { class: 'yx-sub' });
+      const tools = h('div', { class: 'yx-card yx-row yxb-tools' },
+        h('div', { class: 'yxb-total' }, h('label', { htmlFor: input.id, text: '奖金总额（元）' }), input, save, clear),
+        status, mode, auto, download);
+      const rules = h('details', { class: 'yxb-rule yx-card' },
+        h('summary', { text: '分配规则与同分处理' }),
+        h('ol', {},
+          h('li', { text: '支持 1 至 6 个小组，每组 3 至 6 人（含组长）。成员不能跨组重复。' }),
+          h('li', { text: '小组按人均工时从高到低排名，同分时按小组配置顺序。小组奖金取决于名次和组员人数（不含组长），第 6 名没有奖金。' }),
+          h('li', { text: '组长单独分配，不参与组员排名。组员按个人工时从高到低排名，同分时按姓名拼音排序，末位没有奖金。' }),
+          h('li', { text: '可直接改名次，其他人或组顺延。更换日期、状态、工时口径或名单后恢复自动排名。组长金额四舍五入到分，组间和组内按最大余数补齐尾差。' })));
+      host.appendChild(h('section', { class: 'yxb' }, h('style', { text: CSS }), tools,
+        reset ? cell('统计范围已变化，已恢复自动排名。', 'yx-warn') : null, columns,
+        cell('总额可保存在本机当前账号和组织下。组长选择和手动排名仅本次有效。导出文件含个人金额，请妥善保管。', 'yx-sub'), rules));
+      refreshAmount = () => { input.value = amount; update(); };
+      input.oninput = () => { amount = input.value; saveError = ''; update(); };
+      auto.onclick = () => { resetOrder(); update(); };
+
+      function update(focus) {
+        let cents = null;
+        let error = '';
+        try { cents = NS.bonus.parseCents(amount); } catch (e) { error = e.message; }
+        const result = NS.bonus.calculate({ groups, basis, cents, leaders, teamOrder, memberOrders });
+        const { teams, paid, reason } = result;
+        const valid = paid != null;
+        const saved = savedCents !== null && cents === savedCents;
+        input.readOnly = !!saving;
+        input.setAttribute('aria-invalid', String(!!error));
+        save.textContent = saving ? saving + '中…' : saved ? '已保存' : '保存';
+        save.disabled = !!saving || saved || cents === null;
+        save.classList.toggle('is-saved', saved && !saving);
+        save.classList.toggle('is-on', !save.disabled);
+        save.onclick = save.disabled ? null : () => persist(cents);
+        clear.hidden = savedCents === null;
+        clear.disabled = !!saving;
+        status.className = saveError || error || (!valid && cents != null) ? 'yxb-error' : valid ? 'yxb-ok' : 'yx-dim';
+        const prompt = savedCents === null ? '保存后，下次打开自动带入。' : '如需移除已存总额，请点“清除已存”。';
+        status.textContent = saveError || error || (reason === '请输入奖金总额。' ? prompt : reason) ||
+          '试算合计 ' + money(paid) + '  ·  差额 ' + money(cents - paid);
+        mode.textContent = manual() ? '已手动调序' : '自动排名';
+        auto.disabled = !manual();
+        download.disabled = !valid;
+        download.onclick = valid ? () => {
+          try {
+            const csv = NS.bonus.toCsv(result, { query, basis, taskScope, manual: manual() });
+            NS.util.downloadText('奖金试算_' + query.start + '_' + query.end + '.csv', csv, 'text/csv;charset=utf-8');
+          } catch (err) {
+            NS.ui.toast(host.getRootNode(), '导出失败，' + err.message, 'error');
+          }
+        } : null;
+
+        const selected = teams.find(g => g.id === selectedId) || teams[0];
+        selectedId = selected.id;
+        const sheet = h('section', { class: 'yx-card yxb-sheet' },
+          h('div', { class: 'yxb-heading' }, h('strong', { text: '小组分配' }),
+            cell('改名次可调序，点组名查看成员', 'yx-sub')),
+          header('team', ['名次', '小组', '人均' + field, '组长', '小组奖金']));
+        let toFocus;
+        teams.forEach(team => {
+          const rank = rankSelect(teams, team, ids => {
+            teamOrder = ids;
+            selectedId = team.id;
+            update({ team: team.id });
+          });
+          const title = h('button', { class: 'yxb-name', type: 'button', text: team.name,
+            attrs: { 'aria-pressed': String(selected === team) }, onClick() {
+              selectedId = team.id;
+              update({ name: team.id });
+            } });
+          const entries = [['', '选组长'], ...team.members.map(m => [m.id, m.name])];
+          const lead = select('yxb-lead', team.name + '组长', entries, leaders[team.id], id => {
+            selectedId = team.id;
+            leaders[team.id] = id;
+            delete memberOrders[team.id];
+            update({ lead: team.id });
+          });
+          if (focus && focus.team === team.id) toFocus = rank;
+          if (focus && focus.lead === team.id) toFocus = lead;
+          if (focus && focus.name === team.id) toFocus = title;
+          sheet.appendChild(h('div', { class: 'yxb-row yxb-team' + (team === selected ? ' is-selected' : '') },
+            rank, h('div', {}, title, h('div', { class: 'yx-sub', text: team.members.length + ' 人' })),
+            cell(team[avg] == null ? '—' : team[avg] + ' h'),
+            h('label', { class: 'yxb-lead-wrap' }, cell('组长', 'yx-sub'), lead),
+            cell(money(team.cents), 'yxb-amount')));
+        });
+        const detail = h('section', { class: 'yx-card yxb-sheet' },
+          h('div', { class: 'yxb-heading' }, h('strong', { text: selected.name + ' · 组内分配' }),
+            cell('共 ' + money(selected.cents), 'yx-sub')),
+          header('member', ['名次', '成员', field + '工时', '个人奖金']));
+        const others = selected.members.filter(m => !m.lead);
+        selected.members.forEach(member => {
+          const rank = member.lead ? cell('组长', 'yxb-ok') : !leaders[selected.id] ? cell('—')
+            : rankSelect(others, member, ids => {
+              memberOrders[selected.id] = ids;
+              update({ member: member.id });
+            });
+          if (focus && focus.member === member.id) toFocus = rank;
+          detail.appendChild(h('div', { class: 'yxb-row yxb-member' },
+            rank, cell(member.name), cell(member.complete ? member[basis] + ' h' : '—'),
+            cell(money(member.cents), 'yxb-amount')));
+        });
+        const note = !leaders[selected.id] ? '请先为该组选择组长，再调整组员名次。'
+          : valid ? '组长 ' + money(selected.leadCents) + '  ·  组员合计 ' + money(selected.memberPool)
+            : '可调整组员名次，组长不参与排名。';
+        detail.appendChild(h('div', { class: 'yxb-sheetfoot yx-sub', text: note }));
+        columns.replaceChildren(sheet, detail);
+        if (toFocus) toFocus.focus({ preventScroll: true });
+        if (focus && focus.name && detail.offsetTop > sheet.offsetTop) {
+          detail.scrollIntoView({ block: 'nearest' });
+        }
+      }
+      update();
+    }
+
+    return { render };
+  }
+
+  NS.bonusPanel = { create };
+})();
+
+
+  /* ================= src/display.js ================= */
+/** 投屏只读快照。只渲染汇总数据，成员、任务标题和奖金不进入投屏 DOM。 */
+(function () {
+  'use strict';
+
+  const NS = window.YXWT;
+  const { h, icon } = NS.ui;
+  const CSS = `
+.yx-display{
+  --gap:clamp(14px,2.6vmin,48px);
+  --blue:color-mix(in srgb,#5484ef 74%,var(--yx-text));
+  --alert:color-mix(in srgb,var(--yx-danger) 74%,var(--yx-text));
+  position:fixed;inset:0;z-index:2147483646;pointer-events:auto;
+  display:flex;flex-direction:column;gap:var(--gap);padding:var(--gap) 3vw;
+  font:clamp(16px,2.35vmin,44px)/1.4 var(--yx-font);font-variant-numeric:tabular-nums;
+  background:var(--yx-bg);color:var(--yx-text);overscroll-behavior:none;
+}
+:host > [inert]{visibility:hidden!important;}
+.yxd-head,.yxd-title,.yxd-line,.yxd-alert{display:flex;align-items:center;gap:.7em;min-width:0;}
+.yxd-title{flex-wrap:wrap;gap:.2em .8em;}
+.yxd-title h1,.yxd-line h2{font-size:1.55em;line-height:1.25;letter-spacing:.01em;margin:0;}
+.yxd-line h2{font-size:1.28em;}
+.yxd-meta{display:flex;gap:.4em 1em;margin-top:.36em;color:var(--yx-text-dim);}
+.yxd-meta strong{color:var(--yx-text);white-space:nowrap;}
+.yxd-head .yx-btn{font-size:.9em;padding:0 .9em;height:2.5em;}
+.yxd-alert,.yxd-miss{color:var(--alert);background:color-mix(in srgb,var(--yx-danger) 10%,var(--yx-surface));}
+.yxd-alert{padding:.48em .85em;border-left:.24em solid currentColor;font-weight:650;}
+.yxd-main,.yxd-body,.yxd-status,.yxd-ranks{display:flex;flex-direction:column;min-height:0;flex:1;}
+.yxd-main,.yxd-status,.yxd-ranks{overflow:auto;overscroll-behavior:contain;}
+.yxd-main,.yxd-body{gap:var(--gap);}
+.yxd-main:focus-visible,.yxd-status:focus-visible,.yxd-ranks:focus-visible{outline-offset:-2px;}
+.yxd-body,.yxd-metrics{background:var(--yx-surface);border:1px solid var(--yx-border);border-radius:.8em;}
+.yxd-body{padding:var(--gap);min-width:0;}
+.yxd-line{justify-content:space-between;flex-wrap:wrap;}
+.yxd-sub{font-size:.9em;color:var(--yx-text-dim);}
+.yxd-empty{margin:auto;text-align:center;color:var(--yx-text-dim);font-size:1.2em;}
+.yxd-metrics{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;overflow:hidden;flex:none;}
+.yxd-metric{padding:var(--gap);overflow-wrap:anywhere;color:var(--yx-text-dim);font-weight:550;}
+.yxd-metric+.yxd-metric{border-left:1px solid var(--yx-border);}
+.yxd-metric b{display:block;font-size:min(2.75em,4vw);line-height:1.15;color:var(--yx-text);margin-top:.12em;letter-spacing:-.03em;}
+.yxd-metric small,.yxd-value small{font-size:.5em;font-weight:550;margin-left:.25em;}
+.yxd-metric:first-child b,.yxd-value{color:var(--yx-accent);}
+.yxd-miss,.yxd-metric.yxd-miss b{color:var(--alert);}
+.yxd-split{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:var(--gap);flex:1 0 17em;min-height:0;}
+.yxd-key{display:flex;align-items:center;gap:.4em;}
+.yxd-key:before{content:"";width:.65em;height:.65em;background:var(--series);border-radius:2px;}
+.yxd-plot{display:flex;flex:1;min-height:9em;gap:.7em;padding-top:.5em;}
+.yxd-axis,.yxd-columns{margin-bottom:2.25em;position:relative;}
+.yxd-axis{display:flex;flex-direction:column;justify-content:space-between;text-align:right;}
+.yxd-axis span{height:0;line-height:0;}
+.yxd-columns{flex:1;display:flex;border-bottom:1px solid var(--yx-border-strong);
+  background:linear-gradient(var(--yx-border) 1px,transparent 1px) top / 100% 25%;}
+.yxd-column{flex:1;position:relative;min-width:0;display:flex;align-items:flex-end;justify-content:center;gap:4%;}
+.yxd-bar{background:var(--series);width:var(--width);max-width:3.6em;border-radius:.22em .22em 0 0;}
+.yxd-tick{position:absolute;white-space:nowrap;top:calc(100% + .65em);}
+.yxd-status{gap:1.3em;}
+.yxd-status-item{display:grid;gap:.4em;grid-template-columns:minmax(0,1fr) auto;align-items:center;}
+.yxd-status-item b{font-size:1.1em;}
+.yxd-track{grid-column:1/-1;background:var(--yx-surface-2);height:.5em;overflow:hidden;border-radius:1em;}
+.yxd-track i{display:block;height:100%;background:var(--yx-accent);border-radius:inherit;}
+.yxd-rank{display:grid;align-items:center;gap:1em;grid-template-columns:2.8em minmax(8em,24%) minmax(0,1fr) 8em;
+  border-top:1px solid var(--yx-border);flex:1 0 4.22em;max-height:16vh;}
+.yxd-rank .yxd-track{grid-column:auto;height:.84em;}
+.yxd-place{color:var(--yx-text-dim);font-size:1.45em;font-weight:650;text-align:center;}
+.yxd-first .yxd-place{background:var(--yx-accent);color:var(--yx-on-accent);border-radius:.32em;line-height:1.8;}
+.yxd-rank:not(.yxd-first) i{opacity:.72;}
+.yxd-rank strong{display:block;font-size:1.22em;}
+.yxd-value{text-align:right;font-size:1.76em;font-weight:700;line-height:1.22;}
+.yxd-right{text-align:right;}
+.yxd-pending{grid-column:3/-1;text-align:right;color:var(--alert);}
+@media (max-width:920px){
+  .yxd-split{grid-template-columns:100%;grid-template-rows:20em minmax(14em,auto);flex:none;}
+  .yxd-status{gap:1em;}
+  .yxd-rank{gap:.6em;}
+  .yxd-head .yxd-sub{display:none;}
+}
+@media (max-width:650px){
+  .yxd-head{align-items:flex-start;}
+  .yxd-title h1{font-size:1.22em;}
+  .yxd-title .yx-dim{display:none;}
+  .yxd-meta{flex-wrap:wrap;font-size:.86em;}
+  .yxd-metrics{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));}
+  .yxd-metric b{font-size:2em;}
+  .yxd-metric:nth-child(odd){border-left:0;}
+  .yxd-metric:nth-child(n+3){border-top:1px solid var(--yx-border);}
+  .yxd-metric:last-child:nth-child(odd){grid-column:1/-1;}
+  .yxd-line h2{font-size:1.08em;}
+  .yxd-rank{grid-template-columns:2.15em minmax(0,1fr) auto;max-height:none;flex-basis:auto;padding:.75em 0;gap:.45em;}
+  .yxd-place,.yxd-value{font-size:1.3em;}
+  .yxd-rank strong{font-size:1.04em;}
+  .yxd-rank .yxd-track{grid-area:2/2/3/-1;height:.5em;}
+  .yxd-sub,.yxd-tick{font-size:.8em;}
+  .yxd-tick.is-minor{display:none;}
+}
+`;
+
+  function meter(value, max) {
+    const width = max > 0 ? Math.max(0, value / max * 100) : 0;
+    return h('div', { class: 'yxd-track', attrs: { 'aria-hidden': true } },
+      h('i', { style: { width: width + '%' } }));
+  }
+
+  function empty(text) {
+    return h('div', { class: 'yxd-empty', text });
+  }
+
+  function ranking({ summary, basis, rankMode }) {
+    const average = rankMode === 'average';
+    const hours = basis === 'act' ? '实际' : '预计';
+    const avg = basis === 'act' ? 'avgAct' : 'avgEst';
+    const field = average ? avg : basis;
+    const groups = summary.groups;
+    // 使用面板给出的排名（含并列和未参与排名的组）。重叠小组的工时不能相加。
+    const max = groups.reduce((n, g) => g.complete ? Math.max(n, g[field]) : n, 0);
+    const heading = h('div', { class: 'yxd-line' },
+      h('h2', { text: (average ? '人均' + hours : hours + '总') + '工时排名' }),
+      h('span', { class: 'yxd-sub', text: (average ? '人均含零工时成员 · ' : '') +
+        summary.rankableCount + ' / ' + groups.length + ' 组参与排名' }));
+    const list = h('div', { class: 'yxd-ranks', tabIndex: 0, attrs: { 'aria-label': '小组工时排名' } });
+    if (!groups.length) list.appendChild(empty('暂无小组'));
+    else if (!summary.incompleteCount && !groups.some(g => g.count)) {
+      list.appendChild(empty('当前日期和状态下没有小组任务'));
+    } else {
+      for (const g of groups) {
+        const detail = g.memberIds.length + ' 人' + (g.complete ? ' · ' + g.count + ' 条任务' : '');
+        list.appendChild(h('div', { class: 'yxd-rank' + (g.rank === 1 ? ' yxd-first' : '') },
+          h('span', { class: 'yxd-place', text: g.complete ? g.rank : '—' }),
+          h('div', { class: 'yx-grow' }, h('strong', { class: 'yx-ellipsis', text: g.name, title: g.name }),
+            h('span', { class: 'yxd-sub', text: detail })),
+          g.complete ? meter(g[field], max) : null,
+          g.complete ? h('div', { class: 'yxd-right' },
+            h('div', { class: 'yxd-value' }, g[field], h('small', { text: 'h' })),
+            h('div', { class: 'yxd-sub', text: (average ? '合计 ' + g[basis] : '人均 ' + g[avg]) + ' h' }))
+            : h('span', { class: 'yxd-pending', text: '数据不完整' })));
+      }
+    }
+    return h('section', { class: 'yxd-body' }, heading, list);
+  }
+
+  function statuses(rows) {
+    const groups = NS.stats.groupBy(rows, 'status').sort((a, b) => b.count - a.count);
+    const list = h('div', { class: 'yxd-status', tabIndex: 0, attrs: { 'aria-label': '任务状态分布' } });
+    for (const group of groups) {
+      list.appendChild(h('div', { class: 'yxd-status-item' },
+        h('strong', { class: 'yx-ellipsis', title: group.label, text: group.label }),
+        h('span', {}, h('b', { text: group.count + ' 条' }),
+          h('span', { class: 'yxd-sub', text: ' · ' + Math.round(group.count / rows.length * 100) + '%' })),
+        meter(group.count, rows.length)));
+    }
+    return h('section', { class: 'yxd-body' },
+      h('div', { class: 'yxd-line' }, h('h2', { text: '任务状态' }),
+        h('span', { class: 'yxd-sub', text: groups.length + ' 种状态' })), list);
+  }
+
+  function trend({ rows, start, end }, fields) {
+    const days = NS.stats.byDay(rows, start, end);
+    if (!days.length || days[days.length - 1].ymd !== end) return empty('区间超出每日工时图的显示范围');
+    const size = days.length <= 14 ? 1 : days.length <= 84 ? 7 : 31;
+    const points = [];
+    for (let i = 0; i < days.length; i += size) {
+      const slice = days.slice(i, i + size);
+      const date = slice[0].ymd;
+      const label = date.slice(5).replace('-', '/');
+      const range = size === 1 ? date : date + ' 至 ' + slice[slice.length - 1].ymd;
+      points.push({ label, range, ...NS.stats.summarize(slice) });
+    }
+    let max = 0;
+    for (const p of points) for (const f of fields) max = Math.max(max, p[f.key]);
+    const heading = h('div', { class: 'yxd-line' }, h('h2', { class: 'yx-grow',
+      text: size === 1 ? '每日工时' : '每 ' + size + ' 天工时' }),
+    fields.map(f => h('span', { class: 'yxd-key yxd-sub', style: { '--series': f.color }, text: f.name + ' (h)' })));
+    const chart = h('section', { class: 'yxd-body' }, heading);
+    if (!max) {
+      chart.appendChild(empty('当前范围没有已记录的工时'));
+      return chart;
+    }
+    const axis = h('div', { class: 'yxd-axis yxd-sub' });
+    const step = Math.ceil(max / 4 * 100) / 100;
+    for (let i = 4; i >= 0; i--) axis.appendChild(h('span', { text: Math.round(step * i * 100) / 100 }));
+    const columns = h('div', { class: 'yxd-columns' });
+    const stride = Math.ceil(points.length / 7);
+    points.forEach((p, i) => {
+      const text = p.range + ' · ' + fields.map(f => f.name + ' ' + p[f.key] + ' h').join(' · ');
+      columns.appendChild(h('div', { class: 'yxd-column', title: text, attrs: { role: 'img', 'aria-label': text } },
+        fields.map(f => h('div', { class: 'yxd-bar', style: { '--series': f.color,
+          '--width': fields.length > 1 ? '35%' : '55%', height: Math.max(0, p[f.key]) / (step * 4) * 100 + '%' } })),
+        i % stride ? null : h('span', { class: 'yxd-tick yxd-sub' + (i % (stride * 2) ? ' is-minor' : ''), text: p.label })));
+    });
+    chart.appendChild(h('div', { class: 'yxd-plot' }, axis, columns));
+    return chart;
+  }
+
+  function metric(label, number, unit, warn) {
+    return h('div', { class: 'yxd-metric' + (warn ? ' yxd-miss' : '') },
+      warn ? icon('alert', '1.1em') : null, ' ' + label,
+      h('b', {}, number, h('small', { text: unit })));
+  }
+
+  function personal(options) {
+    const { rows, fieldMap, missingCounts, basis } = options;
+    if (!rows.length) return empty('当前日期和状态下没有任务');
+    const stats = NS.stats.summarize(rows);
+    const fields = [
+      { key: 'est', name: '预计', color: 'var(--yx-accent)', field: fieldMap && fieldMap.estimated },
+      { key: 'act', name: '实际', color: 'var(--blue)', field: fieldMap && fieldMap.actual }
+    ].filter(f => basis === 'both' || basis === f.key);
+    const valid = fields.filter(f => f.field && f.field.id);
+    const metrics = h('div', { class: 'yxd-metrics' },
+      fields.map(f => valid.includes(f) ? metric(f.name + '工时', stats[f.key], 'h')
+        : metric(f.name + '工时字段未识别', '—', '', true)),
+      metric('任务总数', stats.count, '条'),
+      missingCounts && valid.map((f, i) => metric('未填' + f.name + '工时', missingCounts[f.key], '条',
+        missingCounts[f.key] > 0 && (!i || !missingCounts.est))));
+    return [metrics, h('div', { class: 'yxd-split' },
+      valid.length ? trend(options, valid) : empty('未识别工时字段，无法展示趋势'), statuses(rows))];
+  }
+
+  function open(options) {
+    const { root, title, orgName, start, end, dateLabel, statusLabel, savedAt, summary, incomplete, onClose } = options;
+    const exit = h('button', { type: 'button', class: 'yx-btn', onClick: close, title: '退出大屏 (Esc)' },
+      icon('close', '1.2em'), '退出大屏');
+    const scope = [dateLabel, statusLabel].filter(Boolean).join(' · ');
+    const incompleteText = summary && summary.incompleteCount
+      ? '数据不完整，' + summary.incompleteCount + ' 个小组暂不参与排名'
+      : incomplete ? '数据不完整，仅展示已加载的结果' : '';
+    const warning = [incompleteText, options.hasDraft && '包含尚未提交的工时修改'].filter(Boolean).join(' · ');
+    const screen = h('div', { class: 'yx-display', attrs: { role: 'dialog', 'aria-modal': 'true', 'aria-label': title } },
+      h('style', { text: CSS }),
+      h('header', { class: 'yxd-head' },
+        h('div', { class: 'yx-grow' },
+          h('div', { class: 'yxd-title' }, h('h1', { text: title }), h('span', { class: 'yx-dim yx-ellipsis', text: orgName })),
+          h('div', { class: 'yxd-meta' }, h('strong', { text: start === end ? start : start + ' 至 ' + end }),
+            h('span', { class: 'yx-ellipsis', text: scope, title: scope }))),
+        savedAt ? h('span', { class: 'yxd-sub', text: '数据更新于 ' + new Date(savedAt).toLocaleString('zh-CN', { hour12: false }) }) : null,
+        exit),
+      warning ? h('div', { class: 'yxd-alert', attrs: { role: 'status' } }, icon('alert', '1.2em'), warning) : null,
+      h('div', { class: 'yxd-main', tabIndex: 0, attrs: { 'aria-label': '统计图表' } },
+        summary ? ranking(options) : personal(options)));
+
+    root.appendChild(screen);
+    const restoreFocus = NS.ui.focusDialog(root, screen, exit);
+    const covered = Array.from(root.children).filter(el => el !== screen && el.tagName !== 'STYLE' && !el.inert);
+    covered.forEach(el => { el.inert = true; });
+    let closed = false;
+    let entered = false;
+    function ownsFullscreen() {
+      // Shadow DOM 外 document.fullscreenElement 通常是宿主，实际全屏节点在 root 上。
+      return root.fullscreenElement === screen || document.fullscreenElement === screen;
+    }
+    function onFullscreen() {
+      if (ownsFullscreen()) entered = true;
+      else if (entered) close();
+    }
+    function onKey(event) {
+      if (event.key !== 'Escape' && event.key !== 'Esc') return;
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+    }
+    function close() {
+      if (closed) return;
+      closed = true;
+      document.removeEventListener('keydown', onKey, { capture: true });
+      document.removeEventListener('fullscreenchange', onFullscreen);
+      if (ownsFullscreen()) document.exitFullscreen().catch(() => {});
+      screen.remove();
+      covered.forEach(el => { el.inert = false; });
+      restoreFocus();
+      if (onClose) onClose();
+    }
+    document.addEventListener('keydown', onKey, { capture: true });
+    document.addEventListener('fullscreenchange', onFullscreen);
+    // 浏览器不支持全屏或嵌入页禁用全屏时，仍保留覆盖整个视口的网页大屏。
+    if (screen.requestFullscreen) screen.requestFullscreen().then(onFullscreen).catch(() => {});
+    return close;
+  }
+
+  NS.display = { open };
 })();
 
 
@@ -6503,23 +7927,34 @@ button,input,select,textarea{font:inherit;color:inherit;}
     // 筛选行
     '.yxp-filters{display:flex;flex-direction:column;gap:8px;padding:12px 22px 10px;}',
     '.yxp-frow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}',
-    '.yxp-rangebar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}',
+    '.yxp-rangebar{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;}',
     '.yxp-querytools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}',
     '.yxp-querymeta{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;}',
     '.yxp-advanced{padding:10px;border:1px solid var(--yxp-border);border-radius:10px;background:var(--yxp-bg-soft);}',
     '.yxp-field{display:inline-flex;align-items:center;gap:6px;}',
     '.yxp-flabel{color:var(--yxp-text-faint);font-size:12px;flex:none;}',
-    '.yxp-presets{display:flex;gap:3px;flex-wrap:wrap;background:var(--yxp-bg-sub);padding:3px;border-radius:10px;}',
-    '.yxp-preset{border:none;background:transparent;color:var(--yxp-text-dim);border-radius:7px;',
-    '  min-height:30px;padding:4px 10px;font-size:12px;cursor:pointer;font-family:inherit;}',
-    '.yxp-preset:hover{color:var(--yxp-text);}',
-    '.yxp-preset.on{background:var(--yxp-bg);color:var(--yxp-primary);font-weight:600;',
-    '  box-shadow:0 1px 3px rgba(20,30,50,.14);}',
-    '.yxp-status{color:var(--yxp-text-dim);font-size:12px;}',
+    '.yxp-status{color:var(--yxp-text-dim);font-size:12px;overflow-wrap:anywhere;}',
+    '.yxp-querytools .yx-scope-trigger{height:32px;}',
     '.yxp-nav{display:flex;gap:16px;padding:0 22px;border-bottom:1px solid var(--yxp-border);flex:none;}',
     '.yxp-navitem{min-height:40px;padding:6px 5px;border:0;border-bottom:2px solid transparent;',
     '  background:none;color:var(--yxp-text-dim);font:inherit;font-weight:600;cursor:pointer;white-space:nowrap;}',
     '.yxp-navitem[aria-selected="true"]{color:var(--yxp-primary);border-bottom-color:var(--yxp-primary);}',
+    '.yxp-missing-badge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:12px;',
+    '  background:var(--yxp-bad);color:var(--yx-on-danger);font-size:11px;font-variant-numeric:tabular-nums;}',
+    '.yxp-missing-notice{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:9px 12px;margin-bottom:14px;',
+    '  border:1px solid color-mix(in srgb,var(--yxp-bad) 32%,var(--yxp-bg));border-left:4px solid var(--yxp-bad);',
+    '  border-radius:10px;background:var(--yxp-fail);}',
+    '.yxp-missing-title{display:inline-flex;align-items:center;gap:6px;margin-right:4px;font-size:14px;}',
+    '.yxp-missing-title svg{color:var(--yxp-bad);}',
+    '.yxp-missing-notice.is-clear{background:var(--yxp-bg);border-color:var(--yxp-border);}',
+    '.yxp-missing-notice.is-clear svg{color:var(--yxp-good);}',
+    '.yxp-missing-notice .yxp-btn{min-height:30px;padding:3px 10px;}',
+    '.yxp-missing-notice b{font-size:15px;font-variant-numeric:tabular-nums;}',
+    '.yxp-missing-notice .priority{border-color:var(--yxp-bad);font-weight:600;}',
+    '.yxp-missing-notice .priority b{color:var(--yxp-bad);}',
+    '.yxp-missing-notice .yxp-btn[aria-pressed="true"]{background:var(--yxp-text);border-color:var(--yxp-text);color:var(--yxp-bg);}',
+    '.yxp-missing-notice [aria-pressed="true"] b{color:inherit;}',
+    '.yxp-missing-notice .yxp-missing-clear{margin-left:auto;}',
     '.yxp-note{color:var(--yxp-warn);font-size:12px;}',
     // 字段缺失 / 成员加载失败这类「数字看着正常但其实不全」的告警，要比脚注醒目
     '.yxp-warnnote,.yxp-badnote{display:flex;align-items:center;gap:8px;flex-wrap:wrap;',
@@ -6568,10 +8003,6 @@ button,input,select,textarea{font:inherit;color:inherit;}
     '.yxp-hero .yxp-cardval{font-size:28px;}',
     '.yxp-hero .yxp-cardlabel,.yxp-hero .yxp-cardval small,.yxp-hero .yxp-cardsub{color:#d0f0e6;}',
     '.yxp-good{color:var(--yxp-good);}.yxp-warn{color:var(--yxp-warn);}.yxp-bad{color:var(--yxp-bad);}',
-    // 可点的概览卡（目前只有「未填预计」）：是真 <button>，键盘和读屏都能用
-    '.yxp-cardbtn{font-family:inherit;font-size:inherit;color:inherit;text-align:left;cursor:pointer;width:100%;}',
-    '.yxp-cardbtn:hover{border-color:var(--yxp-bad);}',
-    '.yxp-cardbtn:focus-visible{outline:2px solid var(--yxp-bad);outline-offset:1px;}',
     // 热力图
     '.yxp-calwrap{overflow-x:auto;padding-bottom:4px;}',
     '.yxp-cal{display:grid;grid-template-columns:repeat(7,minmax(36px,1fr));gap:5px;min-width:294px;}',
@@ -6627,7 +8058,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
     '.yxp-table th:focus-visible{outline:2px solid var(--yxp-primary);outline-offset:-2px;}',
     '.yxp-table td{padding:6px 10px;border-bottom:1px solid var(--yxp-border);vertical-align:middle;}',
     '.yxp-table tbody tr:hover{background:var(--yxp-bg-soft);}',
-    // 三种行态互斥（rowClass 只给一个 class）：失败 > 已改 > 未填预计
+    // 三种行态互斥（rowClass 只给一个 class）：失败 > 已改 > 重点列未填
     '.yxp-table tbody tr.missing{background:var(--yxp-fail);box-shadow:inset 3px 0 0 var(--yxp-bad);}',
     '.yxp-table tbody tr.edited{background:var(--yxp-edit);}',
     '.yxp-table tbody tr.failed{background:var(--yxp-fail);}',
@@ -6648,6 +8079,8 @@ button,input,select,textarea{font:inherit;color:inherit;}
     '  font-variant-numeric:tabular-nums;}',
     '.yxp-actinput:focus{outline:none;border-color:var(--yxp-primary);}',
     '.yxp-actinput.miss{border-color:var(--yxp-bad);color:var(--yxp-bad);font-weight:600;}',
+    '.yxp-actinput.miss::placeholder{color:inherit;opacity:1;}',
+    '.yxp-actinput.miss.secondary,.yxp-miss.secondary{color:var(--yxp-text-dim);border-color:var(--yxp-border-strong);font-weight:500;}',
     '.yxp-dateinput{width:120px;text-align:left;}',
     '.yxp-miss{color:var(--yxp-bad);font-weight:600;}',
     '.yxp-check{display:inline-flex;align-items:center;gap:5px;color:var(--yxp-text-dim);',
@@ -6671,7 +8104,8 @@ button,input,select,textarea{font:inherit;color:inherit;}
     '@media(max-width:700px){',
     '  .yxp-overlay{padding:0;}.yxp-card{height:100dvh;max-height:none;border:0;border-radius:0;}',
     '  .yxp-top,.yxp-filters,.yxp-body,.yxp-foot,.yxp-nav{padding-left:12px;padding-right:12px;}',
-    '  .yxp-sec{padding:12px;}.yxp-org{max-width:none;}.yxp-top{gap:8px;}',
+    '  .yxp-sec{padding:12px;}.yxp-org{max-width:none;}.yxp-top{gap:8px;flex-wrap:wrap;}',
+    '  .yxp-heading{flex:1 1 170px;}.yxp-topactions{margin-left:auto;flex-wrap:wrap;}',
     '  .yxp-picker{position:fixed;top:clamp(90px,25dvh,170px);left:12px;right:12px;margin:auto;max-height:65dvh;}',
     '  .yxp-nav{gap:14px;}.yxp-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;}',
     '  .yxp-bartrack{grid-column:1/-1;grid-row:2;height:8px;}',
@@ -6683,7 +8117,8 @@ button,input,select,textarea{font:inherit;color:inherit;}
     mounted: false,
     open: false,
     loading: false,
-    booted: false,          // 是否已经成功加载过一次
+    paused: false,
+    booted: false,          // 是否已取得当前查询的成员和口径
     error: null,            // {message, kind:'login'|'field'|'other'}
     ctx: null,              // detect.context() 结果
     fieldMap: null,
@@ -6698,7 +8133,6 @@ button,input,select,textarea{font:inherit;color:inherit;}
     includeSelf: true,      // 是否把自己算进统计。想「只看某个同事」就得能把自己摘掉
     memberOrgId: null,      // memberIds 当前对应的组织，换组织要重新读
     memberErrors: [],       // [{name, error}]
-    dailyError: '',         // 跨日自动刷新本月失败时保留旧快照，并在底部提示
     fieldWarn: '',          // 工时字段缺失的提示文案（缺 estimated / actual 时非空）
     pickerOpen: false,
     memberSearch: '',
@@ -6708,6 +8142,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
     rows: [],
     hasSnapshot: false,     // 当前精确区间是否已经加载并持久化
     snapshotKey: '',
+    selection: null,
     truncated: false,
     // 编辑状态按「行 + 字段」两级存，只放真正改过的字段（详见 numCell / setEdit 附近的说明）
     edits: {},              // {rowId: {est?/act?: 工时数值, planStart?/planEnd?: 'YYYY-MM-DD'}}
@@ -6719,7 +8154,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
     dayFilter: null,
     groupFilter: null,
     heatField: null,        // both 口径下热力图当前看哪个字段（null=跟随设置）
-    missingOnly: false,     // 明细只看「没填工时」的行
+    missingOnly: '',        // est / act / both（任一项未填），空字符串表示不过滤
     missingTop: true,       // 把这些行置顶（跟着提醒开关走，可在明细工具条临时关掉）
     groupTab: 'project',
     groupExpanded: {},
@@ -6802,7 +8237,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
       if (!state.open) return;
       if (ev.key === 'Escape' || ev.key === 'Esc') {
         // ui.confirmDialog 打开时 Esc 归它处理（它的监听在 shadow root 上，会被这里的捕获抢先）
-        if (refs.root && refs.root.querySelector('.yx-dlgmask')) return;
+        if (refs.closeDisplay || (refs.root && refs.root.querySelector('.yx-dlgmask'))) return;
         ev.stopPropagation();
         if (state.pickerOpen || state.filtersOpen) {
           const focusKey = state.pickerOpen ? 'members' : 'advanced';
@@ -6818,31 +8253,48 @@ button,input,select,textarea{font:inherit;color:inherit;}
     };
     document.addEventListener('keydown', refs.onKeydown, true);
 
-    // 设置页改了偏好（尤其是「写入模式」这个唯一的安全开关）要立刻生效，
-    // 不能等到面板重新 load()——面板 booted 之后关掉再打开是不会重读的
+    // 设置页改了偏好（尤其是「写入模式」这个唯一的安全开关）要立刻生效。
     try {
       NS.store.onChange(function (cfg) {
         const next = (cfg && cfg.prefs) || {};
         const before = state.prefs || {};
         state.prefs = next;
         applyTheme();
-        if (before.defaultRange !== next.defaultRange) {
+        if (before.defaultRange !== next.defaultRange && !state.submitting && !Object.keys(state.edits).length) {
           state.start = '';
           state.end = '';
           state.booted = false;
           state.hasSnapshot = false;
-          if (state.open && !state.loading) load({ preferCache: true });
+          if (state.open) load({ selection: true });
           return;
         }
         if (!state.open) return;
         if (before.dryRun !== next.dryRun) renderEditBar();
+        const scopeChanged = NS.stats.taskScopeChanged(before, next, state.ctx && state.ctx.orgId);
+        if (scopeChanged) {
+          state.tablePage = 0;
+          renderFilters();
+        }
         if (state.booted && (
-          before.taskScope !== next.taskScope ||
+          scopeChanged ||
           before.workDiffBasis !== next.workDiffBasis ||
           before.hoursBasis !== next.hoursBasis ||
           before.warnMissingEst !== next.warnMissingEst ||
           before.dailyTargetHours !== next.dailyTargetHours
         )) renderAll();
+      }, function (snapshots) {
+        // 后台只更新空闲面板，保留手工输入和正在进行的写回。
+        if (!state.open || !state.selection || !state.hasSnapshot || state.loading || state.paused ||
+            state.submitting || Object.keys(state.edits).length || state.pickerOpen || state.filtersOpen) return;
+        const active = refs.root.activeElement;
+        if (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return;
+        const { scope, query } = state.selection;
+        const latest = NS.rangeData.selectSnapshot(snapshots, scope, query);
+        if (!latest || latest.savedAt <= state.loadedAt) return;
+        showSnapshot(latest);
+        state.error = null;
+        renderFilters();
+        renderAll();
       });
     } catch (e) {
       // 订阅失败不影响主流程，只是失去实时同步
@@ -6879,21 +8331,22 @@ button,input,select,textarea{font:inherit;color:inherit;}
     refs.overlay.classList.remove('yxp-hidden');
     lockScroll();
     refs.restoreFocus = NS.ui.focusDialog(refs.root, refs.dialog, refs.title);
-    if ((!state.booted || !state.hasSnapshot) && !state.loading) {
-      load({ preferCache: true });
+    // 关闭期间后台可能已更新。正在编辑时保留原始行与草稿，避免旧值被静默替换。
+    if (!state.submitting && (!state.hasSnapshot || !Object.keys(state.edits).length)) {
+      load({ reopen: true });
     } else {
-      // 重新打开时至少把 prefs 读新一遍，避免用的是上次打开时的写入模式
+      renderFilters();
+      renderAll();
       ensureConfig().then(function () {
         if (state.open) renderAll();
-      }, function () {
-        if (state.open) renderAll();
       });
-      renderAll();
     }
   }
 
   function close() {
     if (!state.open) return;
+    if (refs.flushSearch) refs.flushSearch();
+    if (refs.closeDisplay) refs.closeDisplay();
     state.open = false;
     state.pickerOpen = false;
     if (state.loadController) {
@@ -6909,6 +8362,22 @@ button,input,select,textarea{font:inherit;color:inherit;}
 
   function isOpen() {
     return state.open === true;
+  }
+
+  function openDisplay() {
+    if (!state.hasSnapshot || state.loading || refs.closeDisplay) return;
+    const rows = taskScopeRows();
+    const hasDraft = rows.some(isDirty);
+    refs.closeDisplay = NS.display.open({
+      root: refs.root, title: '个人工时统计', orgName: state.ctx && state.ctx.orgName,
+      start: state.start, end: state.end, dateLabel: basisLabel(state.dateBasis),
+      statusLabel: NS.stats.taskScopeLabel(taskScope()), savedAt: state.loadedAt,
+      rows: hasDraft ? rows.map(r => ({ ...r, est: effective(r, 'est'), act: effective(r, 'act') })) : rows,
+      hasDraft, summary: null, basis: hoursBasis() === 'both' ? 'both' : primaryField(), fieldMap: state.fieldMap,
+      missingCounts: canWarnMissing() ? missingCounts(rows) : null,
+      incomplete: !!(state.truncated || state.memberErrors.length || state.error || state.paused),
+      onClose() { refs.closeDisplay = null; }
+    });
   }
 
   function activePanel() {
@@ -6962,11 +8431,13 @@ button,input,select,textarea{font:inherit;color:inherit;}
       NS.teamPanel.open();
     });
     team.prepend(NS.ui.icon('users', 15));
+    refs.display = btn('yxp-btn', '大屏模式', openDisplay);
+    refs.display.disabled = true;
     add(top,
       add(el('div', 'yxp-logo'), NS.ui.icon('chart', 21)),
       add(el('div', 'yxp-heading'), title, org),
       el('div', 'yxp-spacer'),
-      add(el('div', 'yxp-topactions'), team, iconButton('gear', '打开设置', openOptions),
+      add(el('div', 'yxp-topactions'), refs.display, team, iconButton('gear', '打开设置', openOptions),
         iconButton('close', '关闭面板', close))
     );
 
@@ -6979,6 +8450,10 @@ button,input,select,textarea{font:inherit;color:inherit;}
     refs.body = body;
     refs.stateBox = el('div', 'yxp-state yxp-hidden');
     refs.sections = el('div', 'yxp-sections');
+    refs.missingNotice = el('div', 'yxp-missing-notice yxp-hidden');
+    refs.missingNotice.setAttribute('role', 'group');
+    refs.missingNotice.setAttribute('aria-label', '未填工时筛选');
+    add(refs.sections, refs.missingNotice);
 
     refs.secOverview = el('section', 'yxp-sec yxp-overview');
     refs.secCalendar = el('section', 'yxp-sec');
@@ -7022,6 +8497,10 @@ button,input,select,textarea{font:inherit;color:inherit;}
     refs.tabs = {};
     VIEWS.forEach(function ([key, label], index) {
       const tab = btn('yxp-navitem', label, function () { selectView(key); });
+      if (key === 'tasks') {
+        refs.missingBadge = el('span', 'yxp-missing-badge yxp-hidden');
+        add(tab, refs.missingBadge);
+      }
       const page = add(el('div', 'yxp-view'), ...sections[index]);
       tab.id = HOST_ID + '-tab-' + key;
       page.id = HOST_ID + '-view-' + key;
@@ -7067,6 +8546,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
   /* ---------------------------------------------------------------- 筛选行 */
 
   function renderFilters() {
+    refs.display.disabled = state.loading || !state.hasSnapshot || !taskScopeRows().length;
     const active = refs.root.activeElement;
     const focusKey = active && refs.filters.contains(active) ? active.dataset.focusKey : '';
     if (refs.memberPicker) {
@@ -7074,26 +8554,9 @@ button,input,select,textarea{font:inherit;color:inherit;}
       refs.memberPickerScroll = keepList ? keepList.scrollTop : 0;
     }
     const box = clear(refs.filters);
-    const presets = el('div', 'yxp-presets');
-    presets.setAttribute('role', 'group');
-    presets.setAttribute('aria-label', '快捷时间范围');
-    U.rangePresets().forEach(function (preset) {
-      const selected = state.rangeKey === preset.key;
-      const button = btn('yxp-preset' + (selected ? ' on' : ''), preset.label, async function () {
-        if (state.rangeKey === preset.key && state.start === preset.start && state.end === preset.end) return;
-        if (!await confirmQueryChange()) return;
-        state.rangeKey = preset.key;
-        state.start = preset.start;
-        state.end = preset.end;
-        state.dateDraft = null;
-        state.rangeError = '';
-        state.dayFilter = null;
-        load({ selection: true });
-      });
-      button.title = preset.start + ' 至 ' + preset.end;
-      button.dataset.focusKey = 'preset-' + preset.key;
-      button.setAttribute('aria-pressed', String(selected));
-      add(presets, button);
+    const presets = NS.period.picker({
+      key: state.rangeKey, start: state.start, end: state.end,
+      onChange: applyRange, disabled: state.submitting || !state.ctx
     });
 
     const memberBox = el('div', 'yxp-memberbox');
@@ -7128,16 +8591,24 @@ button,input,select,textarea{font:inherit;color:inherit;}
     advanced.dataset.focusKey = 'advanced';
     advanced.setAttribute('aria-expanded', String(state.filtersOpen));
 
-    const refreshBtn = btn('yxp-btn' + (state.hasSnapshot ? '' : ' primary'),
-      state.loading ? '查询中…' : (state.hasSnapshot ? '刷新' : '查询'), function () {
-        if (!state.loading) load({ force: true });
-      });
+    const label = state.loading ? '暂停查询' : state.paused ? '继续查询' : state.hasSnapshot ? '刷新' : '查询';
+    const refreshBtn = btn('yxp-btn' + (state.paused || !state.hasSnapshot ? ' primary' : ''), label, function () {
+      if (!state.loading) return load({ force: true, resume: state.paused });
+      state.loadController.abort('pause');
+      refreshBtn.textContent = '正在暂停…';
+      refreshBtn.disabled = true;
+    });
     refreshBtn.dataset.focusKey = 'refresh';
-    refreshBtn.disabled = state.loading || state.submitting;
-    refreshBtn.prepend(NS.ui.icon('refresh', 14));
+    refreshBtn.disabled = state.submitting;
+    if (!state.loading && !state.paused) refreshBtn.prepend(NS.ui.icon('refresh', 14));
 
+    const status = NS.ui.taskScopeButton({
+      root: refs.root, prefs: state.prefs, orgId: state.ctx && state.ctx.orgId,
+      rows: () => state.hasSnapshot ? state.rows : [],
+      disabled: state.submitting || (state.loading && !state.hasSnapshot)
+    });
     add(box, add(el('div', 'yxp-rangebar'), presets,
-      add(el('div', 'yxp-querytools'), advanced, memberBox, refreshBtn)
+      add(el('div', 'yxp-querytools'), advanced, status, memberBox, refreshBtn)
     ));
 
     if (state.filtersOpen) add(box, renderAdvancedFilters());
@@ -7156,7 +8627,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
         return member.name + '（' + member.error + '）';
       }).join('、');
       add(box, el('div', 'yxp-note yxp-badnote',
-        '以下成员未计入统计：' + text + '。可刷新重试。'));
+        '以下成员未计入统计：' + text + (state.paused ? '。可继续查询。' : '。可刷新重试。')));
     }
     if (state.dateBasis === 'finishTime') {
       add(box, el('div', 'yxp-note',
@@ -7176,6 +8647,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
   function renderAdvancedFilters() {
     const draft = state.dateDraft || (state.dateDraft = { start: state.start, end: state.end });
     const form = el('form', 'yxp-advanced yxp-frow');
+    add(form, NS.period.more({ key: state.rangeKey, onChange: applyRange, disabled: state.submitting || !state.ctx }));
     for (const [key, label] of [['start', '开始日期'], ['end', '结束日期']]) {
       const input = el('input', 'yxp-input yxp-num');
       input.type = 'date';
@@ -7208,7 +8680,9 @@ button,input,select,textarea{font:inherit;color:inherit;}
       }
       state.dateBasis = next;
       state.dayFilter = null;
-      NS.store.setPrefs({ dateBasis: next }).catch(function () {});
+      NS.store.setPrefs({ dateBasis: next }).catch(error => {
+        toast('归集口径保存失败：' + errMsg(error), 'error');
+      });
       load({ selection: true });
     };
     add(form, apply, add(el('label', 'yxp-field'), el('span', 'yxp-flabel', '归集口径'), basis));
@@ -7425,36 +8899,51 @@ button,input,select,textarea{font:inherit;color:inherit;}
     }
   }
 
-  async function onCustomRange(start, end) {
+  function rememberFilters(patch) {
+    NS.store.setPanelState(state.ctx, 'personal', patch).catch(error => {
+      toast('本次选择已生效，保存筛选失败：' + errMsg(error), 'error');
+    });
+  }
+
+  async function applyRange(range) {
+    if (!state.rangeError && state.rangeKey === range.key &&
+        state.start === range.start && state.end === range.end) return;
+    if (!await confirmQueryChange()) return;
+    state.rangeKey = range.key;
+    state.start = range.start;
+    state.end = range.end;
+    state.dateDraft = null;
+    state.rangeError = '';
+    state.dayFilter = null;
+    state.filtersOpen = false;
+    rememberFilters({ range, defaultRange: state.prefs.defaultRange });
+    load({ selection: true });
+  }
+
+  function onCustomRange(start, end) {
     if (!start || !end || start > end) {
       state.rangeError = !start || !end ? '请选择完整的开始和结束日期。' : '结束日期不能早于开始日期。';
       renderFilters();
       return;
     }
-    if (!await confirmQueryChange()) return;
-    state.start = start;
-    state.end = end;
-    state.rangeError = '';
-    state.rangeKey = 'custom';
-    state.dayFilter = null;
-    state.filtersOpen = false;
-    load({ selection: true });
+    return applyRange({ key: 'custom', start, end });
   }
 
   function renderStatus() {
     if (!refs.status) return;
     const range = state.start && state.end ? state.start + ' 至 ' + state.end : '';
-    let txt = '';
-    if (state.loading) {
+    const bits = [range];
+    if (state.loading || state.paused) {
       const p = state.progress;
-      const progress = p && p.total
-        ? (p.label || '查询中') + ' ' + p.done + '/' + p.total + ' 位成员'
-        : '正在查询…';
-      txt = [range, progress, state.hasSnapshot ? '显示上次结果' : ''].filter(Boolean).join(' · ');
-    } else if (state.hasSnapshot) {
-      const rows = taskScopeRows();
-      const bits = [range, '共 ' + rows.length + ' 条'];
-      if (taskScope() === 'completed') bits.push('仅已完成');
+      const label = state.loading ? '查询中' : state.error ? '查询中断' : '已暂停';
+      bits.push(p && p.total ? label + ' ' + p.done + '/' + p.total + ' 位成员' : label);
+      if (p && p.loaded) bits.push('已读取 ' + p.loaded + ' 条');
+      if (state.hasSnapshot && !state.memberErrors.length) bits.push('显示上次结果');
+    }
+    if (state.hasSnapshot) {
+      if (!state.loading) bits.push('共 ' + taskScopeRows().length + ' 条');
+      const scope = taskScope();
+      if (scope !== 'all') bits.push(truncate(NS.stats.taskScopeLabel(scope), 40));
       if (state.truncated) bits.push('已达分页上限，数据可能不全');
       if (state.loadedAt) {
         const d = new Date(state.loadedAt);
@@ -7462,9 +8951,8 @@ button,input,select,textarea{font:inherit;color:inherit;}
           hour: '2-digit', minute: '2-digit', hour12: false
         }));
       }
-      txt = bits.join(' · ');
     }
-    refs.status.textContent = txt;
+    refs.status.textContent = bits.filter(Boolean).join(' · ');
 
     if (refs.footStatus) {
       const parts = [];
@@ -7473,38 +8961,26 @@ button,input,select,textarea{font:inherit;color:inherit;}
       if (state.memberErrors.length) {
         parts.push(state.memberErrors.length + ' 位成员加载失败，统计不含其数据（见上方提示）');
       }
-      if (state.dailyError) parts.push('本月自动更新失败：' + state.dailyError);
-      if (state.error && state.hasSnapshot) parts.push('刷新失败，显示上次结果：' + state.error.message);
+      if (state.error && state.hasSnapshot) {
+        parts.push((state.paused ? '可继续查询：' : '刷新失败，显示上次结果：') + state.error.message);
+      }
       refs.footStatus.textContent = parts.join(' · ');
-      refs.footStatus.className = 'yxp-status' + (state.memberErrors.length || state.dailyError || state.error ? ' yxp-bad' : '');
+      refs.footStatus.className = 'yxp-status' + (state.memberErrors.length || state.error ? ' yxp-bad' : '');
     }
   }
 
   /* ---------------------------------------------------------------- 数据加载 */
 
   async function ensureConfig() {
-    let cfg = null;
     try {
-      cfg = await NS.store.get();
+      state.prefs = await NS.store.getPrefs();
     } catch (e) {
-      cfg = null;
+      state.prefs = {};
     }
-    state.prefs = (cfg && cfg.prefs) || {};
     // 只在首次启动时从存储取：setPrefs 是异步的，而 onToggleSelf 改完 state 立刻就 load()，
     // 这里若每次都读，会在写入落盘前读到旧值，把用户刚点的选择顶回去。
     if (!state.booted) state.includeSelf = state.prefs.includeSelf !== false;
     applyTheme();
-    if (!state.booted && !state.start) {
-      const key = state.prefs.defaultRange || 'thisWeek';
-      const presets = U.rangePresets();
-      let p = null;
-      for (let i = 0; i < presets.length; i++) if (presets[i].key === key) p = presets[i];
-      if (!p) p = presets[2];
-      state.rangeKey = p.key;
-      state.start = p.start;
-      state.end = p.end;
-      state.dateBasis = state.prefs.dateBasis || 'planEnd';
-    }
     // 成员按组织分桶，在 rangeData.resolve() 识别组织后读取。
   }
 
@@ -7528,6 +9004,15 @@ button,input,select,textarea{font:inherit;color:inherit;}
     return (state.ctx && state.ctx.name) || '我';
   }
 
+  function showSnapshot(snapshot) {
+    state.rows = snapshot.rows || [];
+    state.hasSnapshot = true;
+    state.snapshotKey = snapshot.cacheKey;
+    state.memberErrors = snapshot.memberErrors || [];
+    state.truncated = !!snapshot.truncated;
+    state.loadedAt = Number(snapshot.savedAt) || 0;
+  }
+
   async function load(options) {
     if (state.submitting) return;
     const mode = options || {};
@@ -7536,10 +9021,10 @@ button,input,select,textarea{font:inherit;color:inherit;}
     const controller = new AbortController();
     state.loadController = controller;
     const seq = ++state.reqSeq;
-    let keepVisible = !!(mode.force && state.hasSnapshot);
+    let keepVisible = !mode.selection && state.hasSnapshot;
     state.loading = true;
+    state.paused = false;
     state.error = null;
-    state.dailyError = '';
     state.progress = null;
     if (!keepVisible) {
       state.hasSnapshot = false;
@@ -7549,19 +9034,34 @@ button,input,select,textarea{font:inherit;color:inherit;}
       state.truncated = false;
     }
     renderFilters();
-    if (keepVisible) renderEditBar();
-    else renderLoadingBody();
+    if (!keepVisible) renderLoadingBody();
+    else if (!taskScopeRows().length) renderEmptyBody();
+    else renderEditBar();
 
     try {
       await ensureConfig();
       if (seq !== state.reqSeq) return;
       // 把界面上的实时选择带进去，别让 resolve 回读存储把它覆盖掉（详见 rangeData.resolve 注释）。
-      // state.booted 之前 state 里还是默认值，那时才该以存储为准。
-      const scope = await NS.rangeData.resolve(state.prefs, state.booted ? {
+      // 初次打开和重新打开时，读取当前组织最近保存的成员范围。
+      const scope = await NS.rangeData.resolve(state.prefs, state.booted && !mode.reopen ? {
         includeSelf: state.includeSelf,
         memberIds: state.memberIds
       } : null);
       if (seq !== state.reqSeq) return;
+      if (!state.booted || mode.reopen || !state.ctx || state.ctx.orgId !== scope.ctx.orgId ||
+          state.ctx.userId !== scope.ctx.userId) {
+        const saved = await NS.store.getPanelState(scope.ctx, 'personal');
+        if (seq !== state.reqSeq) return;
+        const preset = (saved.defaultRange === state.prefs.defaultRange && NS.period.resolve(saved.range)) ||
+          NS.rangeData.rangeFromPrefs(state.prefs);
+        state.rangeKey = preset.key;
+        state.start = preset.start;
+        state.end = preset.end;
+        state.dateDraft = null;
+        state.rangeError = '';
+        state.dateBasis = state.prefs.dateBasis || 'planEnd';
+        state.search = typeof saved.search === 'string' ? saved.search : '';
+      }
       state.ctx = scope.ctx;
       state.includeSelf = scope.includeSelf !== false;
       state.memberIds = scope.memberIds.slice();
@@ -7586,45 +9086,33 @@ button,input,select,textarea{font:inherit;color:inherit;}
       if (keepVisible && key !== state.snapshotKey) {
         keepVisible = false;
         state.hasSnapshot = false;
+        state.memberErrors = [];
+        state.truncated = false;
+        state.tablePage = 0;
+        state.dayFilter = null;
+        renderFilters();
         renderLoadingBody();
       }
-      const monthRange = NS.rangeData.currentMonthRange();
-      const isCurrentMonth = query.start === monthRange.start && query.end === monthRange.end;
-      const autoRefresh = !mode.selection && !mode.force;
-      let daily = null;
-      if (isCurrentMonth && autoRefresh) {
-        daily = await NS.rangeData.refreshThisMonthIfNeeded(scope, query, {
-          onProgress: function (p) {
-            if (seq !== state.reqSeq) return;
-            state.progress = Object.assign({ label: '自动刷新本月' }, p);
-            renderStatus();
-          }
-        });
-        if (seq !== state.reqSeq) return;
-        if (daily.error) state.dailyError = errMsg(daily.error);
-      }
-      let snapshot = null;
-      if (!mode.force && isCurrentMonth && daily && daily.snapshot) snapshot = daily.snapshot;
-      if (!snapshot && !mode.force) snapshot = await NS.rangeData.readSnapshot(scope, query);
-      if (!snapshot && isCurrentMonth && daily && daily.error) throw daily.error;
-      if (seq !== state.reqSeq) return;
-      if (!snapshot) {
-        snapshot = await NS.rangeData.fetchSnapshot(scope, Object.assign({}, query, {
-          signal: controller.signal,
-          onProgress: function (p) {
-            if (seq !== state.reqSeq) return;
-            state.progress = p;
-            renderStatus();
-          }
-        }));
-      }
+      const result = await NS.rangeData.loadSnapshot(scope, Object.assign({}, query, {
+        signal: controller.signal,
+        force: !!mode.force,
+        resume: !!mode.resume,
+        onProgress: function (p) {
+          if (seq !== state.reqSeq) return;
+          state.progress = p;
+          renderStatus();
+        }
+      }));
       if (seq !== state.reqSeq) return;
 
-      state.rows = snapshot.rows || [];
-      state.hasSnapshot = true;
-      state.snapshotKey = snapshot.cacheKey || key;
-      state.memberErrors = snapshot.memberErrors || [];
-      state.truncated = !!snapshot.truncated;
+      const snapshot = result.snapshot;
+      state.paused = !!result.paused;
+      state.progress = state.paused ? result.progress : null;
+      if (result.error) state.error = { kind: 'other', message: errMsg(result.error) };
+      if (snapshot) {
+        state.selection = { scope, query };
+        showSnapshot(snapshot);
+      }
       if (!keepVisible) {
         state.edits = {};
         state.failed = {};
@@ -7633,31 +9121,22 @@ button,input,select,textarea{font:inherit;color:inherit;}
       }
       state.booted = true;
       state.loading = false;
-      state.loadedAt = Number(snapshot.savedAt) || Date.now();
-      state.progress = null;
+      if (!state.hasSnapshot) {
+        renderFilters();
+        renderAll();
+        return;
+      }
       // 重新取数后仍停在旧的单日下钻上，很容易出现「明细 0 / N 条」而用户不知道为什么
       const scopedRows = taskScopeRows();
       if (state.dayFilter && scopedRows.every(function (r) { return r.date !== state.dayFilter; })) {
         state.dayFilter = null;
       }
-      // 「只看未填预计」同理：新区间可能一条都不缺，留着筛选就是一张空表
-      if (state.missingOnly && !countMissing(scopedRows)) state.missingOnly = false;
       // 置顶开关跟着设置页的总开关走（面板里可临时取消勾选，重新取数时回到设置的值）
       state.missingTop = !(state.prefs && state.prefs.warnMissingEst === false);
       renderFilters();
       renderAll();
-      if (!isCurrentMonth && autoRefresh) {
-        NS.rangeData.refreshThisMonthIfNeeded(scope, query).then(function (result) {
-          if (result.error) showDailyError(result.error);
-        }, showDailyError);
-      }
-      if (mode.force && NS.summarybar && typeof NS.summarybar.refresh === 'function') {
+      if (mode.force && !state.paused && NS.summarybar && typeof NS.summarybar.refresh === 'function') {
         NS.summarybar.refresh();
-      }
-      function showDailyError(error) {
-        if (seq !== state.reqSeq) return;
-        state.dailyError = errMsg(error);
-        renderStatus();
       }
     } catch (e) {
       if (seq !== state.reqSeq) return;
@@ -7677,6 +9156,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
   /* ---------------------------------------------------------------- 主体状态：加载中 / 出错 / 空 */
 
   function showStateBox() {
+    refs.missingBadge.classList.add('yxp-hidden');
     refs.sections.classList.add('yxp-hidden');
     refs.stateBox.classList.remove('yxp-hidden');
     return clear(refs.stateBox);
@@ -7703,16 +9183,20 @@ button,input,select,textarea{font:inherit;color:inherit;}
     box.style.textAlign = 'left';
   }
 
-  function renderErrorBody() {
+  function renderInterruptedBody() {
     const box = showStateBox();
     box.className = 'yxp-state';
     box.style.textAlign = 'center';
-    const kind = state.error.kind;
-    add(box, el('div', 'big', kind === 'login' ? '需要先登录云效' : '统计失败'));
-    add(box, el('div', 'msg', state.error.message));
+    const kind = state.error && state.error.kind;
+    const title = state.paused ? (state.error ? '查询中断' : '查询已暂停') :
+      (kind === 'login' ? '需要先登录云效' : '统计失败');
+    add(box, el('div', 'big', title));
+    add(box, el('div', 'msg', state.error ? state.error.message : '继续查询后，将接着加载尚未完成的成员。'));
 
     const acts = el('div', 'acts');
-    add(acts, btn('yxp-btn primary', '重试', function () { load({ force: true }); }));
+    add(acts, btn('yxp-btn primary', state.paused ? '继续查询' : '重试', function () {
+      load({ force: true, resume: state.paused });
+    }));
     if (kind === 'login') {
       const a = el('a', 'yxp-btn', '去登录云效');
       a.href = 'https://devops.aliyun.com/projex/workitem';
@@ -7729,14 +9213,22 @@ button,input,select,textarea{font:inherit;color:inherit;}
     const box = showStateBox();
     box.className = 'yxp-state';
     box.style.textAlign = 'center';
-    const completedOnly = taskScope() === 'completed' && state.rows.length > 0;
-    add(box, el('div', 'big', completedOnly ? '这个区间没有已完成任务' : '这个区间没有查到工作项'));
-    add(box, el('div', 'msg', completedOnly
-      ? '当前设置为“仅已完成”。可在设置页把“任务状态范围”改回“全部任务”。'
-      : '试试换个时间范围，或把归集口径从「' + basisLabel(state.dateBasis) + '」换成别的；' +
-        '也可能是这些任务没填工时字段。'));
+    const scope = taskScope();
+    if (scope !== 'all' && state.rows.length) {
+      add(box, el('div', 'big', scope === 'completed' ? '这个区间没有已完成任务' : '这个区间没有符合所选状态的任务'),
+        el('div', 'msg', '当前共 ' + state.rows.length + ' 条任务。可在上方“任务状态”中调整筛选。'),
+        add(el('div', 'acts'), btn('yxp-btn primary', '查看全部任务', function () {
+          NS.store.setTaskScope(state.ctx.orgId, 'all').catch(error => toast(errMsg(error), 'error'));
+        })));
+      return;
+    }
+    add(box, el('div', 'big', '这个区间没有查到工作项'));
+    add(box, el('div', 'msg', '试试换个时间范围，或把归集口径从「' + basisLabel(state.dateBasis) +
+      '」换成别的，也可能是这些任务没填工时字段。'));
     const acts = el('div', 'acts');
-    add(acts, btn('yxp-btn primary', '刷新此区间', function () { load({ force: true }); }));
+    if (!state.loading && !state.paused) {
+      add(acts, btn('yxp-btn primary', '刷新此区间', function () { load({ force: true }); }));
+    }
     add(acts, btn('yxp-btn', '打开设置', openOptions));
     add(box, acts);
   }
@@ -7749,11 +9241,19 @@ button,input,select,textarea{font:inherit;color:inherit;}
   /* ---------------------------------------------------------------- 渲染：总入口 */
 
   function renderAll() {
-    if (state.error && !state.hasSnapshot) { renderErrorBody(); return; }
+    refs.display.disabled = state.loading || !state.hasSnapshot || !taskScopeRows().length;
+    if ((state.error || state.paused) && !state.hasSnapshot) { renderInterruptedBody(); return; }
     if (state.loading && !state.hasSnapshot) { renderLoadingBody(); return; }
     if (!state.hasSnapshot) { renderStatus(); return; }
-    if (!taskScopeRows().length) { renderEmptyBody(); return; }
+    const rows = taskScopeRows();
+    // 切换区间、任务状态或展示口径后，不能留着无效的漏填筛选。
+    if (state.missingOnly === 'both' && !(canWarnMissing('est') && canWarnMissing('act'))) {
+      state.missingOnly = priorityField();
+    }
+    if (state.missingOnly && !rows.some(r => isMissing(r, state.missingOnly))) state.missingOnly = '';
+    if (!rows.length) { renderEmptyBody(); return; }
     showSections();
+    if (state.view !== 'tasks') renderMissingNotice();
     renderOverview();
     renderCalendar();
     renderGroups();
@@ -7773,7 +9273,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
   }
 
   function taskScope() {
-    return state.prefs && state.prefs.taskScope === 'completed' ? 'completed' : 'all';
+    return NS.stats.taskScopeFor(state.prefs, state.ctx && state.ctx.orgId);
   }
 
   function workDiffBasis() {
@@ -7792,12 +9292,6 @@ button,input,select,textarea{font:inherit;color:inherit;}
   /** 只能选一个字段的场景（热力图着色、分组排序）用它 —— both 时默认落在预计上 */
   function primaryField() { return hoursBasis() === 'actual' ? 'act' : 'est'; }
 
-  /** stats.missingHours / isMissingHours 用的口径码 */
-  function missingBasis() {
-    const b = hoursBasis();
-    return b === 'actual' ? 'act' : (b === 'both' ? 'both' : 'est');
-  }
-
   /** 界面上叫什么：字段名是运行时探测的，能拿到真名就用真名 */
   function fieldLabel(which) {
     const fm = state.fieldMap || {};
@@ -7807,71 +9301,94 @@ button,input,select,textarea{font:inherit;color:inherit;}
 
   /* -------------------------------------------------- 未填工时的警示 */
 
-  /**
-   * 能不能提醒「没填预计工时」：
-   * 字段没识别出来时全表 est 都是 0，一提醒就是整表标红——那是字段映射问题不是漏填，
-   * 所以这种情况下整套提醒（标红 / 置顶 / 卡片 / 筛选）全部关掉，只留原有的字段告警。
-   */
-  function canWarnMissing() {
+  // 工时列可能只读；提醒只取决于展示口径和字段是否已识别。
+  function canWarnMissing(which) {
     if (state.prefs && state.prefs.warnMissingEst === false) return false;
     const fm = state.fieldMap || {};
-    const hasEst = !!(fm.estimated && fm.estimated.id);
-    const hasAct = !!(fm.actual && fm.actual.id);
-    // 字段没识别出来时那一列全是 0，一提醒就是整表标红 —— 那是字段映射问题不是漏填
-    if (hoursBasis() === 'actual') return hasAct;
-    if (hoursBasis() === 'both') return hasEst || hasAct;
-    return hasEst;
+    if (which === 'est') return !!(usesEst() && fm.estimated && fm.estimated.id);
+    if (which === 'act') return !!(usesAct() && fm.actual && fm.actual.id);
+    return canWarnMissing('est') || canWarnMissing('act');
   }
 
-  /**
-   * 单行是否「没填工时」。用 effective 取值，用户在表里补完数字红色立刻消失。
-   * both 口径下缺任一个都算 —— 两个字段都要用，缺哪个那套统计都会失真。
-   * 但只对**识别出来的**字段做判定，免得把没映射的字段算成漏填。
-   */
-  function isMissing(r) {
-    if (!r || r.isCancelled || !canWarnMissing()) return false;
-    const fm = state.fieldMap || {};
-    const hasEst = !!(fm.estimated && fm.estimated.id);
-    const hasAct = !!(fm.actual && fm.actual.id);
-    const estBad = hasEst && (Number(effective(r, 'est')) || 0) <= 0;
-    const actBad = hasAct && (Number(effective(r, 'act')) || 0) <= 0;
-    if (hoursBasis() === 'actual') return actBad;
-    if (hoursBasis() === 'both') return estBad || actBad;
-    return estBad;
+  function isMissing(r, which) {
+    if (!r || r.isCancelled || !which) return false;
+    if (which === 'both') return isMissing(r, 'est') || isMissing(r, 'act');
+    return canWarnMissing(which) && effective(r, which) <= 0;
   }
 
-  function countMissing(rows) {
-    let n = 0;
-    (rows || []).forEach(function (r) { if (isMissing(r)) n += 1; });
-    return n;
+  // 双口径下预计优先，避免实际工时普遍未登记时整张表都是红色。
+  function priorityField() {
+    return state.missingOnly === 'act' || !canWarnMissing('est') ? 'act' : 'est';
   }
 
-  function missTitle(r) {
-    const bits = [];
-    const fm = state.fieldMap || {};
-    if (fm.estimated && fm.estimated.id && usesEst() && (Number(effective(r, 'est')) || 0) <= 0) {
-      bits.push(r && r.estMissing ? fieldLabel('est') + '没有值' : fieldLabel('est') + '填的是 0');
+  function missingCounts(rows) {
+    const counts = { est: 0, act: 0, both: 0 };
+    rows.forEach(function (r) {
+      const est = isMissing(r, 'est');
+      const act = isMissing(r, 'act');
+      if (est) counts.est++;
+      if (act) counts.act++;
+      if (est || act) counts.both++;
+    });
+    return counts;
+  }
+
+  function renderMissingNotice() {
+    const notice = clear(refs.missingNotice);
+    const badge = refs.missingBadge;
+    const inTable = state.view === 'tasks';
+    const selected = inTable && state.missingOnly;
+    const enabled = canWarnMissing();
+    const totals = missingCounts(enabled ? taskScopeRows() : []);
+    badge.classList.toggle('yxp-hidden', !totals.both);
+    badge.textContent = totals.both ? '未填 ' + totals.both : '';
+    badge.title = '当前任务状态范围内未填工时的任务数，同一任务只计一次';
+    // 明细页的按钮数量与点击后的列表一致；页签始终显示当前统计范围的去重数。
+    const local = inTable && (state.dayFilter || state.groupFilter || state.search.trim());
+    const counts = enabled && local ? missingCounts(visibleRows(true)) : totals;
+    if (inTable && refs.missingPin) refs.missingPin.classList.toggle('yxp-hidden', !counts.both);
+    notice.classList.toggle('yxp-hidden', !counts.both && !selected);
+    if (!counts.both && !selected) return;
+    // 有筛选且最后一条刚补完时，保留清除入口，避免留下不知如何退出的空表。
+    notice.classList.toggle('is-clear', !counts.both);
+    const title = el('strong', 'yxp-missing-title', !counts.both ? '当前没有待补工时' : local ? '筛选内待补工时' : '工时待补');
+    title.prepend(NS.ui.icon(counts.both ? 'alert' : 'check', 18));
+    add(notice, title);
+    const labels = { est: '未填预计', act: '未填实际', both: '任一未填' };
+    Object.keys(labels).forEach(function (which) {
+      const active = selected === which;
+      if (!active && (!counts[which] || (which === 'both' && !(counts.est && counts.act)))) return;
+      const primary = counts.both && which === (counts.est ? 'est' : 'act');
+      const button = btn('yxp-btn' + (primary ? ' priority' : ''), labels[which], function () {
+        toggleMissingOnly(which);
+      });
+      button.dataset.missing = which;
+      button.setAttribute('aria-pressed', String(active));
+      button.title = active ? '取消未填筛选' : which === 'both' ? '查看任一项未填的任务' : '查看未填' + fieldLabel(which) + '的任务';
+      add(button, el('b', '', counts[which]), el('span', '', '条'));
+      if (!active) add(button, el('span', '', '›'));
+      add(notice, button);
+    });
+    if (selected) {
+      add(notice, btn('yxp-btn yxp-missing-clear', '清除未填筛选', function () { toggleMissingOnly(selected); }));
     }
-    if (fm.actual && fm.actual.id && usesAct() && (Number(effective(r, 'act')) || 0) <= 0) {
-      bits.push(fieldLabel('act') + '为 0');
-    }
-    return bits.length ? bits.join('、') + '，去云效里补一个' : '';
   }
 
-  function toggleMissingOnly() {
-    if (state.view !== 'tasks') {
-      showTasks({ missing: true });
-      return;
-    }
-    state.missingOnly = !state.missingOnly;
+  function toggleMissingOnly(which) {
+    if (state.view !== 'tasks') return showTasks({ missing: which });
+    state.missingOnly = state.missingOnly === which ? '' : which;
     state.tablePage = 0;
-    renderTable();
+    renderTableBody();
+    refs.tableWrap.scrollTop = 0;
+    const button = refs.missingNotice.querySelector('[data-missing="' + which + '"]');
+    (button || refs.tabs.tasks).focus();
   }
 
   function showTasks(filter) {
     state.dayFilter = filter.day || null;
     state.groupFilter = filter.group || null;
-    state.missingOnly = !!filter.missing;
+    state.missingOnly = filter.missing || '';
+    if (state.search) rememberFilters({ search: '' });
     state.search = '';
     state.tablePage = 0;
     selectView('tasks', true);
@@ -7883,14 +9400,14 @@ button,input,select,textarea{font:inherit;color:inherit;}
   }
 
   /** 当前明细表可见的行（任务状态范围 + 搜索 + 选中某天 + 只看未填） */
-  function visibleRows() {
+  function visibleRows(ignoreMissing) {
     const q = state.search.trim().toLowerCase();
-    const missOnly = state.missingOnly && canWarnMissing();
+    const missOnly = !ignoreMissing && state.missingOnly;
     return taskScopeRows().filter(function (r) {
       if (state.dayFilter && r.date !== state.dayFilter) return false;
       const group = state.groupFilter;
       if (group && String(NS.stats.groupKeyOf(r, group.by).key) !== group.key) return false;
-      if (missOnly && !isMissing(r)) return false;
+      if (missOnly && !isMissing(r, missOnly)) return false;
       if (!q) return true;
       return (
         String(r.sn || '').toLowerCase().indexOf(q) >= 0 ||
@@ -7901,7 +9418,8 @@ button,input,select,textarea{font:inherit;color:inherit;}
   }
 
   function filterActive() {
-    return !!(state.dayFilter || state.groupFilter || state.search.trim() || (state.missingOnly && canWarnMissing()));
+    return taskScope() !== 'all' || !!(state.dayFilter || state.groupFilter || state.search.trim() ||
+      (state.missingOnly && canWarnMissing()));
   }
 
   /* ---------------------------------------------------------------- 概览卡 */
@@ -7952,17 +9470,6 @@ button,input,select,textarea{font:inherit;color:inherit;}
     add(cards, card('逾期率', hours(rate), '%', (od.overdue || 0) + '/' + (od.total || 0) + ' 逾期',
       rate > 20 ? 'yxp-bad' : ''));
 
-    if (canWarnMissing()) {
-      const miss = countMissing(rows);
-      const label = hoursBasis() === 'actual' ? '未填实际'
-        : (hoursBasis() === 'both' ? '未填工时' : '未填预计');
-      const missing = hoursBasis() === 'both' && miss ? NS.stats.missingHours(rows, 'both') : null;
-      add(cards, card(label, String(miss), '条',
-        missing ? '未填预计 ' + missing.est + ' · 未填实际 ' + missing.act : (miss ? '查看任务' : '都填了'),
-        miss ? 'yxp-bad' : 'yxp-good',
-        { onClick: miss ? toggleMissingOnly : null }));
-    }
-
     add(sec, cards);
 
     // 工时目标统一从新的一行开始；所有范围都有总工时和总偏差，本周/本月再追加截止今日两项。
@@ -8009,17 +9516,11 @@ button,input,select,textarea{font:inherit;color:inherit;}
 
   function card(label, value, unit, sub, cls, opts) {
     const o = opts || {};
-    const clickable = typeof o.onClick === 'function';
-    const box = el(clickable ? 'button' : 'div', 'yxp-cardbox' +
-      (clickable ? ' yxp-cardbtn' : '') + (o.prominent ? ' yxp-hero' : ''));
+    const box = el('div', 'yxp-cardbox' + (o.prominent ? ' yxp-hero' : ''));
     const val = el('div', 'yxp-cardval' + (cls ? ' ' + cls : ''), value);
     if (unit) add(val, el('small', '', unit));
     add(box, el('div', 'yxp-cardlabel', label), val);
     if (sub) add(box, el('div', 'yxp-cardsub', sub));
-    if (clickable) {
-      box.type = 'button';
-      box.onclick = o.onClick;
-    }
     return box;
   }
 
@@ -8259,12 +9760,25 @@ button,input,select,textarea{font:inherit;color:inherit;}
     search.value = state.search;
     search.style.width = '220px';
     // 搜索只重绘表体和统计，不重建工具条，否则输入框会被销毁、焦点丢失
+    let savedSearch = state.search;
+    function saveSearch() {
+      if (refs.flushSearch === saveSearch) refs.flushSearch = null;
+      if (search.value !== state.search || savedSearch === state.search) return;
+      savedSearch = state.search;
+      rememberFilters({ search: state.search });
+    }
     const onSearch = U.debounce(function () {
-      state.search = search.value || '';
+      if (!search.isConnected || !state.open) return;
+      saveSearch();
       state.tablePage = 0;
       renderTableBody();
     }, 220);
-    search.oninput = onSearch;
+    search.oninput = () => {
+      state.search = search.value;
+      refs.flushSearch = saveSearch;
+      onSearch();
+    };
+    search.onchange = saveSearch;
     add(bar, search);
 
     if (state.dayFilter || state.groupFilter) {
@@ -8280,28 +9794,19 @@ button,input,select,textarea{font:inherit;color:inherit;}
       add(bar, remove);
     }
 
+    refs.missingPin = null;
     if (canWarnMissing()) {
-      const missCount = countMissing(taskScopeRows());
-      if (missCount || state.missingOnly) {
-        const only = btn('yxp-btn' + (state.missingOnly ? ' primary' : ''),
-          '只看未填（' + missCount + '）',
-          toggleMissingOnly);
-        only.setAttribute('aria-pressed', String(state.missingOnly));
-        add(bar, only);
-
-        const lab = el('label', 'yxp-check');
-        const cb = el('input', '');
-        cb.type = 'checkbox';
-        cb.checked = !!state.missingTop;
-        cb.onchange = function () {
-          state.missingTop = !!cb.checked;
-          state.tablePage = 0;
-          renderTableBody();
-        };
-        add(lab, cb, el('span', '', '未填置顶'));
-        lab.title = '把没填预计工时的行排到最前面，不影响你选的排序列';
-        add(bar, lab);
-      }
+      const cb = el('input', '');
+      cb.type = 'checkbox';
+      cb.checked = !!state.missingTop;
+      cb.onchange = function () {
+        state.missingTop = !!cb.checked;
+        state.tablePage = 0;
+        renderTableBody();
+      };
+      refs.missingPin = add(el('label', 'yxp-check'), cb, el('span', '', '未填置顶'));
+      refs.missingPin.title = '未填工时排在最前，未填预计优先，同类任务按所选列排序';
+      add(bar, refs.missingPin);
     }
 
     if (canEditAct && usesAct()) {
@@ -8315,6 +9820,8 @@ button,input,select,textarea{font:inherit;color:inherit;}
     if (fieldIdConflict()) {
       add(bar, el('span', 'yxp-note',
         '「预计工时」和「实际工时」指向了同一个字段，已禁用「预计」列编辑（同时写会互相覆盖）。请到设置页修正映射。'));
+    } else if (!canEdit && (rawFieldOf('est') || rawFieldOf('act'))) {
+      add(bar, el('span', 'yxp-note', '工时列只读。'));
     } else if (!canEdit) {
       add(bar, el('span', 'yxp-note', '未识别到工时字段，工时列只读。可到设置页手动指定。'));
     } else if (!canEditAct && usesAct()) {
@@ -8424,28 +9931,36 @@ button,input,select,textarea{font:inherit;color:inherit;}
   /** 只重绘表体 + 行数文案 + 改动条，供搜索/编辑等高频操作调用 */
   function renderTableBody() {
     if (!refs.tbody) return;
+    renderMissingNotice();
+    renderPageRows();
+    syncFillBtn();
+    renderEditBar();
+  }
+
+  function renderPageRows(keepRows) {
     const rows = sortRows(visibleRows());
-    const tbody = clear(refs.tbody);
+    const tbody = refs.tbody;
     const pageCount = Math.max(1, Math.ceil(rows.length / TABLE_PAGE_SIZE));
     state.tablePage = Math.max(0, Math.min(state.tablePage, pageCount - 1));
     const from = state.tablePage * TABLE_PAGE_SIZE;
     const to = Math.min(from + TABLE_PAGE_SIZE, rows.length);
-    rows.slice(from, to).forEach(function (r) { add(tbody, buildRow(r)); });
+    // 补完一行后只从下一页补齐缺口，保留已经获得焦点的输入框。
+    if (!keepRows) clear(tbody);
+    const existing = new Set(Array.from(tbody.children, tr => tr.dataset.rid));
+    rows.slice(from, to).forEach(function (r) {
+      if (tbody.children.length < to - from && !existing.has(String(r.id))) add(tbody, buildRow(r));
+    });
     if (!rows.length) {
       const cell = el('td', 'yxp-no-results', '没有符合筛选条件的任务');
       cell.colSpan = visibleColumns().length;
       add(tbody, add(el('tr'), cell));
     }
 
-    if (refs.tableCount) refs.tableCount.textContent = rows.length + ' / ' + taskScopeRows().length + ' 条';
-    syncFillBtn();
-
+    refs.tableCount.textContent = rows.length + ' / ' + taskScopeRows().length + ' 条';
     refs.pageNav.classList.toggle('yxp-hidden', pageCount === 1);
     refs.tableNote.textContent = rows.length ? (from + 1) + '–' + to + ' / ' + rows.length + ' 条' : '';
     refs.previousPage.disabled = state.tablePage === 0;
     refs.nextPage.disabled = state.tablePage >= pageCount - 1;
-
-    renderEditBar();
   }
 
   function changePage(step) {
@@ -8459,6 +9974,17 @@ button,input,select,textarea{font:inherit;color:inherit;}
   function buildRow(r) {
     const tr = el('tr', rowClass(r));
     tr.dataset.rid = r.id;
+    // 在同一行里可以连续补两列。离开这一行再移除已补全的任务，不重建下一个输入框。
+    if (state.missingOnly) {
+      tr.addEventListener('focusout', function (event) {
+        if (tr.contains(event.relatedTarget) || isMissing(r, state.missingOnly)) return;
+        requestAnimationFrame(function () {
+          if (!tr.isConnected || state.view !== 'tasks' || tr.contains(refs.root.activeElement) || isMissing(r, state.missingOnly)) return;
+          tr.remove();
+          renderPageRows(true);
+        });
+      });
+    }
 
     add(tr, el('td', 'yxp-c-sn', r.sn || ''));
 
@@ -8503,33 +10029,44 @@ button,input,select,textarea{font:inherit;color:inherit;}
   /** 工时数值单元格：字段识别得出来就是可编辑输入框，否则只读 */
   function numCell(r, which, tr) {
     const td = el('td', 'yxp-c-num');
-    const miss = which === 'est' && isMissing(r);
+    const miss = isMissing(r, which);
     if (!canEditField(which)) {
       if (miss) {
-        const flag = el('span', 'yxp-miss', '未填');
-        flag.title = missTitle(r);
+        const flag = el('span', 'yxp-miss' + (which === priorityField() ? '' : ' secondary'), '未填');
+        flag.title = '未填' + fieldLabel(which);
         add(td, flag);
       } else {
         td.textContent = hours(r[which]);
       }
       return td;
     }
-    const inp = el('input', 'yxp-actinput' + (miss ? ' miss' : ''));
+    const inp = el('input', 'yxp-actinput');
     inp.type = 'number';
     inp.step = '0.5';
     inp.min = '0';
-    inp.value = hours(effective(r, which));
+    // 明确改成 0 也属于未填，但待提交的这个 0 必须让用户看得见。
+    function displayValue() {
+      return isMissing(r, which) && !has(editsOf(r) || {}, which) ? '' : hours(effective(r, which));
+    }
+    inp.value = displayValue();
     inp.disabled = !!state.submitting;
-    const f = fieldOf(which);
-    inp.title = (f ? f.name : which) + ' 原值 ' + hours(r[which]) + 'h' + (miss ? ' · ' + missTitle(r) : '');
-    inp.placeholder = miss ? '未填' : '';
-    inp.setAttribute('aria-label', (f ? f.name : which) + '（' + (r.sn || r.id) + '）');
+    syncHourInput(r, which, inp);
     inp.oninput = function () { onValInput(r, which, inp, tr); };
-    inp.onblur = function () { inp.value = hours(effective(r, which)); };
+    inp.onblur = function () { inp.value = displayValue(); };
     add(td, inp);
     const err = state.failed[failKey(r.id, which)];
     if (err) add(td, el('div', 'yxp-err', truncate(err, 28)));
     return td;
+  }
+
+  function syncHourInput(r, which, inp) {
+    const miss = isMissing(r, which);
+    const label = fieldLabel(which);
+    inp.classList.toggle('miss', miss);
+    inp.classList.toggle('secondary', miss && which !== priorityField());
+    inp.placeholder = miss ? '未填' : '';
+    inp.title = label + ' 原值 ' + hours(r[which]) + 'h' + (miss ? ' · 未填' : '');
+    inp.setAttribute('aria-label', label + '（' + (r.sn || r.id) + '）' + (miss ? '未填' : ''));
   }
 
   /** 计划日期单元格：字段识别得出来就是原生日期框，否则只读 */
@@ -8606,7 +10143,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
     const anyFail = EDITABLE.some(function (x) { return state.failed[failKey(r.id, x.which)]; });
     if (anyFail) return 'failed';
     if (isDirty(r)) return 'edited';
-    return isMissing(r) ? 'missing' : '';
+    return isMissing(r, priorityField()) ? 'missing' : '';
   }
 
   function has(obj, k) {
@@ -8648,6 +10185,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
   }
 
   function onValInput(r, which, inp, tr) {
+    const wasMissing = isMissing(r, which);
     const raw = String(inp.value || '').trim();
     if (raw === '') {
       setEdit(r, which, null);
@@ -8669,8 +10207,11 @@ button,input,select,textarea{font:inherit;color:inherit;}
     }
     clearCellFailure(r, which, inp);
     tr.className = rowClass(r);
-    // 补上预计工时后，「未填预计」卡片和警示条的数字要立刻跟着降
-    if (which === 'est' && canWarnMissing()) renderOverview();
+    // 只更新缺项标记和计数，逐位输入时保留当前输入框与焦点。
+    if (wasMissing !== isMissing(r, which)) {
+      syncHourInput(r, which, inp);
+      renderMissingNotice();
+    }
     renderEditBar();
     // fillable 的判据里有 effective(r,'act')，编辑单元格会直接改变可填条数，
     // 按钮的文案和禁用态必须跟着走（syncFillBtn 只改 textContent/title/disabled，不抢焦点）
@@ -8737,13 +10278,13 @@ button,input,select,textarea{font:inherit;color:inherit;}
   function sortRows(rows) {
     const key = state.sortKey;
     const dir = state.sortDir === 'asc' ? 1 : -1;
-    // 置顶只是分成「未填 / 已填」两段，各段内部仍按用户选的列排，不打乱排序语义
+    // 预计未填优先，各段内部仍按用户选的列排。
     const pinMissing = state.missingTop && canWarnMissing();
     const out = rows.slice();
     out.sort(function (a, b) {
       if (pinMissing) {
-        const am = isMissing(a) ? 0 : 1;
-        const bm = isMissing(b) ? 0 : 1;
+        const am = isMissing(a, 'est') ? 0 : isMissing(a, 'act') ? 1 : 2;
+        const bm = isMissing(b, 'est') ? 0 : isMissing(b, 'act') ? 1 : 2;
         if (am !== bm) return am - bm;
       }
       const av = sortVal(a, key);
@@ -8821,8 +10362,8 @@ button,input,select,textarea{font:inherit;color:inherit;}
     });
     const text = lines.join('\n');
     U.copyText(text).then(function (okc) {
-      if (okc) toast('失败详情已复制，可以直接粘贴发给开发者', 'success');
-      else toast('复制失败，详情也打印在浏览器控制台里（F12 → Console）', 'error');
+      if (okc) toast('已复制失败详情，分享前请检查组织、工作项和错误信息', 'success');
+      else toast('复制失败，请检查剪贴板权限后重试', 'error');
     });
   }
 
@@ -9036,6 +10577,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
 
     state.submitting = true;
     state.submitProgress = { done: 0, total: list.length };
+    renderFilters();
     renderTable();
 
     let okCount = 0;
@@ -9103,7 +10645,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
         await NS.store.patchRangeSnapshots(patchList);
         if (NS.summarybar && typeof NS.summarybar.refresh === 'function') NS.summarybar.refresh();
       } catch (e) {
-        try { console.warn('[云效工时统计] 本地快照同步失败', e); } catch (ignored) {}
+        try { console.warn('[云效工时统计] 本地快照同步失败'); } catch (ignored) {}
       }
     }
 
@@ -9114,6 +10656,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
 
     state.submitting = false;
     state.submitProgress = null;
+    renderFilters();
     // 概览 / 日历 / 分组 / 明细全部重绘：日历格子按 r.est 着色，真实写入会就地改掉 r.est；
     // 改了计划日期的行还可能换了日子甚至移出区间。漏一块就会同屏两个数对不上。
     renderAll();
@@ -9154,7 +10697,6 @@ button,input,select,textarea{font:inherit;color:inherit;}
     // 和 load() 一样：筛选条件下一条都不剩了就把筛选撤掉，别留一张莫名其妙的空表
     const left = taskScopeRows();
     if (state.dayFilter && left.every(function (r) { return r.date !== state.dayFilter; })) state.dayFilter = null;
-    if (state.missingOnly && !countMissing(left)) state.missingOnly = false;
     return moved;
   }
 
@@ -9351,16 +10893,20 @@ button,input,select,textarea{font:inherit;color:inherit;}
     '.tmt-filter .yx-seg{flex-wrap:wrap;}',
     '.tmt-filter .yx-seg button{height:30px;}',
     '.tmt-date{width:132px;}',
-    '.tmt-filterrow{justify-content:space-between;}',
+    '.tmt-filterrow{justify-content:space-between;align-items:flex-start;}',
     '.tmt-advanced{border:1px solid var(--yx-border);border-radius:8px;padding:8px 10px;}',
     '.tmt-advanced summary,.tmt-transfer summary{cursor:pointer;color:var(--yx-text-dim);}',
     '.tmt-advanced form,.tmt-transfer .yx-row{margin-top:8px;}',
     '.tmt-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start;}',
+    '.tmt-layout.is-bonus{display:block;}.tmt-layout.is-bonus .tmt-side{display:none;}',
+    '.tmt-panel .yx-head,.tmt-reporthead{flex-wrap:wrap;}',
+    '.tmt-reporthead .yx-seg button{height:30px;font-size:14px;font-weight:600;}',
+    '@media(max-width:540px){.tmt-heading{flex:1 1 calc(100% - 72px);}}',
     '.tmt-side,.tmt-report{min-width:0;}',
     '.tmt-side{display:flex;flex-direction:column;gap:10px;}',
     '.tmt-sidehead,.tmt-reporthead{display:flex;align-items:center;gap:8px;justify-content:space-between;}',
     '.tmt-sidehead h2,.tmt-reporthead h2{font-size:14px;margin:0;}',
-    '.tmt-reporthead h2{font-size:16px;}',
+    '.tmt-reporthead h2{font-size:16px;white-space:nowrap;}',
     '.tmt-transfer{margin-top:6px;padding-top:9px;border-top:1px solid var(--yx-border);}',
     '.tmt-groupitem{display:flex;align-items:center;gap:6px;padding:8px 0;',
     '  border-bottom:1px solid var(--yx-border);}',
@@ -9409,10 +10955,11 @@ button,input,select,textarea{font:inherit;color:inherit;}
 		'.tmt-tasktable{width:100%;border-collapse:collapse;font-size:12px;}',
 		'.tmt-tasktable th,.tmt-tasktable td{padding:8px;text-align:left;border-bottom:1px solid var(--yx-border);}',
 		'.tmt-tasktable td:first-child{min-width:180px;overflow-wrap:anywhere;}',
+		'.tmt-tasktable :is(th,td):nth-child(3){white-space:nowrap;font-variant-numeric:tabular-nums;}',
 		'.tmt-tasktable a{color:var(--yx-accent);}',
     '.tmt-member.is-head{color:var(--yx-text-dim);font-size:11px;}',
     '.tmt-member.is-failed{color:var(--yx-warn);}',
-    '.tmt-note{font-size:12px;color:var(--yx-text-dim);line-height:1.55;}',
+    '.tmt-note{font-size:12px;color:var(--yx-text-dim);line-height:1.55;overflow-wrap:anywhere;}',
     '.tmt-alert{padding:9px 11px;border-radius:8px;background:var(--yx-surface-2);',
     '  color:var(--yx-warn);font-size:12px;}',
     '.tmt-empty{padding:44px 20px;text-align:center;display:flex;flex-direction:column;',
@@ -9423,6 +10970,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
     '  .tmt-metrics{grid-column:2;justify-content:flex-start;}.tmt-expand{grid-column:3;grid-row:1/3;}',
     '  .tmt-member{grid-template-columns:minmax(0,1fr) 48px 48px 35px;}}',
     '@media(max-width:600px){.tmt-panel{height:100dvh;max-height:100dvh;}.tmt-filter{padding:10px 12px;}',
+    '  .tmt-reportactions .yx-sub{width:100%;text-align:right;}.tmt-reporthead{margin-bottom:6px;}',
     '  .tmt-panel .yx-head,.tmt-panel .yx-body{padding-inline:12px;}.tmt-org{max-width:none;}}'
   ].join('\n');
 
@@ -9430,11 +10978,13 @@ button,input,select,textarea{font:inherit;color:inherit;}
     mounted: false,
     open: false,
     loading: false,
+    paused: false,
     importing: false,
     ctx: null,
     prefs: {},
     groups: [],
     expandedGroupIds: Object.create(null),
+    expandedMembers: new Set(),
     contacts: {},
     rangeKey: '',
     start: '',
@@ -9443,6 +10993,10 @@ button,input,select,textarea{font:inherit;color:inherit;}
     dateDraft: null,
     filtersOpen: false,
     basis: 'est',
+    rankMode: 'total',
+    showBonus: false,
+    bonus: null,
+    savedCents: null,
     scope: null,
     snapshot: null,
     error: '',
@@ -9505,7 +11059,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
   }
 
   function hours(value) {
-    return U.fmtHours(Number(value) || 0) + 'h';
+    return value == null ? '—' : Number(value) + 'h';
   }
 
   function lockScroll() {
@@ -9544,10 +11098,13 @@ button,input,select,textarea{font:inherit;color:inherit;}
     title.tabIndex = -1;
     refs.title = title;
     refs.org = el('span', 'tmt-org', '正在识别组织…');
+    refs.display = button('大屏模式', null);
+    refs.display.disabled = true;
     add(head,
       add(el('span', 'tmt-logo'), NS.ui.icon('users', 20)),
       add(el('div', 'tmt-heading'), title, refs.org),
       el('span', 'yx-grow'),
+      refs.display,
       button('个人统计', openPersonal, 'is-ghost'),
       button('关闭', close, 'is-ghost')
     );
@@ -9563,19 +11120,36 @@ button,input,select,textarea{font:inherit;color:inherit;}
     refs.mask = mask;
     refs.keydown = function (event) {
       if (!state.open || (event.key !== 'Escape' && event.key !== 'Esc')) return;
-      if (refs.root.querySelector('.yx-dlgmask')) return;
+      if (refs.closeDisplay || refs.root.querySelector('.yx-dlgmask')) return;
       event.stopPropagation();
       close();
     };
     document.addEventListener('keydown', refs.keydown, true);
     NS.store.onChange(function (config) {
       NS.ui.setTheme(refs.host, config.prefs.theme);
+      if (!state.open || !state.ctx) return;
+      const orgId = state.ctx.orgId;
+      const previous = state.prefs;
+      state.prefs = config.prefs;
+      if (!NS.stats.taskScopeChanged(previous, state.prefs, orgId)) return;
+      // 保留右侧编辑中的小组与成员搜索，只按当前快照重算排名。
+      renderFilters();
+      renderReport();
+    }, function (snapshots) {
+      if (!state.open || state.loading || state.paused || !state.scope || !state.snapshot) return;
+      const latest = NS.rangeData.selectSnapshot(snapshots, state.scope, currentQuery());
+      if (!latest || latest.savedAt <= state.snapshot.savedAt) return;
+      state.snapshot = latest;
+      state.error = '';
+      renderReport();
+      renderFoot();
     });
     state.mounted = true;
   }
 
   function close() {
     if (!state.open) return;
+    resetReport();
     state.open = false;
     cancelLoad();
     state.initSeq++;
@@ -9589,6 +11163,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
   }
 
   function showOrgChanged() {
+    resetReport();
     cancelLoad();
     state.initSeq++;
     state.loading = false;
@@ -9600,12 +11175,13 @@ button,input,select,textarea{font:inherit;color:inherit;}
     state.scope = null;
     state.snapshot = null;
     state.editingId = null;
-    state.error = '云效组织已切换，请重新打开小组统计以读取当前组织的小组。';
-    refs.org.textContent = '组织已切换';
+    state.error = '云效账号或组织已切换，请重新打开小组统计。';
+    refs.org.textContent = '账号或组织已切换';
     render();
   }
 
   function cancelLoad() {
+    state.paused = false;
     if (state.loadController) {
       state.loadController.abort();
       state.loadController = null;
@@ -9617,7 +11193,8 @@ button,input,select,textarea{font:inherit;color:inherit;}
     const current = await NS.detect.context(true);
     if (!state.open || token !== state.initSeq) return false;
     if (current && current.stale) throw new Error('当前组织身份暂不可验证，请稍后重试。');
-    if (String((current && current.orgId) || '') === String(orgId || '')) return true;
+    if (String((current && current.orgId) || '') === String(orgId || '') &&
+        current.userId === state.ctx.userId) return true;
     showOrgChanged();
     return false;
   }
@@ -9645,16 +11222,24 @@ button,input,select,textarea{font:inherit;color:inherit;}
     return JSON.stringify(selectedIds());
   }
 
-  function applyRangePreset(key) {
-    const preset = U.rangePresets().filter(function (item) { return item.key === key; })[0];
-    if (!preset) return;
-    state.rangeKey = key;
+  function rememberFilters(patch) {
+    NS.store.setPanelState(state.ctx, 'team', patch).catch(error => {
+      toast('本次选择已生效，保存筛选失败：' + errorText(error), 'error');
+    });
+  }
+
+  function applyRangePreset(preset) {
+    if (!state.ctx) return;
+    if (!state.rangeError && state.rangeKey === preset.key &&
+        state.start === preset.start && state.end === preset.end) return;
+    state.rangeKey = preset.key;
     state.start = preset.start;
     state.end = preset.end;
     state.dateDraft = null;
     state.rangeError = '';
     state.filtersOpen = false;
-    renderFilters();
+    rememberFilters({ range: preset, defaultRange: state.prefs.defaultRange });
+    if (!selectedIds().length) renderFilters();
     load(true);
   }
 
@@ -9664,13 +11249,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
       renderFilters();
       return;
     }
-    state.start = start;
-    state.end = end;
-    state.rangeKey = 'custom';
-    state.rangeError = '';
-    state.filtersOpen = false;
-    renderFilters();
-    load(true);
+    applyRangePreset({ key: 'custom', start, end });
   }
 
   function renderFilters() {
@@ -9679,20 +11258,17 @@ button,input,select,textarea{font:inherit;color:inherit;}
     const focusKey = active && active.dataset.focusKey;
     const box = clear(refs.filters);
     const row = el('div', 'yx-row tmt-filterrow');
-    const presets = el('div', 'yx-seg');
-    presets.setAttribute('role', 'group');
-    presets.setAttribute('aria-label', '小组快捷时间范围');
-    U.rangePresets().forEach(function (preset) {
-      const selected = state.rangeKey === preset.key;
-      const control = button(preset.label, function () { applyRangePreset(preset.key); });
-      control.className = selected ? 'is-on' : '';
-      control.dataset.focusKey = 'preset-' + preset.key;
-      control.setAttribute('aria-pressed', String(selected));
-      add(presets, control);
-    });
-    const refresh = button(state.loading ? '查询中…' : '刷新', function () { load(false); });
+    const period = { key: state.rangeKey, start: state.start, end: state.end,
+      onChange: applyRangePreset, disabled: !state.ctx };
+    const presets = NS.period.picker(period);
+    const refresh = button(state.loading ? '暂停查询' : state.paused ? '继续查询' : '刷新', function () {
+      if (!state.loading) return load(false, null, state.paused);
+      state.loadController.abort('pause');
+      refresh.textContent = '正在暂停…';
+      refresh.disabled = true;
+    }, state.paused ? 'is-primary' : '');
     refresh.dataset.focusKey = 'refresh';
-    refresh.disabled = !state.groups.length || !selectedIds().length || state.loading || !state.start || !state.end;
+    refresh.disabled = !state.groups.length || !selectedIds().length || !state.start || !state.end;
     const sort = el('select', 'yx-select');
     sort.dataset.focusKey = 'rank';
     [['est', '预计工时'], ['act', '实际工时']].forEach(function ([key, label]) {
@@ -9701,12 +11277,41 @@ button,input,select,textarea{font:inherit;color:inherit;}
       add(sort, item);
     });
     sort.value = state.basis;
+    sort.disabled = !state.ctx;
     sort.onchange = function () {
       state.basis = sort.value;
+      rememberFilters({ basis: state.basis });
       renderReport();
     };
-    add(row, presets, add(el('div', 'yx-row'),
-      add(el('label', 'yx-row'), el('span', 'yx-label', '排名口径'), sort), refresh));
+    const rankMode = el('div', 'yx-seg');
+    rankMode.setAttribute('role', 'group');
+    rankMode.setAttribute('aria-label', '小组排名方式');
+    for (const [key, label] of [['total', '总工时'], ['average', '人均工时']]) {
+      const selected = state.rankMode === key;
+      const control = button(label, function () {
+        if (state.rankMode === key) return;
+        state.rankMode = key;
+        renderFilters();
+        renderReport();
+        NS.store.setPrefs({ teamRankMode: key }).catch(function (error) {
+          toast('本次切换已生效，保存排名方式失败：' + errorText(error), 'error');
+        });
+      });
+      control.className = selected ? 'is-on' : '';
+      control.dataset.focusKey = 'rank-' + key;
+      control.setAttribute('aria-pressed', String(selected));
+      add(rankMode, control);
+    }
+    const status = NS.ui.taskScopeButton({
+      root: refs.root,
+      prefs: state.prefs,
+      orgId: state.ctx && state.ctx.orgId,
+      rows: () => state.snapshot ? state.snapshot.rows : [],
+      disabled: !state.ctx
+    });
+    add(row, presets, add(el('div', 'yx-row'), status,
+      add(el('label', 'yx-row'), el('span', 'yx-label', '排名口径'), sort),
+      state.showBonus ? el('span', 'yx-sub', '奖金按人均工时排名') : rankMode, refresh));
     add(box, row);
 
     const advanced = el('details', 'tmt-advanced');
@@ -9717,6 +11322,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
     const title = el('summary', '', '日期与口径');
     title.dataset.focusKey = 'advanced';
     const form = el('form', 'yx-row');
+    add(form, NS.period.more(period));
     const draft = state.dateDraft || (state.dateDraft = { start: state.start, end: state.end });
     for (const [key, label] of [['start', '开始日期'], ['end', '结束日期']]) {
       const control = input('date', draft[key], '', 'tmt-date');
@@ -9740,8 +11346,10 @@ button,input,select,textarea{font:inherit;color:inherit;}
       add(dateBasis, item);
     }
     dateBasis.value = state.dateBasis;
+    dateBasis.disabled = !state.ctx;
     dateBasis.onchange = function () {
       state.dateBasis = dateBasis.value;
+      rememberFilters({ dateBasis: state.dateBasis });
       load(true);
     };
     add(form, apply, add(el('label', 'yx-row'), el('span', 'yx-label', '归集口径'), dateBasis));
@@ -9757,7 +11365,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
   function render() {
     renderFilters();
     const body = clear(refs.body);
-    const layout = el('div', 'tmt-layout');
+    const layout = refs.layout = el('div', 'tmt-layout');
     refs.side = el('div', 'tmt-side');
     refs.report = el('div', 'tmt-report');
     add(layout, refs.report, refs.side);
@@ -10095,11 +11703,12 @@ button,input,select,textarea{font:inherit;color:inherit;}
   function renderFoot() {
     if (!refs.foot) return;
     const snapshotTime = state.snapshot ? new Date(state.snapshot.savedAt).toLocaleString() : '';
-    if (state.loading) {
+    if (state.loading || state.paused) {
       const progress = state.progress;
       const detail = progress ? progress.done + '/' + progress.total +
         ' 位成员，已取 ' + progress.loaded + ' 条工作项' : '小组成员工时';
-      refs.foot.textContent = '正在查询 ' + detail + '…' +
+      const label = state.loading ? '正在查询' : state.error ? '查询中断' : '查询已暂停';
+      refs.foot.textContent = label + ' · ' + detail +
         (snapshotTime ? ' 当前快照 ' + snapshotTime : '');
     } else if (state.rangeError) {
       refs.foot.textContent = '日期范围无效，未查询工时。';
@@ -10111,14 +11720,48 @@ button,input,select,textarea{font:inherit;color:inherit;}
     }
   }
 
+  function resetReport() {
+    if (refs.closeDisplay) refs.closeDisplay();
+    refs.display.onclick = null;
+    if (state.showBonus) clear(refs.report);
+    state.showBonus = false;
+    state.bonus = null;
+    state.savedCents = null;
+  }
+
+  function switchReport(bonus) {
+    if (state.showBonus === bonus) return;
+    state.showBonus = bonus;
+    refs.body.scrollTop = 0;
+    renderFilters();
+    renderReport();
+    refs.activeTab.focus({ preventScroll: true });
+  }
+
   function renderReport() {
     if (!refs.report) return;
+    refs.display.disabled = true;
+    refs.display.onclick = null;
+    if (!state.groups.length || !selectedIds().length) state.showBonus = false;
+    refs.layout.classList.toggle('is-bonus', state.showBonus);
     const report = clear(refs.report);
     const header = el('div', 'tmt-reporthead');
     const actions = el('div', 'tmt-reportactions');
     add(actions, el('span', 'yx-sub', state.start && state.end
       ? state.start + ' 至 ' + state.end : ''));
-    add(header, el('h2', '', '小组排名'), actions);
+    const tabs = el('div', 'yx-seg');
+    tabs.setAttribute('role', 'group');
+    tabs.setAttribute('aria-label', '小组统计视图');
+    for (const [bonus, label] of [[false, '小组排名'], [true, '奖金试算']]) {
+      const tab = button(label, () => switchReport(bonus));
+      const selected = state.showBonus === bonus;
+      tab.className = selected ? 'is-on' : '';
+      tab.setAttribute('aria-pressed', String(selected));
+      tab.disabled = bonus && (!state.ctx || !selectedIds().length);
+      if (selected) refs.activeTab = tab;
+      add(tabs, tab);
+    }
+    add(header, tabs, actions);
     add(report, header);
     if (!state.ctx && state.error) {
       const failure = el('div', 'yx-card tmt-empty');
@@ -10151,7 +11794,12 @@ button,input,select,textarea{font:inherit;color:inherit;}
       add(report, loading);
       return;
     }
-    if (state.error) {
+    if (state.paused) {
+      const description = state.error || '查询已暂停';
+      const previous = state.snapshot && !state.snapshot.memberErrors.length ? '，显示上次完整结果' : '';
+      add(report, note(description + previous + '。点击“继续查询”可从已保存的进度恢复。', 'tmt-alert'));
+      if (!state.snapshot) return;
+    } else if (state.error) {
       const failure = el('div', 'yx-card tmt-empty');
       const message = state.snapshot ? '刷新失败，显示上次结果' : '统计未完成';
       add(failure, el('strong', '', message), note(state.error), button('重新查询', function () {
@@ -10167,22 +11815,64 @@ button,input,select,textarea{font:inherit;color:inherit;}
     const selectedField = state.basis === 'act' ? 'actual' : 'estimated';
     const fieldMissing = !state.scope.fieldMap || !state.scope.fieldMap[selectedField] ||
       !state.scope.fieldMap[selectedField].id;
-    const rows = NS.stats.filterByTaskScope(state.snapshot.rows,
-      state.prefs.taskScope === 'completed' ? 'completed' : 'all');
+    const taskScope = NS.stats.taskScopeFor(state.prefs, state.ctx.orgId);
+    const rows = NS.stats.filterByTaskScope(state.snapshot.rows, taskScope);
     const summary = NS.teamStats.aggregate(state.groups, state.scope.members, rows, {
       basis: state.basis,
+      rankMode: state.rankMode,
       memberErrors: state.snapshot.memberErrors,
       truncated: state.snapshot.truncated || fieldMissing
     });
-    add(report, note('按任务的' + ({ planEnd: '计划完成时间', finishTime: '实际完成时间', planStart: '计划开始时间' }[state.dateBasis]) +
-      '归集整条预计/实际工时；这不是按每日工时登记记录统计。' +
-      (state.prefs.taskScope === 'completed' ? '当前仅统计已完成任务。' : '当前统计全部任务。')));
+    const dateLabel = { planEnd: '计划完成时间', finishTime: '实际完成时间', planStart: '计划开始时间' }[state.dateBasis];
+    refs.display.disabled = !rows.length;
+    refs.display.onclick = function () {
+      // 退出投屏时回到工时排名，避免暴露试算金额。保留本次试算方案。
+      if (state.showBonus) switchReport(false);
+      refs.closeDisplay = NS.display.open({
+        root: refs.root, title: '小组工时统计', orgName: state.ctx.orgName,
+        start: state.start, end: state.end, dateLabel,
+        statusLabel: NS.stats.taskScopeLabel(taskScope), savedAt: state.snapshot.savedAt,
+        rows, summary, basis: state.basis, rankMode: state.rankMode, fieldMap: state.scope.fieldMap,
+        incomplete: !!(summary.incompleteCount || state.error || state.paused),
+        onClose() { refs.closeDisplay = null; }
+      });
+    };
+    const average = state.showBonus || state.rankMode === 'average';
+    const statusNote = Array.isArray(taskScope)
+      ? '只统计状态为“' + NS.stats.taskScopeLabel(taskScope) + '”的任务。'
+      : taskScope === 'completed' ? '只统计有实际完成时间的任务。' : '统计全部任务。';
+    add(report, note('按任务的' + dateLabel +
+      '归集整条任务的预计和实际工时。' + statusNote +
+      (average ? '人均工时按组内去重后的总人数计算，含零工时成员。' : '')));
     if (state.dateBasis === 'finishTime') add(report, note('实际完成口径先按计划完成时间扩展前后各 ' +
       NS.rangeData.FINISH_PAD_DAYS + ' 天查询，再按完成时间过滤；区间外任务可能遗漏。', 'tmt-alert'));
     if (state.scope.fieldWarn) add(report, note(state.scope.fieldWarn, 'tmt-alert'));
     if (fieldMissing) add(report, note('排名使用的工时字段未识别，暂不提供正式排名。', 'tmt-alert'));
     if (summary.incompleteCount) {
       add(report, note(summary.incompleteCount + ' 个小组数据不完整（成员加载失败、未查询、字段缺失或结果截断），暂不参与正式排名。', 'tmt-alert'));
+    }
+    if (!state.showBonus && taskScope !== 'all' && !summary.groups.some(group => group.count > 0)) {
+      const empty = el('div', 'yx-card tmt-empty');
+      add(empty, el('strong', '', '当前区间没有符合所选状态的小组任务'),
+        note('在上方“任务状态”中选择“全部任务”，或换个日期范围。'));
+      add(report, empty);
+      return;
+    }
+    if (state.showBonus) {
+      if (!state.bonus) {
+        const ctx = state.ctx;
+        state.bonus = NS.bonusPanel.create({
+          savedCents: state.savedCents,
+          // 使用打开面板时已校验的账号，无需为一次本地保存再请求云效。
+          saveCents: bonusCents => NS.store.setPanelState(ctx, 'team', { bonusCents })
+        });
+      }
+      const byId = new Map(summary.groups.map(group => [group.id, group]));
+      state.bonus.render(report, {
+        groups: state.groups.map(group => byId.get(group.id)),
+        roster: state.groups, basis: state.basis, query: currentQuery(), taskScope
+      });
+      return;
     }
     const list = el('div', 'tmt-score');
     const scoreCards = [];
@@ -10210,11 +11900,12 @@ button,input,select,textarea{font:inherit;color:inherit;}
       const name = el('span', '');
       add(name, el('span', 'tmt-scoretitle', group.name),
         el('span', 'yx-sub', group.members.length + ' 人 · ' + group.count + ' 条任务' +
+          (average && group.complete ? ' · 合计 ' + group[state.basis] + 'h' : '') +
           (group.complete ? '' : ' · 数据不完整')));
       const metrics = el('span', 'tmt-metrics');
       add(metrics,
-        metric('预计', group.est, state.basis === 'est'),
-        metric('实际', group.act, state.basis === 'act')
+        metric(average ? '人均预计' : '预计', average ? group.avgEst : group.est, state.basis === 'est'),
+        metric(average ? '人均实际' : '实际', average ? group.avgAct : group.act, state.basis === 'act')
       );
       const hint = el('span', 'tmt-expand');
       add(top, rank, name, metrics, hint);
@@ -10234,18 +11925,24 @@ button,input,select,textarea{font:inherit;color:inherit;}
         el('span', '', '任务')
       );
       add(people, columns);
-      group.members.forEach(function (member) {
+      group.members.forEach(function (member, memberIndex) {
         const row = el('div', 'tmt-member' + (member.complete ? '' : ' is-failed'));
-				const details = el('div', 'tmt-taskdetails')
-				details.hidden = true
-				details.id = people.id + '-detail-' + group.members.indexOf(member)
-				const label = button(member.name + (member.error ? '（加载失败）' : ''), () => {
-					if (details.hidden && !details.firstChild) renderMemberTasks(details, member, rows)
-					details.hidden = !details.hidden
-					label.setAttribute('aria-expanded', String(!details.hidden))
-				}, 'is-ghost is-sm tmt-memberlink')
-				label.setAttribute('aria-expanded', 'false')
-				label.setAttribute('aria-controls', details.id)
+        const details = el('div', 'tmt-taskdetails');
+        details.id = people.id + '-detail-' + memberIndex;
+        // 成员可能同时属于多个小组，筛选后排名和成员顺序也可能发生变化。
+        const memberKey = JSON.stringify([group.id, member.id]);
+        const label = button(member.name + (member.error ? '（加载失败）' : ''), function () {
+          if (details.hidden) state.expandedMembers.add(memberKey);
+          else state.expandedMembers.delete(memberKey);
+          syncDetails();
+        }, 'is-ghost is-sm tmt-memberlink');
+        function syncDetails() {
+          details.hidden = !state.expandedMembers.has(memberKey);
+          if (!details.hidden && !details.firstChild) renderMemberTasks(details, member, rows);
+          label.setAttribute('aria-expanded', String(!details.hidden));
+        }
+        syncDetails();
+        label.setAttribute('aria-controls', details.id);
         label.title = member.error || member.id;
         add(row,
           label,
@@ -10272,7 +11969,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
 		add(container, note(tasks.length + ' 条任务 · 预计 ' + hours(member.est) + ' · 实际 ' + hours(member.act)))
 		const table = el('table', 'tmt-tasktable')
 		const head = el('tr')
-		const titles = ['任务', '项目', '状态', '预计', '实际']
+		const titles = ['任务', '项目', '计划完成时间', '状态', '预计', '实际']
 		titles.forEach(title => add(head, el('th', '', title)))
 		add(table, add(el('thead'), head))
 		const body = el('tbody')
@@ -10285,7 +11982,8 @@ button,input,select,textarea{font:inherit;color:inherit;}
 				link.target = '_blank'
 				link.rel = 'noopener noreferrer'
 			}
-			add(row, add(el('td'), link), el('td', '', task.project || '—'), el('td', '', task.status || '—'),
+			add(row, add(el('td'), link), el('td', '', task.project || '—'),
+				el('td', '', task.planEnd || '—'), el('td', '', task.status || '—'),
 				el('td', '', hours(task.est)), el('td', '', hours(task.act)))
 			add(body, row)
 		})
@@ -10299,7 +11997,14 @@ button,input,select,textarea{font:inherit;color:inherit;}
     return box;
   }
 
-  async function load(preferCache, verifiedContext) {
+  function currentQuery() {
+    return {
+      start: state.start, end: state.end, dateBasis: state.dateBasis,
+      excludeCancelled: state.prefs.excludeCancelled !== false
+    };
+  }
+
+  async function load(preferCache, verifiedContext, resume) {
     const seq = cancelLoad();
     const token = state.initSeq;
     const ids = selectedIds();
@@ -10338,32 +12043,25 @@ button,input,select,textarea{font:inherit;color:inherit;}
       });
       if (seq !== state.reqSeq || !state.open) return;
       if (scope.ctx && scope.ctx.stale) throw new Error('当前组织身份暂不可验证，请稍后重试。');
-      if (String((scope.ctx && scope.ctx.orgId) || '') !== orgId) {
+      if (String((scope.ctx && scope.ctx.orgId) || '') !== orgId || scope.ctx.userId !== state.ctx.userId) {
         showOrgChanged();
         return;
       }
-      const query = {
-        start: state.start,
-        end: state.end,
-        dateBasis: state.dateBasis,
-        excludeCancelled: state.prefs.excludeCancelled !== false
-      };
-      let snapshot = preferCache ? await NS.rangeData.readSnapshot(scope, query) : null;
-      if (seq !== state.reqSeq || !state.open) return;
-      if (!snapshot) {
-        snapshot = await NS.rangeData.fetchSnapshot(scope, Object.assign({}, query, {
-          signal: controller.signal,
-          concurrency: QUERY_CONCURRENCY,
-          onProgress: function (progress) {
-            if (seq !== state.reqSeq || !state.open) return;
-            state.progress = progress;
-            renderFoot();
-          }
-        }));
-      }
+      const result = await NS.rangeData.loadSnapshot(scope, {
+        ...currentQuery(), signal: controller.signal, force: !preferCache, resume,
+        concurrency: QUERY_CONCURRENCY,
+        onProgress: function (progress) {
+          if (seq !== state.reqSeq || !state.open) return;
+          state.progress = progress;
+          renderFoot();
+        }
+      });
       if (seq !== state.reqSeq || !state.open) return;
       state.scope = scope;
-      state.snapshot = snapshot;
+      state.snapshot = result.snapshot || state.snapshot;
+      state.paused = !!result.paused;
+      state.progress = result.progress;
+      if (result.error) state.error = errorText(result.error);
     } catch (error) {
       if (seq !== state.reqSeq || !state.open) return;
       state.error = errorText(error);
@@ -10371,7 +12069,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
       if (seq === state.reqSeq && state.open) {
         state.loadController = null;
         state.loading = false;
-        state.progress = null;
+        if (!state.paused) state.progress = null;
         renderFilters();
         renderReport();
         renderFoot();
@@ -10383,7 +12081,6 @@ button,input,select,textarea{font:inherit;color:inherit;}
     ensureMounted();
     if (state.open) return;
     const initSeq = ++state.initSeq;
-    const previousOrgId = String((state.ctx && state.ctx.orgId) || '');
     state.open = true;
     refs.mask.classList.remove('yx-hide');
     lockScroll();
@@ -10394,6 +12091,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
     state.ctx = null;
     state.groups = [];
     state.expandedGroupIds = Object.create(null);
+    state.expandedMembers.clear();
     state.contacts = {};
     state.editingId = null;
     state.editIds = [];
@@ -10402,40 +12100,40 @@ button,input,select,textarea{font:inherit;color:inherit;}
     refs.org.textContent = '正在识别组织…';
     render();
     try {
-      const config = await NS.store.get();
+      const prefs = await NS.store.getPrefs();
       if (!state.open || initSeq !== state.initSeq) return;
-      NS.ui.setTheme(refs.host, config.prefs.theme);
+      NS.ui.setTheme(refs.host, prefs.theme);
       const ctx = await NS.detect.context(true);
       if (!state.open || initSeq !== state.initSeq) return;
       if (!ctx || !ctx.orgId) throw new Error('无法识别当前组织');
       if (ctx.stale) throw new Error('当前组织身份暂不可验证，请稍后重试。');
-      const orgChanged = previousOrgId !== String(ctx.orgId);
-      const [groups, contacts] = await Promise.all([
-        NS.store.getGroups(ctx.orgId), NS.store.getContacts(ctx.orgId)
+      const [groups, contacts, saved] = await Promise.all([
+        NS.store.getGroups(ctx.orgId), NS.store.getContacts(ctx.orgId), NS.store.getPanelState(ctx, 'team')
       ]);
       const current = await NS.detect.context(true);
       if (!state.open || initSeq !== state.initSeq) return;
       if (current && current.stale) throw new Error('当前组织身份暂不可验证，请稍后重试。');
-      if (String((current && current.orgId) || '') !== String(ctx.orgId)) {
+      if (String((current && current.orgId) || '') !== String(ctx.orgId) || current.userId !== ctx.userId) {
         showOrgChanged();
         return;
       }
       state.ctx = current;
-      state.prefs = config.prefs || {};
+      state.prefs = prefs;
+      state.rankMode = state.prefs.teamRankMode === 'average' ? 'average' : 'total';
       state.groups = groups;
       state.contacts = contacts;
       refs.org.textContent = current.orgName || current.orgId;
-      if (!state.rangeKey || orgChanged) {
-        const preset = U.rangePresets().filter(function (item) {
-          return item.key === state.prefs.defaultRange;
-        })[0] || U.rangePresets()[2];
-        state.rangeKey = preset.key;
-        state.start = preset.start;
-        state.end = preset.end;
-        state.dateDraft = null;
-        state.dateBasis = state.prefs.dateBasis || 'planEnd';
-        state.basis = state.prefs.hoursBasis === 'actual' ? 'act' : 'est';
-      }
+      const preset = (saved.defaultRange === prefs.defaultRange && NS.period.resolve(saved.range)) ||
+        NS.rangeData.rangeFromPrefs(prefs);
+      state.rangeKey = preset.key;
+      state.start = preset.start;
+      state.end = preset.end;
+      state.dateDraft = null;
+      state.rangeError = '';
+      state.dateBasis = ['planStart', 'planEnd', 'finishTime'].includes(saved.dateBasis)
+        ? saved.dateBasis : prefs.dateBasis;
+      state.basis = ['act', 'est'].includes(saved.basis) ? saved.basis : (prefs.hoursBasis === 'actual' ? 'act' : 'est');
+      state.savedCents = Number.isSafeInteger(saved.bonusCents) && saved.bonusCents >= 0 ? saved.bonusCents : null;
       state.editingId = null;
       render();
       if (state.groups.length && selectedIds().length) load(true, current);
@@ -10628,12 +12326,13 @@ button,input,select,textarea{font:inherit;color:inherit;}
     groupedView: false,
     forceKey: Object.create(null),   // 用户对某个列表点过「仍要统计」
     forceRefresh: false,
+    selection: null,
     errored: false
   };
 
-  function warn(e) {
+  function warn() {
     try {
-      console.warn('[云效工时统计]', e);
+      console.warn('[YXWT] 合计条异常');
     } catch (ignored) {
       // 控制台不可用时也不能抛
     }
@@ -11173,7 +12872,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
       const p = chrome.runtime.sendMessage({ type: 'YXWT_OPEN_OPTIONS' });
       if (p && typeof p.catch === 'function') p.catch(function () {});
     } catch (e) {
-      warn(e);
+      warn();
     }
   }
 
@@ -11188,7 +12887,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
     try {
       mounted = ui.mount(HOST_ID);
     } catch (e) {
-      warn(e);
+      warn();
       return false;
     }
     if (!mounted || !mounted.root) return false;
@@ -11210,12 +12909,13 @@ button,input,select,textarea{font:inherit;color:inherit;}
   function unmount() {
     state.seq++;   // 让在途请求的结果失效
     abortInFlight();
+    state.selection = null;
     if (!state.mounted) return;
     window.removeEventListener('resize', keepInView);
     try {
       if (NS.ui && typeof NS.ui.unmount === 'function') NS.ui.unmount(HOST_ID);
     } catch (e) {
-      warn(e);
+      warn();
     }
     removePagePadding();
     state.mounted = false;
@@ -11229,14 +12929,14 @@ button,input,select,textarea{font:inherit;color:inherit;}
   function openPanel() {
     const panel = NS.panel;
     if (!panel || typeof panel.openDefault !== 'function') {
-      warn('面板模块未就绪');
+      console.warn('[YXWT] 面板模块未就绪');
       return;
     }
     try {
       const r = panel.openDefault();
       if (r && typeof r.catch === 'function') r.catch(warn);
     } catch (e) {
-      warn(e);
+      warn();
     }
   }
 
@@ -11246,6 +12946,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
     if (!state.els) return;
     const msg = state.els.msg;
     clearNode(msg);
+    msg.removeAttribute('title');
     if (isError) {
       // 重试做成真 <button>：原来是给 div 挂 click，键盘和读屏用户既感知不到也点不了
       const b = el('button', 'yxwt-sb__retry', text);
@@ -11378,7 +13079,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
     }).filter(Boolean);
   }
 
-  function renderResult(sum, hasFieldMap, truncated, range, savedAt, missing, memberErrors, rows, memberCount) {
+  function renderResult(sum, hasFieldMap, truncated, range, taskScope, savedAt, missing, memberErrors, rows, memberCount) {
     const prefs = state.prefs || FALLBACK_PREFS;
     const selected = NS.summaryItems.normalize(prefs.summaryBarItems, range.key, prefs.hoursBasis);
     let items = null;
@@ -11416,7 +13117,13 @@ button,input,select,textarea{font:inherit;color:inherit;}
       }
     }
     let title = '统计范围：' + range.label + '（' + range.start + ' ~ ' + range.end + '）';
-    if (prefs.taskScope === 'completed') title += '\n任务状态范围：仅已完成';
+    if (taskScope !== 'all') {
+      const label = NS.stats.taskScopeLabel(taskScope);
+      // 范围始终是第一项。收起统计面板后仍能看出合计已经过筛选。
+      const short = Array.isArray(taskScope) && label.length > 8 ? taskScope.length + ' 个状态' : label;
+      items[0].v += ' · ' + short;
+      title += '\n任务状态范围：' + label;
+    }
     if (savedAt) title += '\n本地快照：' + new Date(savedAt).toLocaleString();
     if (missing > 0) {
       const what = state.prefs && state.prefs.hoursBasis === 'actual' ? '「实际工时」'
@@ -11446,6 +13153,35 @@ button,input,select,textarea{font:inherit;color:inherit;}
     return !!e && (e.name === 'AbortError' || String(e.message || '').indexOf('abort') >= 0);
   }
 
+  function currentSelection() {
+    const selection = state.selection;
+    if (!state.mounted || state.abort || !selection || selection.route !== routeKey(parseLocation())) return null;
+    return selection;
+  }
+
+  function showSnapshot(selection) {
+    const prefs = state.prefs || FALLBACK_PREFS;
+    const { scope, range, snapshot } = selection;
+    const taskScope = NS.stats.taskScopeFor(prefs, scope.ctx.orgId);
+    const rows = NS.stats.filterByTaskScope(snapshot.rows || [], taskScope);
+    const sum = NS.stats.summarize(rows);
+    const fieldMap = scope.fieldMap;
+    const hasFieldMap = !!(fieldMap && (fieldMap.estimated || fieldMap.actual));
+    // 预计工时字段没识别出来时整表 est 都是 0，这时候提示「全都没填」是误报
+    // 未填提醒跟着「统计口径」走：用实际工时统计的团队，「未填预计」对他们是噪音
+    const basisPref = prefs.hoursBasis === 'actual' || prefs.hoursBasis === 'both'
+      ? prefs.hoursBasis : 'estimated';
+    const hasEstField = !!(fieldMap && fieldMap.estimated && fieldMap.estimated.id);
+    const hasActField = !!(fieldMap && fieldMap.actual && fieldMap.actual.id);
+    const fieldReady = basisPref === 'actual' ? hasActField
+      : (basisPref === 'both' ? (hasEstField && hasActField) : hasEstField);
+    const canWarnMissing = fieldReady && prefs.warnMissingEst !== false;
+    const missBasis = basisPref === 'actual' ? 'act' : (basisPref === 'both' ? 'both' : 'est');
+    const missing = canWarnMissing ? NS.stats.missingHours(rows, missBasis).count : 0;
+    renderResult(sum, hasFieldMap, !!snapshot.truncated, range, taskScope, snapshot.savedAt, missing,
+      snapshot.memberErrors, rows, scope.members.length);
+  }
+
   async function doRefresh() {
     const ctx = parseLocation();
     if (!ctx || !state.enabled || isHiddenThisSession()) {
@@ -11454,20 +13190,22 @@ button,input,select,textarea{font:inherit;color:inherit;}
     }
     if (!ensureMounted()) return;
 
-    state.lastKey = routeKey(ctx);
+    const route = routeKey(ctx);
+    state.lastKey = route;
     addPagePadding();   // SPA 换页后滚动容器可能换了，重算一次避让
     const seq = ++state.seq;
     abortInFlight();
     const controller = new AbortController();
     state.abort = controller;
 
+    state.selection = null;
     renderLoading(0, 0);
 
     try {
       const prefs = state.prefs || FALLBACK_PREFS;
       const range = NS.rangeData.rangeFromPrefs(prefs);
       const scope = await NS.rangeData.resolve(prefs);
-      if (seq !== state.seq) return;
+      if (seq !== state.seq || route !== state.lastKey) return;
       const query = {
         start: range.start,
         end: range.end,
@@ -11476,53 +13214,22 @@ button,input,select,textarea{font:inherit;color:inherit;}
       };
       const force = state.forceRefresh;
       state.forceRefresh = false;
-      const monthRange = NS.rangeData.currentMonthRange();
-      const isCurrentMonth = query.start === monthRange.start && query.end === monthRange.end;
-      let daily = null;
-      if (!force && isCurrentMonth) {
-        daily = await NS.rangeData.refreshThisMonthIfNeeded(scope, prefs, {
-          onProgress: function (p) {
-            if (seq === state.seq) setText('自动刷新本月… ' + p.done + '/' + p.total + ' 人', false);
-          }
-        });
-        if (seq !== state.seq) return;
+      const result = await NS.rangeData.loadSnapshot(scope, {
+        ...query, signal: controller.signal, force, resume: force,
+        onProgress: function (p) {
+          if (seq === state.seq) setText('统计中… ' + p.done + '/' + p.total + ' 人', false);
+        }
+      });
+      if (seq !== state.seq || route !== state.lastKey) return;
+      if (!result.snapshot) {
+        setText(result.error ? '查询中断，点击重试' : '已暂停，点击继续查询', true);
+        return;
       }
-      let snapshot = (!force && isCurrentMonth && daily && daily.snapshot) ? daily.snapshot : null;
-      if (!snapshot && !force) snapshot = await NS.rangeData.readSnapshot(scope, query);
-      if (!snapshot && isCurrentMonth && daily && daily.error) throw daily.error;
-      if (!snapshot) {
-        snapshot = await NS.rangeData.fetchSnapshot(scope, Object.assign({}, query, {
-          signal: controller.signal,
-          onProgress: function (p) {
-            if (seq === state.seq) setText('统计中… ' + p.done + '/' + p.total + ' 人', false);
-          }
-        }));
-      }
-      if (seq !== state.seq) return;
-
-      const rows = NS.stats.filterByTaskScope(snapshot.rows || [], prefs.taskScope);
-      const sum = NS.stats.summarize(rows);
-      const fieldMap = scope.fieldMap;
-      const hasFieldMap = !!(fieldMap && (fieldMap.estimated || fieldMap.actual));
-      // 预计工时字段没识别出来时整表 est 都是 0，这时候提示「全都没填」是误报
-      // 未填提醒跟着「统计口径」走：用实际工时统计的团队，「未填预计」对他们是噪音
-      const basisPref = prefs.hoursBasis === 'actual' || prefs.hoursBasis === 'both'
-        ? prefs.hoursBasis : 'estimated';
-      const hasEstField = !!(fieldMap && fieldMap.estimated && fieldMap.estimated.id);
-      const hasActField = !!(fieldMap && fieldMap.actual && fieldMap.actual.id);
-      const fieldReady = basisPref === 'actual' ? hasActField
-        : (basisPref === 'both' ? (hasEstField && hasActField) : hasEstField);
-      const canWarnMissing = fieldReady && prefs.warnMissingEst !== false;
-      const missBasis = basisPref === 'actual' ? 'act' : (basisPref === 'both' ? 'both' : 'est');
-      const missing = canWarnMissing ? NS.stats.missingHours(rows, missBasis).count : 0;
-      renderResult(sum, hasFieldMap, !!snapshot.truncated, range, snapshot.savedAt, missing,
-        snapshot.memberErrors, rows, scope.members.length);
-      if (!force && !isCurrentMonth) {
-        NS.rangeData.refreshThisMonthIfNeeded(scope, prefs).catch(warn);
-      }
+      state.selection = { route, range, scope, query, snapshot: result.snapshot };
+      showSnapshot(state.selection);
     } catch (e) {
       if (seq !== state.seq || isAbort(e)) return;
-      warn(e);
+      warn();
       renderError(e);
     } finally {
       if (state.abort === controller) state.abort = null;
@@ -11602,14 +13309,13 @@ button,input,select,textarea{font:inherit;color:inherit;}
     scheduleRefresh();
   }
 
-  function samePrefs(a, b) {
+  function sameNonScopePrefs(a, b) {
     if (!a || !b) return false;
     return a.showSummaryBar === b.showSummaryBar &&
       a.dateBasis === b.dateBasis &&
       a.defaultRange === b.defaultRange &&
       JSON.stringify(a.summaryBarItems || []) === JSON.stringify(b.summaryBarItems || []) &&
       a.includeSelf === b.includeSelf &&
-      a.taskScope === b.taskScope &&
       a.workDiffBasis === b.workDiffBasis &&
       a.excludeCancelled === b.excludeCancelled &&
       a.warnMissingEst === b.warnMissingEst &&
@@ -11625,25 +13331,40 @@ button,input,select,textarea{font:inherit;color:inherit;}
     try {
       cfg = await NS.store.get();
     } catch (e) {
-      warn(e);
+      warn();
     }
     state.prefs = (cfg && cfg.prefs) || FALLBACK_PREFS;
 
     try {
       NS.store.onChange(function (next) {
         const prefs = (next && next.prefs) || FALLBACK_PREFS;
-        if (samePrefs(prefs, state.prefs)) return;
-        const wasEnabled = state.enabled;
+        const previous = state.prefs;
         state.prefs = prefs;
+        if (sameNonScopePrefs(prefs, previous)) {
+          // 状态仅影响本地统计。查询途中由返回时的最新偏好过滤，不取消或重发请求。
+          const selection = currentSelection();
+          if (!selection) return;
+          const orgId = selection.scope.ctx.orgId;
+          if (NS.stats.taskScopeChanged(previous, prefs, orgId)) showSnapshot(selection);
+          return;
+        }
         applyTheme();
-        if (prefs.showSummaryBar === false || !wasEnabled) {
+        if (prefs.showSummaryBar === false || !state.enabled) {
           apply();          // 开关变化：整体启停
         } else {
           refreshNow();     // 口径/主题变化：重算一次
         }
+      }, function (snapshots) {
+        const selection = currentSelection();
+        if (!selection) return;
+        const latest = NS.rangeData.selectSnapshot(snapshots, selection.scope, selection.query);
+        if (latest && latest.savedAt > selection.snapshot.savedAt) {
+          selection.snapshot = latest;
+          showSnapshot(selection);
+        }
       });
     } catch (e) {
-      warn(e);
+      warn();
     }
 
     apply();
@@ -11682,9 +13403,9 @@ button,input,select,textarea{font:inherit;color:inherit;}
   const HOST_ID = 'yxwt-options-host';
   let restoreFocus = null;
 
-  function warn(e) {
+  function warn() {
     try {
-      console.warn('[云效工时统计]', e);
+      console.warn('[YXWT] 油猴启动或面板操作异常');
     } catch (ignored) {
       // 控制台不可用时静默
     }
@@ -11781,7 +13502,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
 
         if (typeof NS.__optionsApp === 'function') NS.__optionsApp(win, doc);
       } catch (e) {
-        warn(e);
+        warn();
       }
     });
 
@@ -11803,20 +13524,20 @@ button,input,select,textarea{font:inherit;color:inherit;}
             if (r && typeof r.catch === 'function') r.catch(warn);
           }
         } catch (e) {
-          warn(e);
+          warn();
         }
       });
       GM_registerMenuCommand('设置', openOptions);
     }
   } catch (e) {
-    warn(e);
+    warn();
   }
 })();
 
 
   /* ================= src/content.js ================= */
 /**
- * content.js —— 入口：消息通道 + 快捷键 + 合计条初始化。
+ * content.js —— 入口：消息通道、快捷键、合计条与本月缓存同步。
  * 顶层 try/catch 兜底：本插件任何异常都只写 console.warn，绝不影响云效自身。
  */
 (function () {
@@ -11826,9 +13547,9 @@ button,input,select,textarea{font:inherit;color:inherit;}
   const TOGGLE_MSG = 'YXWT_TOGGLE_PANEL';
   const REDETECT_MSG = 'YXWT_REDETECT_FIELDS';
 
-  function warn(e) {
+  function warn() {
     try {
-      console.warn('[云效工时统计]', e);
+      console.warn('[YXWT] 页面脚本异常');
     } catch (ignored) {
       // 控制台不可用时静默
     }
@@ -11873,7 +13594,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
       const result = togglePanel();
       if (result && typeof result.catch === 'function') result.catch(warn);
     } catch (err) {
-      warn(err);
+      warn();
     }
   }
 
@@ -11887,7 +13608,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
     try {
       if (typeof NS.detect.clearCache === 'function') NS.detect.clearCache();
     } catch (e) {
-      warn(e);
+      warn();
     }
     Promise.resolve()
       .then(function () { return NS.detect.fieldMap(true); })
@@ -11895,7 +13616,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
         if (map) sendResponse({ ok: true, map: map });
         else sendResponse({ ok: false, error: '没探测到工时字段：云效里至少要有一个工作项' });
       }, function (e) {
-        warn(e);
+        warn();
         const m = (e && e.message) || String(e);
         sendResponse({ ok: false, error: m === 'YXWT_NOT_LOGGED_IN' ? '未登录云效或登录已过期' : m });
       });
@@ -11903,13 +13624,17 @@ button,input,select,textarea{font:inherit;color:inherit;}
 
   function onMessage(msg, sender, sendResponse) {
     if (!msg) return undefined;                              // 不是我们的消息，不占用响应通道
+    if (msg.type === 'YXWT_SYNC_MONTH' && sender && sender.id === chrome.runtime.id) {
+      sendResponse({ ok: startSync() });
+      return false;
+    }
     if (msg.type === REDETECT_MSG) {
       redetectFields(sendResponse);
       return true;                                           // 异步回响应，必须占住通道
     }
     if (msg.type !== TOGGLE_MSG) return undefined;
     function fail(error) {
-      warn(error);
+      warn();
       sendResponse({ ok: false, error: (error && error.message) || String(error) });
     }
     try {
@@ -11931,7 +13656,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
         try {
           fn();
         } catch (e) {
-          warn(e);
+          warn();
         }
       }, { once: true });
       return;
@@ -11942,11 +13667,26 @@ button,input,select,textarea{font:inherit;color:inherit;}
   function initSummarybar() {
     const NS = ns();
     if (!NS || !NS.summarybar || typeof NS.summarybar.init !== 'function') {
-      warn('合计条模块未就绪');
+      console.warn('[YXWT] 合计条模块未就绪');
       return;
     }
     const r = NS.summarybar.init();
     if (r && typeof r.catch === 'function') r.catch(warn);
+  }
+
+  function startSync() {
+    const NS = ns();
+    if (!NS || !NS.rangeData || typeof NS.rangeData.syncCurrentMonth !== 'function') return false;
+    Promise.resolve().then(function () { return NS.rangeData.syncCurrentMonth(); }).catch(warn);
+    return true;
+  }
+
+  function initSync() {
+    const NS = ns();
+    if (!NS || !NS.rangeData || typeof NS.rangeData.syncCurrentMonth !== 'function') return;
+    // 首屏优先查询用户选择的区间。扩展由后台定时唤醒，油猴随页面存活。
+    setTimeout(startSync, 3000);
+    if (NS.__chromeShim) setInterval(startSync, NS.rangeData.SYNC_MINUTES * 60 * 1000);
   }
 
   try {
@@ -11959,8 +13699,9 @@ button,input,select,textarea{font:inherit;color:inherit;}
     document.addEventListener('keydown', onKeydown, true);
 
     whenReady(initSummarybar);
+    whenReady(initSync);
   } catch (e) {
-    warn(e);
+    warn();
   }
 })();
 

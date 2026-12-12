@@ -1,5 +1,6 @@
 # 接口契约实证补充（第二轮，2026-08-21）
 
+> 接口行为来自实测，示例中的组织字段、工作项标识和时间已替换。
 > 这份是对 `API-RESEARCH.md` 的**实证补丁**，全部结论都在真实账号上跑过。
 > 构建完成后必须把这里的三条修正合并进 `src/api.js` / `src/summarybar.js`。
 
@@ -87,10 +88,10 @@ function viewFilterToGroups(filterStr) {
     "fieldIdentifier": "priority",
     "fieldFormat": "list",
     "fieldClassName": "option",
-    "value": "72cecc45d279a50acf2e93b2f5",       // 标量值
-    "valueList": [{"value":"紧急","displayValue":"紧急","identifier":"72cec...","level":0}],
+    "value": "priority-demo-01",       // 标量值
+    "valueList": [{"value":"紧急","displayValue":"紧急","identifier":"priority-demo-01","level":0}],
     "objectValue": null,
-    "workitemIdentifier": "d0ee1e76f70440109ae31edb0b"
+    "workitemIdentifier": "workitem-demo-02"
   },
   { "fieldIdentifier": "workitem.tracker", "fieldClassName": "user", "valueList": [ /* 用户数组 */ ] }
 ]
@@ -176,7 +177,7 @@ JSON.stringify(window.__wlog.filter(r => /field|workitem/.test(r.url)), null, 1)
 ```
 POST /projex/api/workitem/workitem/time/estimate?_input_charset=utf-8
 {
-  "workitemIdentifier": "b1a8019afb4b7b661850f18176",
+  "workitemIdentifier": "workitem-demo-03",
   "spentTime": 3,                 // 数字，不是字符串
   "type": null,
   "description": "",
@@ -191,13 +192,13 @@ POST /projex/api/workitem/workitem/time/estimate?_input_charset=utf-8
 ```
 POST /projex/api/workitem/workitem/time?_input_charset=utf-8
 {
-  "workitemIdentifier": "b1a8019afb4b7b661850f18176",
+  "workitemIdentifier": "workitem-demo-03",
   "type": null,
   "actualTime": 3,                // 这是「本次登记多少」，会累加到已有总量上
   "description": "",
   "recordUserIdentifier": "<当前用户 userId>",
-  "gmtStart": "2026-08-22T11:27:41+08:00",   // 带时区偏移，不是 UTC 的 Z
-  "gmtEnd":   "2026-08-22T11:27:41+08:00",
+  "gmtStart": "2024-01-02T09:00:00+08:00",   // 带时区偏移，不是 UTC 的 Z
+  "gmtEnd":   "2024-01-02T09:00:00+08:00",
   "containsRestDay": false
 }
 ```
@@ -264,8 +265,8 @@ XMLHttpRequest.prototype.send = function (b) {
 2026-08-22 抓到按状态分组的真实请求（连点三个标签）：
 
 ```json
-{"fieldIdentifier":"status","className":"status","format":"list","value":["100005"],"operator":"EQUALS"}  // 待处理
-{"fieldIdentifier":"status","className":"status","format":"list","value":["100011"],"operator":"EQUALS"}  // 开发完成
+{"fieldIdentifier":"status","className":"status","format":"list","value":["910001"],"operator":"EQUALS"}  // 待处理
+{"fieldIdentifier":"status","className":"status","format":"list","value":["910002"],"operator":"EQUALS"}  // 开发完成
 {"fieldIdentifier":"status","className":"status","format":"list","value":["29"],"operator":"EQUALS"}      // 已完成
 ```
 
@@ -304,18 +305,8 @@ XMLHttpRequest.prototype.send = function (b) {
 
 # ⚠️ 工时是「记录列表」，不是单个值（2026-08-22 实测事故复盘）
 
-工作项详情里点「工时 → 查看统计」能看到真相：
-
-```
-预计工时（3 条）
-类别   预计工时   负责人    登记时间
-无     1 小时    陈默    2026-08-22 18:54
-无     1 小时    陈默    2026-08-22 18:54
-无     1 小时    陈默    2026-08-22 11:34
-```
-
-右边字段上显示的「3 小时」是这三条记录的**和**。
-**预计工时和实际工时都是这样**——不是一个可以覆盖的标量。
+工作项详情的「工时 → 查看统计」可以看到逐条登记的记录。举例来说，如果重复登记三次，每次 1 小时，汇总值就是 3 小时。
+预计工时和实际工时都要防止重复提交。
 
 ## 事故经过
 
@@ -365,7 +356,7 @@ XMLHttpRequest.prototype.send = function (b) {
 - 云效回 200，**但它去创建「预计工时登记记录」了**，不是设置工作项的预计工时字段
 - 工作项详情的「工时明细 → 预计工时」里多出几条记录
 - **列表里的「预计工时」列始终是空的**（`workitem/list` 返回的 `customFields`
-  里根本没有 `101586` 这一项）
+  里根本没有 `900001` 这一项）
 
 也就是说：`forCreate: true` 走的是**工时登记**那条线，`false` 才是设置字段。
 `forCreate` 大概率是指「是否在工作项创建时一并设置」，编辑已有工作项一律 `false`。
@@ -381,7 +372,7 @@ XMLHttpRequest.prototype.send = function (b) {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
     body: JSON.stringify({ toPage: 1, pageSize: 1, searchType: 'LIST',
       conditions: JSON.stringify({ conditionGroups: [[{ fieldIdentifier: 'serialNumber',
-        operator: 'CONTAINS', value: ['MVCX-399'], toValue: null,
+        operator: 'CONTAINS', value: ['DEMO-106'], toValue: null,
         className: 'string', format: 'input' }]] }) })
   });
   const w = ((await r.json()).result || [])[0];
@@ -466,7 +457,7 @@ URL 解码后就是 `fieldValueList=[{"fieldIdentifier":"80","value":"2026-09-18
 
 ## 真实写入验证（2026-09-15，经用户授权，一条自己负责的待处理任务，写完即改回）
 
-直接在已登录的云效页面里执行 `src/api.js` 原文（独立命名空间，不碰已装的插件），对 BOAU-5「计划完成时间」（字段 80）：
+直接在已登录的云效页面里执行 `src/api.js` 原文（独立命名空间，不碰已装的插件），对 DEMO-107「计划完成时间」（字段 80）：
 
 | 步骤 | 调用 | 结果 | 第二证（刷新云效列表页） |
 |---|---|---|---|

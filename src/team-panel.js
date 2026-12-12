@@ -23,16 +23,20 @@
     '.tmt-filter .yx-seg{flex-wrap:wrap;}',
     '.tmt-filter .yx-seg button{height:30px;}',
     '.tmt-date{width:132px;}',
-    '.tmt-filterrow{justify-content:space-between;}',
+    '.tmt-filterrow{justify-content:space-between;align-items:flex-start;}',
     '.tmt-advanced{border:1px solid var(--yx-border);border-radius:8px;padding:8px 10px;}',
     '.tmt-advanced summary,.tmt-transfer summary{cursor:pointer;color:var(--yx-text-dim);}',
     '.tmt-advanced form,.tmt-transfer .yx-row{margin-top:8px;}',
     '.tmt-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start;}',
+    '.tmt-layout.is-bonus{display:block;}.tmt-layout.is-bonus .tmt-side{display:none;}',
+    '.tmt-panel .yx-head,.tmt-reporthead{flex-wrap:wrap;}',
+    '.tmt-reporthead .yx-seg button{height:30px;font-size:14px;font-weight:600;}',
+    '@media(max-width:540px){.tmt-heading{flex:1 1 calc(100% - 72px);}}',
     '.tmt-side,.tmt-report{min-width:0;}',
     '.tmt-side{display:flex;flex-direction:column;gap:10px;}',
     '.tmt-sidehead,.tmt-reporthead{display:flex;align-items:center;gap:8px;justify-content:space-between;}',
     '.tmt-sidehead h2,.tmt-reporthead h2{font-size:14px;margin:0;}',
-    '.tmt-reporthead h2{font-size:16px;}',
+    '.tmt-reporthead h2{font-size:16px;white-space:nowrap;}',
     '.tmt-transfer{margin-top:6px;padding-top:9px;border-top:1px solid var(--yx-border);}',
     '.tmt-groupitem{display:flex;align-items:center;gap:6px;padding:8px 0;',
     '  border-bottom:1px solid var(--yx-border);}',
@@ -81,10 +85,11 @@
 		'.tmt-tasktable{width:100%;border-collapse:collapse;font-size:12px;}',
 		'.tmt-tasktable th,.tmt-tasktable td{padding:8px;text-align:left;border-bottom:1px solid var(--yx-border);}',
 		'.tmt-tasktable td:first-child{min-width:180px;overflow-wrap:anywhere;}',
+		'.tmt-tasktable :is(th,td):nth-child(3){white-space:nowrap;font-variant-numeric:tabular-nums;}',
 		'.tmt-tasktable a{color:var(--yx-accent);}',
     '.tmt-member.is-head{color:var(--yx-text-dim);font-size:11px;}',
     '.tmt-member.is-failed{color:var(--yx-warn);}',
-    '.tmt-note{font-size:12px;color:var(--yx-text-dim);line-height:1.55;}',
+    '.tmt-note{font-size:12px;color:var(--yx-text-dim);line-height:1.55;overflow-wrap:anywhere;}',
     '.tmt-alert{padding:9px 11px;border-radius:8px;background:var(--yx-surface-2);',
     '  color:var(--yx-warn);font-size:12px;}',
     '.tmt-empty{padding:44px 20px;text-align:center;display:flex;flex-direction:column;',
@@ -95,6 +100,7 @@
     '  .tmt-metrics{grid-column:2;justify-content:flex-start;}.tmt-expand{grid-column:3;grid-row:1/3;}',
     '  .tmt-member{grid-template-columns:minmax(0,1fr) 48px 48px 35px;}}',
     '@media(max-width:600px){.tmt-panel{height:100dvh;max-height:100dvh;}.tmt-filter{padding:10px 12px;}',
+    '  .tmt-reportactions .yx-sub{width:100%;text-align:right;}.tmt-reporthead{margin-bottom:6px;}',
     '  .tmt-panel .yx-head,.tmt-panel .yx-body{padding-inline:12px;}.tmt-org{max-width:none;}}'
   ].join('\n');
 
@@ -102,11 +108,13 @@
     mounted: false,
     open: false,
     loading: false,
+    paused: false,
     importing: false,
     ctx: null,
     prefs: {},
     groups: [],
     expandedGroupIds: Object.create(null),
+    expandedMembers: new Set(),
     contacts: {},
     rangeKey: '',
     start: '',
@@ -115,6 +123,10 @@
     dateDraft: null,
     filtersOpen: false,
     basis: 'est',
+    rankMode: 'total',
+    showBonus: false,
+    bonus: null,
+    savedCents: null,
     scope: null,
     snapshot: null,
     error: '',
@@ -177,7 +189,7 @@
   }
 
   function hours(value) {
-    return U.fmtHours(Number(value) || 0) + 'h';
+    return value == null ? '—' : Number(value) + 'h';
   }
 
   function lockScroll() {
@@ -216,10 +228,13 @@
     title.tabIndex = -1;
     refs.title = title;
     refs.org = el('span', 'tmt-org', '正在识别组织…');
+    refs.display = button('大屏模式', null);
+    refs.display.disabled = true;
     add(head,
       add(el('span', 'tmt-logo'), NS.ui.icon('users', 20)),
       add(el('div', 'tmt-heading'), title, refs.org),
       el('span', 'yx-grow'),
+      refs.display,
       button('个人统计', openPersonal, 'is-ghost'),
       button('关闭', close, 'is-ghost')
     );
@@ -235,19 +250,36 @@
     refs.mask = mask;
     refs.keydown = function (event) {
       if (!state.open || (event.key !== 'Escape' && event.key !== 'Esc')) return;
-      if (refs.root.querySelector('.yx-dlgmask')) return;
+      if (refs.closeDisplay || refs.root.querySelector('.yx-dlgmask')) return;
       event.stopPropagation();
       close();
     };
     document.addEventListener('keydown', refs.keydown, true);
     NS.store.onChange(function (config) {
       NS.ui.setTheme(refs.host, config.prefs.theme);
+      if (!state.open || !state.ctx) return;
+      const orgId = state.ctx.orgId;
+      const previous = state.prefs;
+      state.prefs = config.prefs;
+      if (!NS.stats.taskScopeChanged(previous, state.prefs, orgId)) return;
+      // 保留右侧编辑中的小组与成员搜索，只按当前快照重算排名。
+      renderFilters();
+      renderReport();
+    }, function (snapshots) {
+      if (!state.open || state.loading || state.paused || !state.scope || !state.snapshot) return;
+      const latest = NS.rangeData.selectSnapshot(snapshots, state.scope, currentQuery());
+      if (!latest || latest.savedAt <= state.snapshot.savedAt) return;
+      state.snapshot = latest;
+      state.error = '';
+      renderReport();
+      renderFoot();
     });
     state.mounted = true;
   }
 
   function close() {
     if (!state.open) return;
+    resetReport();
     state.open = false;
     cancelLoad();
     state.initSeq++;
@@ -261,6 +293,7 @@
   }
 
   function showOrgChanged() {
+    resetReport();
     cancelLoad();
     state.initSeq++;
     state.loading = false;
@@ -272,12 +305,13 @@
     state.scope = null;
     state.snapshot = null;
     state.editingId = null;
-    state.error = '云效组织已切换，请重新打开小组统计以读取当前组织的小组。';
-    refs.org.textContent = '组织已切换';
+    state.error = '云效账号或组织已切换，请重新打开小组统计。';
+    refs.org.textContent = '账号或组织已切换';
     render();
   }
 
   function cancelLoad() {
+    state.paused = false;
     if (state.loadController) {
       state.loadController.abort();
       state.loadController = null;
@@ -289,7 +323,8 @@
     const current = await NS.detect.context(true);
     if (!state.open || token !== state.initSeq) return false;
     if (current && current.stale) throw new Error('当前组织身份暂不可验证，请稍后重试。');
-    if (String((current && current.orgId) || '') === String(orgId || '')) return true;
+    if (String((current && current.orgId) || '') === String(orgId || '') &&
+        current.userId === state.ctx.userId) return true;
     showOrgChanged();
     return false;
   }
@@ -317,16 +352,24 @@
     return JSON.stringify(selectedIds());
   }
 
-  function applyRangePreset(key) {
-    const preset = U.rangePresets().filter(function (item) { return item.key === key; })[0];
-    if (!preset) return;
-    state.rangeKey = key;
+  function rememberFilters(patch) {
+    NS.store.setPanelState(state.ctx, 'team', patch).catch(error => {
+      toast('本次选择已生效，保存筛选失败：' + errorText(error), 'error');
+    });
+  }
+
+  function applyRangePreset(preset) {
+    if (!state.ctx) return;
+    if (!state.rangeError && state.rangeKey === preset.key &&
+        state.start === preset.start && state.end === preset.end) return;
+    state.rangeKey = preset.key;
     state.start = preset.start;
     state.end = preset.end;
     state.dateDraft = null;
     state.rangeError = '';
     state.filtersOpen = false;
-    renderFilters();
+    rememberFilters({ range: preset, defaultRange: state.prefs.defaultRange });
+    if (!selectedIds().length) renderFilters();
     load(true);
   }
 
@@ -336,13 +379,7 @@
       renderFilters();
       return;
     }
-    state.start = start;
-    state.end = end;
-    state.rangeKey = 'custom';
-    state.rangeError = '';
-    state.filtersOpen = false;
-    renderFilters();
-    load(true);
+    applyRangePreset({ key: 'custom', start, end });
   }
 
   function renderFilters() {
@@ -351,20 +388,17 @@
     const focusKey = active && active.dataset.focusKey;
     const box = clear(refs.filters);
     const row = el('div', 'yx-row tmt-filterrow');
-    const presets = el('div', 'yx-seg');
-    presets.setAttribute('role', 'group');
-    presets.setAttribute('aria-label', '小组快捷时间范围');
-    U.rangePresets().forEach(function (preset) {
-      const selected = state.rangeKey === preset.key;
-      const control = button(preset.label, function () { applyRangePreset(preset.key); });
-      control.className = selected ? 'is-on' : '';
-      control.dataset.focusKey = 'preset-' + preset.key;
-      control.setAttribute('aria-pressed', String(selected));
-      add(presets, control);
-    });
-    const refresh = button(state.loading ? '查询中…' : '刷新', function () { load(false); });
+    const period = { key: state.rangeKey, start: state.start, end: state.end,
+      onChange: applyRangePreset, disabled: !state.ctx };
+    const presets = NS.period.picker(period);
+    const refresh = button(state.loading ? '暂停查询' : state.paused ? '继续查询' : '刷新', function () {
+      if (!state.loading) return load(false, null, state.paused);
+      state.loadController.abort('pause');
+      refresh.textContent = '正在暂停…';
+      refresh.disabled = true;
+    }, state.paused ? 'is-primary' : '');
     refresh.dataset.focusKey = 'refresh';
-    refresh.disabled = !state.groups.length || !selectedIds().length || state.loading || !state.start || !state.end;
+    refresh.disabled = !state.groups.length || !selectedIds().length || !state.start || !state.end;
     const sort = el('select', 'yx-select');
     sort.dataset.focusKey = 'rank';
     [['est', '预计工时'], ['act', '实际工时']].forEach(function ([key, label]) {
@@ -373,12 +407,41 @@
       add(sort, item);
     });
     sort.value = state.basis;
+    sort.disabled = !state.ctx;
     sort.onchange = function () {
       state.basis = sort.value;
+      rememberFilters({ basis: state.basis });
       renderReport();
     };
-    add(row, presets, add(el('div', 'yx-row'),
-      add(el('label', 'yx-row'), el('span', 'yx-label', '排名口径'), sort), refresh));
+    const rankMode = el('div', 'yx-seg');
+    rankMode.setAttribute('role', 'group');
+    rankMode.setAttribute('aria-label', '小组排名方式');
+    for (const [key, label] of [['total', '总工时'], ['average', '人均工时']]) {
+      const selected = state.rankMode === key;
+      const control = button(label, function () {
+        if (state.rankMode === key) return;
+        state.rankMode = key;
+        renderFilters();
+        renderReport();
+        NS.store.setPrefs({ teamRankMode: key }).catch(function (error) {
+          toast('本次切换已生效，保存排名方式失败：' + errorText(error), 'error');
+        });
+      });
+      control.className = selected ? 'is-on' : '';
+      control.dataset.focusKey = 'rank-' + key;
+      control.setAttribute('aria-pressed', String(selected));
+      add(rankMode, control);
+    }
+    const status = NS.ui.taskScopeButton({
+      root: refs.root,
+      prefs: state.prefs,
+      orgId: state.ctx && state.ctx.orgId,
+      rows: () => state.snapshot ? state.snapshot.rows : [],
+      disabled: !state.ctx
+    });
+    add(row, presets, add(el('div', 'yx-row'), status,
+      add(el('label', 'yx-row'), el('span', 'yx-label', '排名口径'), sort),
+      state.showBonus ? el('span', 'yx-sub', '奖金按人均工时排名') : rankMode, refresh));
     add(box, row);
 
     const advanced = el('details', 'tmt-advanced');
@@ -389,6 +452,7 @@
     const title = el('summary', '', '日期与口径');
     title.dataset.focusKey = 'advanced';
     const form = el('form', 'yx-row');
+    add(form, NS.period.more(period));
     const draft = state.dateDraft || (state.dateDraft = { start: state.start, end: state.end });
     for (const [key, label] of [['start', '开始日期'], ['end', '结束日期']]) {
       const control = input('date', draft[key], '', 'tmt-date');
@@ -412,8 +476,10 @@
       add(dateBasis, item);
     }
     dateBasis.value = state.dateBasis;
+    dateBasis.disabled = !state.ctx;
     dateBasis.onchange = function () {
       state.dateBasis = dateBasis.value;
+      rememberFilters({ dateBasis: state.dateBasis });
       load(true);
     };
     add(form, apply, add(el('label', 'yx-row'), el('span', 'yx-label', '归集口径'), dateBasis));
@@ -429,7 +495,7 @@
   function render() {
     renderFilters();
     const body = clear(refs.body);
-    const layout = el('div', 'tmt-layout');
+    const layout = refs.layout = el('div', 'tmt-layout');
     refs.side = el('div', 'tmt-side');
     refs.report = el('div', 'tmt-report');
     add(layout, refs.report, refs.side);
@@ -767,11 +833,12 @@
   function renderFoot() {
     if (!refs.foot) return;
     const snapshotTime = state.snapshot ? new Date(state.snapshot.savedAt).toLocaleString() : '';
-    if (state.loading) {
+    if (state.loading || state.paused) {
       const progress = state.progress;
       const detail = progress ? progress.done + '/' + progress.total +
         ' 位成员，已取 ' + progress.loaded + ' 条工作项' : '小组成员工时';
-      refs.foot.textContent = '正在查询 ' + detail + '…' +
+      const label = state.loading ? '正在查询' : state.error ? '查询中断' : '查询已暂停';
+      refs.foot.textContent = label + ' · ' + detail +
         (snapshotTime ? ' 当前快照 ' + snapshotTime : '');
     } else if (state.rangeError) {
       refs.foot.textContent = '日期范围无效，未查询工时。';
@@ -783,14 +850,48 @@
     }
   }
 
+  function resetReport() {
+    if (refs.closeDisplay) refs.closeDisplay();
+    refs.display.onclick = null;
+    if (state.showBonus) clear(refs.report);
+    state.showBonus = false;
+    state.bonus = null;
+    state.savedCents = null;
+  }
+
+  function switchReport(bonus) {
+    if (state.showBonus === bonus) return;
+    state.showBonus = bonus;
+    refs.body.scrollTop = 0;
+    renderFilters();
+    renderReport();
+    refs.activeTab.focus({ preventScroll: true });
+  }
+
   function renderReport() {
     if (!refs.report) return;
+    refs.display.disabled = true;
+    refs.display.onclick = null;
+    if (!state.groups.length || !selectedIds().length) state.showBonus = false;
+    refs.layout.classList.toggle('is-bonus', state.showBonus);
     const report = clear(refs.report);
     const header = el('div', 'tmt-reporthead');
     const actions = el('div', 'tmt-reportactions');
     add(actions, el('span', 'yx-sub', state.start && state.end
       ? state.start + ' 至 ' + state.end : ''));
-    add(header, el('h2', '', '小组排名'), actions);
+    const tabs = el('div', 'yx-seg');
+    tabs.setAttribute('role', 'group');
+    tabs.setAttribute('aria-label', '小组统计视图');
+    for (const [bonus, label] of [[false, '小组排名'], [true, '奖金试算']]) {
+      const tab = button(label, () => switchReport(bonus));
+      const selected = state.showBonus === bonus;
+      tab.className = selected ? 'is-on' : '';
+      tab.setAttribute('aria-pressed', String(selected));
+      tab.disabled = bonus && (!state.ctx || !selectedIds().length);
+      if (selected) refs.activeTab = tab;
+      add(tabs, tab);
+    }
+    add(header, tabs, actions);
     add(report, header);
     if (!state.ctx && state.error) {
       const failure = el('div', 'yx-card tmt-empty');
@@ -823,7 +924,12 @@
       add(report, loading);
       return;
     }
-    if (state.error) {
+    if (state.paused) {
+      const description = state.error || '查询已暂停';
+      const previous = state.snapshot && !state.snapshot.memberErrors.length ? '，显示上次完整结果' : '';
+      add(report, note(description + previous + '。点击“继续查询”可从已保存的进度恢复。', 'tmt-alert'));
+      if (!state.snapshot) return;
+    } else if (state.error) {
       const failure = el('div', 'yx-card tmt-empty');
       const message = state.snapshot ? '刷新失败，显示上次结果' : '统计未完成';
       add(failure, el('strong', '', message), note(state.error), button('重新查询', function () {
@@ -839,22 +945,64 @@
     const selectedField = state.basis === 'act' ? 'actual' : 'estimated';
     const fieldMissing = !state.scope.fieldMap || !state.scope.fieldMap[selectedField] ||
       !state.scope.fieldMap[selectedField].id;
-    const rows = NS.stats.filterByTaskScope(state.snapshot.rows,
-      state.prefs.taskScope === 'completed' ? 'completed' : 'all');
+    const taskScope = NS.stats.taskScopeFor(state.prefs, state.ctx.orgId);
+    const rows = NS.stats.filterByTaskScope(state.snapshot.rows, taskScope);
     const summary = NS.teamStats.aggregate(state.groups, state.scope.members, rows, {
       basis: state.basis,
+      rankMode: state.rankMode,
       memberErrors: state.snapshot.memberErrors,
       truncated: state.snapshot.truncated || fieldMissing
     });
-    add(report, note('按任务的' + ({ planEnd: '计划完成时间', finishTime: '实际完成时间', planStart: '计划开始时间' }[state.dateBasis]) +
-      '归集整条预计/实际工时；这不是按每日工时登记记录统计。' +
-      (state.prefs.taskScope === 'completed' ? '当前仅统计已完成任务。' : '当前统计全部任务。')));
+    const dateLabel = { planEnd: '计划完成时间', finishTime: '实际完成时间', planStart: '计划开始时间' }[state.dateBasis];
+    refs.display.disabled = !rows.length;
+    refs.display.onclick = function () {
+      // 退出投屏时回到工时排名，避免暴露试算金额。保留本次试算方案。
+      if (state.showBonus) switchReport(false);
+      refs.closeDisplay = NS.display.open({
+        root: refs.root, title: '小组工时统计', orgName: state.ctx.orgName,
+        start: state.start, end: state.end, dateLabel,
+        statusLabel: NS.stats.taskScopeLabel(taskScope), savedAt: state.snapshot.savedAt,
+        rows, summary, basis: state.basis, rankMode: state.rankMode, fieldMap: state.scope.fieldMap,
+        incomplete: !!(summary.incompleteCount || state.error || state.paused),
+        onClose() { refs.closeDisplay = null; }
+      });
+    };
+    const average = state.showBonus || state.rankMode === 'average';
+    const statusNote = Array.isArray(taskScope)
+      ? '只统计状态为“' + NS.stats.taskScopeLabel(taskScope) + '”的任务。'
+      : taskScope === 'completed' ? '只统计有实际完成时间的任务。' : '统计全部任务。';
+    add(report, note('按任务的' + dateLabel +
+      '归集整条任务的预计和实际工时。' + statusNote +
+      (average ? '人均工时按组内去重后的总人数计算，含零工时成员。' : '')));
     if (state.dateBasis === 'finishTime') add(report, note('实际完成口径先按计划完成时间扩展前后各 ' +
       NS.rangeData.FINISH_PAD_DAYS + ' 天查询，再按完成时间过滤；区间外任务可能遗漏。', 'tmt-alert'));
     if (state.scope.fieldWarn) add(report, note(state.scope.fieldWarn, 'tmt-alert'));
     if (fieldMissing) add(report, note('排名使用的工时字段未识别，暂不提供正式排名。', 'tmt-alert'));
     if (summary.incompleteCount) {
       add(report, note(summary.incompleteCount + ' 个小组数据不完整（成员加载失败、未查询、字段缺失或结果截断），暂不参与正式排名。', 'tmt-alert'));
+    }
+    if (!state.showBonus && taskScope !== 'all' && !summary.groups.some(group => group.count > 0)) {
+      const empty = el('div', 'yx-card tmt-empty');
+      add(empty, el('strong', '', '当前区间没有符合所选状态的小组任务'),
+        note('在上方“任务状态”中选择“全部任务”，或换个日期范围。'));
+      add(report, empty);
+      return;
+    }
+    if (state.showBonus) {
+      if (!state.bonus) {
+        const ctx = state.ctx;
+        state.bonus = NS.bonusPanel.create({
+          savedCents: state.savedCents,
+          // 使用打开面板时已校验的账号，无需为一次本地保存再请求云效。
+          saveCents: bonusCents => NS.store.setPanelState(ctx, 'team', { bonusCents })
+        });
+      }
+      const byId = new Map(summary.groups.map(group => [group.id, group]));
+      state.bonus.render(report, {
+        groups: state.groups.map(group => byId.get(group.id)),
+        roster: state.groups, basis: state.basis, query: currentQuery(), taskScope
+      });
+      return;
     }
     const list = el('div', 'tmt-score');
     const scoreCards = [];
@@ -882,11 +1030,12 @@
       const name = el('span', '');
       add(name, el('span', 'tmt-scoretitle', group.name),
         el('span', 'yx-sub', group.members.length + ' 人 · ' + group.count + ' 条任务' +
+          (average && group.complete ? ' · 合计 ' + group[state.basis] + 'h' : '') +
           (group.complete ? '' : ' · 数据不完整')));
       const metrics = el('span', 'tmt-metrics');
       add(metrics,
-        metric('预计', group.est, state.basis === 'est'),
-        metric('实际', group.act, state.basis === 'act')
+        metric(average ? '人均预计' : '预计', average ? group.avgEst : group.est, state.basis === 'est'),
+        metric(average ? '人均实际' : '实际', average ? group.avgAct : group.act, state.basis === 'act')
       );
       const hint = el('span', 'tmt-expand');
       add(top, rank, name, metrics, hint);
@@ -906,18 +1055,24 @@
         el('span', '', '任务')
       );
       add(people, columns);
-      group.members.forEach(function (member) {
+      group.members.forEach(function (member, memberIndex) {
         const row = el('div', 'tmt-member' + (member.complete ? '' : ' is-failed'));
-				const details = el('div', 'tmt-taskdetails')
-				details.hidden = true
-				details.id = people.id + '-detail-' + group.members.indexOf(member)
-				const label = button(member.name + (member.error ? '（加载失败）' : ''), () => {
-					if (details.hidden && !details.firstChild) renderMemberTasks(details, member, rows)
-					details.hidden = !details.hidden
-					label.setAttribute('aria-expanded', String(!details.hidden))
-				}, 'is-ghost is-sm tmt-memberlink')
-				label.setAttribute('aria-expanded', 'false')
-				label.setAttribute('aria-controls', details.id)
+        const details = el('div', 'tmt-taskdetails');
+        details.id = people.id + '-detail-' + memberIndex;
+        // 成员可能同时属于多个小组，筛选后排名和成员顺序也可能发生变化。
+        const memberKey = JSON.stringify([group.id, member.id]);
+        const label = button(member.name + (member.error ? '（加载失败）' : ''), function () {
+          if (details.hidden) state.expandedMembers.add(memberKey);
+          else state.expandedMembers.delete(memberKey);
+          syncDetails();
+        }, 'is-ghost is-sm tmt-memberlink');
+        function syncDetails() {
+          details.hidden = !state.expandedMembers.has(memberKey);
+          if (!details.hidden && !details.firstChild) renderMemberTasks(details, member, rows);
+          label.setAttribute('aria-expanded', String(!details.hidden));
+        }
+        syncDetails();
+        label.setAttribute('aria-controls', details.id);
         label.title = member.error || member.id;
         add(row,
           label,
@@ -944,7 +1099,7 @@
 		add(container, note(tasks.length + ' 条任务 · 预计 ' + hours(member.est) + ' · 实际 ' + hours(member.act)))
 		const table = el('table', 'tmt-tasktable')
 		const head = el('tr')
-		const titles = ['任务', '项目', '状态', '预计', '实际']
+		const titles = ['任务', '项目', '计划完成时间', '状态', '预计', '实际']
 		titles.forEach(title => add(head, el('th', '', title)))
 		add(table, add(el('thead'), head))
 		const body = el('tbody')
@@ -957,7 +1112,8 @@
 				link.target = '_blank'
 				link.rel = 'noopener noreferrer'
 			}
-			add(row, add(el('td'), link), el('td', '', task.project || '—'), el('td', '', task.status || '—'),
+			add(row, add(el('td'), link), el('td', '', task.project || '—'),
+				el('td', '', task.planEnd || '—'), el('td', '', task.status || '—'),
 				el('td', '', hours(task.est)), el('td', '', hours(task.act)))
 			add(body, row)
 		})
@@ -971,7 +1127,14 @@
     return box;
   }
 
-  async function load(preferCache, verifiedContext) {
+  function currentQuery() {
+    return {
+      start: state.start, end: state.end, dateBasis: state.dateBasis,
+      excludeCancelled: state.prefs.excludeCancelled !== false
+    };
+  }
+
+  async function load(preferCache, verifiedContext, resume) {
     const seq = cancelLoad();
     const token = state.initSeq;
     const ids = selectedIds();
@@ -1010,32 +1173,25 @@
       });
       if (seq !== state.reqSeq || !state.open) return;
       if (scope.ctx && scope.ctx.stale) throw new Error('当前组织身份暂不可验证，请稍后重试。');
-      if (String((scope.ctx && scope.ctx.orgId) || '') !== orgId) {
+      if (String((scope.ctx && scope.ctx.orgId) || '') !== orgId || scope.ctx.userId !== state.ctx.userId) {
         showOrgChanged();
         return;
       }
-      const query = {
-        start: state.start,
-        end: state.end,
-        dateBasis: state.dateBasis,
-        excludeCancelled: state.prefs.excludeCancelled !== false
-      };
-      let snapshot = preferCache ? await NS.rangeData.readSnapshot(scope, query) : null;
-      if (seq !== state.reqSeq || !state.open) return;
-      if (!snapshot) {
-        snapshot = await NS.rangeData.fetchSnapshot(scope, Object.assign({}, query, {
-          signal: controller.signal,
-          concurrency: QUERY_CONCURRENCY,
-          onProgress: function (progress) {
-            if (seq !== state.reqSeq || !state.open) return;
-            state.progress = progress;
-            renderFoot();
-          }
-        }));
-      }
+      const result = await NS.rangeData.loadSnapshot(scope, {
+        ...currentQuery(), signal: controller.signal, force: !preferCache, resume,
+        concurrency: QUERY_CONCURRENCY,
+        onProgress: function (progress) {
+          if (seq !== state.reqSeq || !state.open) return;
+          state.progress = progress;
+          renderFoot();
+        }
+      });
       if (seq !== state.reqSeq || !state.open) return;
       state.scope = scope;
-      state.snapshot = snapshot;
+      state.snapshot = result.snapshot || state.snapshot;
+      state.paused = !!result.paused;
+      state.progress = result.progress;
+      if (result.error) state.error = errorText(result.error);
     } catch (error) {
       if (seq !== state.reqSeq || !state.open) return;
       state.error = errorText(error);
@@ -1043,7 +1199,7 @@
       if (seq === state.reqSeq && state.open) {
         state.loadController = null;
         state.loading = false;
-        state.progress = null;
+        if (!state.paused) state.progress = null;
         renderFilters();
         renderReport();
         renderFoot();
@@ -1055,7 +1211,6 @@
     ensureMounted();
     if (state.open) return;
     const initSeq = ++state.initSeq;
-    const previousOrgId = String((state.ctx && state.ctx.orgId) || '');
     state.open = true;
     refs.mask.classList.remove('yx-hide');
     lockScroll();
@@ -1066,6 +1221,7 @@
     state.ctx = null;
     state.groups = [];
     state.expandedGroupIds = Object.create(null);
+    state.expandedMembers.clear();
     state.contacts = {};
     state.editingId = null;
     state.editIds = [];
@@ -1074,40 +1230,40 @@
     refs.org.textContent = '正在识别组织…';
     render();
     try {
-      const config = await NS.store.get();
+      const prefs = await NS.store.getPrefs();
       if (!state.open || initSeq !== state.initSeq) return;
-      NS.ui.setTheme(refs.host, config.prefs.theme);
+      NS.ui.setTheme(refs.host, prefs.theme);
       const ctx = await NS.detect.context(true);
       if (!state.open || initSeq !== state.initSeq) return;
       if (!ctx || !ctx.orgId) throw new Error('无法识别当前组织');
       if (ctx.stale) throw new Error('当前组织身份暂不可验证，请稍后重试。');
-      const orgChanged = previousOrgId !== String(ctx.orgId);
-      const [groups, contacts] = await Promise.all([
-        NS.store.getGroups(ctx.orgId), NS.store.getContacts(ctx.orgId)
+      const [groups, contacts, saved] = await Promise.all([
+        NS.store.getGroups(ctx.orgId), NS.store.getContacts(ctx.orgId), NS.store.getPanelState(ctx, 'team')
       ]);
       const current = await NS.detect.context(true);
       if (!state.open || initSeq !== state.initSeq) return;
       if (current && current.stale) throw new Error('当前组织身份暂不可验证，请稍后重试。');
-      if (String((current && current.orgId) || '') !== String(ctx.orgId)) {
+      if (String((current && current.orgId) || '') !== String(ctx.orgId) || current.userId !== ctx.userId) {
         showOrgChanged();
         return;
       }
       state.ctx = current;
-      state.prefs = config.prefs || {};
+      state.prefs = prefs;
+      state.rankMode = state.prefs.teamRankMode === 'average' ? 'average' : 'total';
       state.groups = groups;
       state.contacts = contacts;
       refs.org.textContent = current.orgName || current.orgId;
-      if (!state.rangeKey || orgChanged) {
-        const preset = U.rangePresets().filter(function (item) {
-          return item.key === state.prefs.defaultRange;
-        })[0] || U.rangePresets()[2];
-        state.rangeKey = preset.key;
-        state.start = preset.start;
-        state.end = preset.end;
-        state.dateDraft = null;
-        state.dateBasis = state.prefs.dateBasis || 'planEnd';
-        state.basis = state.prefs.hoursBasis === 'actual' ? 'act' : 'est';
-      }
+      const preset = (saved.defaultRange === prefs.defaultRange && NS.period.resolve(saved.range)) ||
+        NS.rangeData.rangeFromPrefs(prefs);
+      state.rangeKey = preset.key;
+      state.start = preset.start;
+      state.end = preset.end;
+      state.dateDraft = null;
+      state.rangeError = '';
+      state.dateBasis = ['planStart', 'planEnd', 'finishTime'].includes(saved.dateBasis)
+        ? saved.dateBasis : prefs.dateBasis;
+      state.basis = ['act', 'est'].includes(saved.basis) ? saved.basis : (prefs.hoursBasis === 'actual' ? 'act' : 'est');
+      state.savedCents = Number.isSafeInteger(saved.bonusCents) && saved.bonusCents >= 0 ? saved.bonusCents : null;
       state.editingId = null;
       render();
       if (state.groups.length && selectedIds().length) load(true, current);

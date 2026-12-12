@@ -172,12 +172,13 @@
     groupedView: false,
     forceKey: Object.create(null),   // 用户对某个列表点过「仍要统计」
     forceRefresh: false,
+    selection: null,
     errored: false
   };
 
-  function warn(e) {
+  function warn() {
     try {
-      console.warn('[云效工时统计]', e);
+      console.warn('[YXWT] 合计条异常');
     } catch (ignored) {
       // 控制台不可用时也不能抛
     }
@@ -717,7 +718,7 @@
       const p = chrome.runtime.sendMessage({ type: 'YXWT_OPEN_OPTIONS' });
       if (p && typeof p.catch === 'function') p.catch(function () {});
     } catch (e) {
-      warn(e);
+      warn();
     }
   }
 
@@ -732,7 +733,7 @@
     try {
       mounted = ui.mount(HOST_ID);
     } catch (e) {
-      warn(e);
+      warn();
       return false;
     }
     if (!mounted || !mounted.root) return false;
@@ -754,12 +755,13 @@
   function unmount() {
     state.seq++;   // 让在途请求的结果失效
     abortInFlight();
+    state.selection = null;
     if (!state.mounted) return;
     window.removeEventListener('resize', keepInView);
     try {
       if (NS.ui && typeof NS.ui.unmount === 'function') NS.ui.unmount(HOST_ID);
     } catch (e) {
-      warn(e);
+      warn();
     }
     removePagePadding();
     state.mounted = false;
@@ -773,14 +775,14 @@
   function openPanel() {
     const panel = NS.panel;
     if (!panel || typeof panel.openDefault !== 'function') {
-      warn('面板模块未就绪');
+      console.warn('[YXWT] 面板模块未就绪');
       return;
     }
     try {
       const r = panel.openDefault();
       if (r && typeof r.catch === 'function') r.catch(warn);
     } catch (e) {
-      warn(e);
+      warn();
     }
   }
 
@@ -790,6 +792,7 @@
     if (!state.els) return;
     const msg = state.els.msg;
     clearNode(msg);
+    msg.removeAttribute('title');
     if (isError) {
       // 重试做成真 <button>：原来是给 div 挂 click，键盘和读屏用户既感知不到也点不了
       const b = el('button', 'yxwt-sb__retry', text);
@@ -922,7 +925,7 @@
     }).filter(Boolean);
   }
 
-  function renderResult(sum, hasFieldMap, truncated, range, savedAt, missing, memberErrors, rows, memberCount) {
+  function renderResult(sum, hasFieldMap, truncated, range, taskScope, savedAt, missing, memberErrors, rows, memberCount) {
     const prefs = state.prefs || FALLBACK_PREFS;
     const selected = NS.summaryItems.normalize(prefs.summaryBarItems, range.key, prefs.hoursBasis);
     let items = null;
@@ -960,7 +963,13 @@
       }
     }
     let title = '统计范围：' + range.label + '（' + range.start + ' ~ ' + range.end + '）';
-    if (prefs.taskScope === 'completed') title += '\n任务状态范围：仅已完成';
+    if (taskScope !== 'all') {
+      const label = NS.stats.taskScopeLabel(taskScope);
+      // 范围始终是第一项。收起统计面板后仍能看出合计已经过筛选。
+      const short = Array.isArray(taskScope) && label.length > 8 ? taskScope.length + ' 个状态' : label;
+      items[0].v += ' · ' + short;
+      title += '\n任务状态范围：' + label;
+    }
     if (savedAt) title += '\n本地快照：' + new Date(savedAt).toLocaleString();
     if (missing > 0) {
       const what = state.prefs && state.prefs.hoursBasis === 'actual' ? '「实际工时」'
@@ -990,6 +999,35 @@
     return !!e && (e.name === 'AbortError' || String(e.message || '').indexOf('abort') >= 0);
   }
 
+  function currentSelection() {
+    const selection = state.selection;
+    if (!state.mounted || state.abort || !selection || selection.route !== routeKey(parseLocation())) return null;
+    return selection;
+  }
+
+  function showSnapshot(selection) {
+    const prefs = state.prefs || FALLBACK_PREFS;
+    const { scope, range, snapshot } = selection;
+    const taskScope = NS.stats.taskScopeFor(prefs, scope.ctx.orgId);
+    const rows = NS.stats.filterByTaskScope(snapshot.rows || [], taskScope);
+    const sum = NS.stats.summarize(rows);
+    const fieldMap = scope.fieldMap;
+    const hasFieldMap = !!(fieldMap && (fieldMap.estimated || fieldMap.actual));
+    // 预计工时字段没识别出来时整表 est 都是 0，这时候提示「全都没填」是误报
+    // 未填提醒跟着「统计口径」走：用实际工时统计的团队，「未填预计」对他们是噪音
+    const basisPref = prefs.hoursBasis === 'actual' || prefs.hoursBasis === 'both'
+      ? prefs.hoursBasis : 'estimated';
+    const hasEstField = !!(fieldMap && fieldMap.estimated && fieldMap.estimated.id);
+    const hasActField = !!(fieldMap && fieldMap.actual && fieldMap.actual.id);
+    const fieldReady = basisPref === 'actual' ? hasActField
+      : (basisPref === 'both' ? (hasEstField && hasActField) : hasEstField);
+    const canWarnMissing = fieldReady && prefs.warnMissingEst !== false;
+    const missBasis = basisPref === 'actual' ? 'act' : (basisPref === 'both' ? 'both' : 'est');
+    const missing = canWarnMissing ? NS.stats.missingHours(rows, missBasis).count : 0;
+    renderResult(sum, hasFieldMap, !!snapshot.truncated, range, taskScope, snapshot.savedAt, missing,
+      snapshot.memberErrors, rows, scope.members.length);
+  }
+
   async function doRefresh() {
     const ctx = parseLocation();
     if (!ctx || !state.enabled || isHiddenThisSession()) {
@@ -998,20 +1036,22 @@
     }
     if (!ensureMounted()) return;
 
-    state.lastKey = routeKey(ctx);
+    const route = routeKey(ctx);
+    state.lastKey = route;
     addPagePadding();   // SPA 换页后滚动容器可能换了，重算一次避让
     const seq = ++state.seq;
     abortInFlight();
     const controller = new AbortController();
     state.abort = controller;
 
+    state.selection = null;
     renderLoading(0, 0);
 
     try {
       const prefs = state.prefs || FALLBACK_PREFS;
       const range = NS.rangeData.rangeFromPrefs(prefs);
       const scope = await NS.rangeData.resolve(prefs);
-      if (seq !== state.seq) return;
+      if (seq !== state.seq || route !== state.lastKey) return;
       const query = {
         start: range.start,
         end: range.end,
@@ -1020,53 +1060,22 @@
       };
       const force = state.forceRefresh;
       state.forceRefresh = false;
-      const monthRange = NS.rangeData.currentMonthRange();
-      const isCurrentMonth = query.start === monthRange.start && query.end === monthRange.end;
-      let daily = null;
-      if (!force && isCurrentMonth) {
-        daily = await NS.rangeData.refreshThisMonthIfNeeded(scope, prefs, {
-          onProgress: function (p) {
-            if (seq === state.seq) setText('自动刷新本月… ' + p.done + '/' + p.total + ' 人', false);
-          }
-        });
-        if (seq !== state.seq) return;
+      const result = await NS.rangeData.loadSnapshot(scope, {
+        ...query, signal: controller.signal, force, resume: force,
+        onProgress: function (p) {
+          if (seq === state.seq) setText('统计中… ' + p.done + '/' + p.total + ' 人', false);
+        }
+      });
+      if (seq !== state.seq || route !== state.lastKey) return;
+      if (!result.snapshot) {
+        setText(result.error ? '查询中断，点击重试' : '已暂停，点击继续查询', true);
+        return;
       }
-      let snapshot = (!force && isCurrentMonth && daily && daily.snapshot) ? daily.snapshot : null;
-      if (!snapshot && !force) snapshot = await NS.rangeData.readSnapshot(scope, query);
-      if (!snapshot && isCurrentMonth && daily && daily.error) throw daily.error;
-      if (!snapshot) {
-        snapshot = await NS.rangeData.fetchSnapshot(scope, Object.assign({}, query, {
-          signal: controller.signal,
-          onProgress: function (p) {
-            if (seq === state.seq) setText('统计中… ' + p.done + '/' + p.total + ' 人', false);
-          }
-        }));
-      }
-      if (seq !== state.seq) return;
-
-      const rows = NS.stats.filterByTaskScope(snapshot.rows || [], prefs.taskScope);
-      const sum = NS.stats.summarize(rows);
-      const fieldMap = scope.fieldMap;
-      const hasFieldMap = !!(fieldMap && (fieldMap.estimated || fieldMap.actual));
-      // 预计工时字段没识别出来时整表 est 都是 0，这时候提示「全都没填」是误报
-      // 未填提醒跟着「统计口径」走：用实际工时统计的团队，「未填预计」对他们是噪音
-      const basisPref = prefs.hoursBasis === 'actual' || prefs.hoursBasis === 'both'
-        ? prefs.hoursBasis : 'estimated';
-      const hasEstField = !!(fieldMap && fieldMap.estimated && fieldMap.estimated.id);
-      const hasActField = !!(fieldMap && fieldMap.actual && fieldMap.actual.id);
-      const fieldReady = basisPref === 'actual' ? hasActField
-        : (basisPref === 'both' ? (hasEstField && hasActField) : hasEstField);
-      const canWarnMissing = fieldReady && prefs.warnMissingEst !== false;
-      const missBasis = basisPref === 'actual' ? 'act' : (basisPref === 'both' ? 'both' : 'est');
-      const missing = canWarnMissing ? NS.stats.missingHours(rows, missBasis).count : 0;
-      renderResult(sum, hasFieldMap, !!snapshot.truncated, range, snapshot.savedAt, missing,
-        snapshot.memberErrors, rows, scope.members.length);
-      if (!force && !isCurrentMonth) {
-        NS.rangeData.refreshThisMonthIfNeeded(scope, prefs).catch(warn);
-      }
+      state.selection = { route, range, scope, query, snapshot: result.snapshot };
+      showSnapshot(state.selection);
     } catch (e) {
       if (seq !== state.seq || isAbort(e)) return;
-      warn(e);
+      warn();
       renderError(e);
     } finally {
       if (state.abort === controller) state.abort = null;
@@ -1146,14 +1155,13 @@
     scheduleRefresh();
   }
 
-  function samePrefs(a, b) {
+  function sameNonScopePrefs(a, b) {
     if (!a || !b) return false;
     return a.showSummaryBar === b.showSummaryBar &&
       a.dateBasis === b.dateBasis &&
       a.defaultRange === b.defaultRange &&
       JSON.stringify(a.summaryBarItems || []) === JSON.stringify(b.summaryBarItems || []) &&
       a.includeSelf === b.includeSelf &&
-      a.taskScope === b.taskScope &&
       a.workDiffBasis === b.workDiffBasis &&
       a.excludeCancelled === b.excludeCancelled &&
       a.warnMissingEst === b.warnMissingEst &&
@@ -1169,25 +1177,40 @@
     try {
       cfg = await NS.store.get();
     } catch (e) {
-      warn(e);
+      warn();
     }
     state.prefs = (cfg && cfg.prefs) || FALLBACK_PREFS;
 
     try {
       NS.store.onChange(function (next) {
         const prefs = (next && next.prefs) || FALLBACK_PREFS;
-        if (samePrefs(prefs, state.prefs)) return;
-        const wasEnabled = state.enabled;
+        const previous = state.prefs;
         state.prefs = prefs;
+        if (sameNonScopePrefs(prefs, previous)) {
+          // 状态仅影响本地统计。查询途中由返回时的最新偏好过滤，不取消或重发请求。
+          const selection = currentSelection();
+          if (!selection) return;
+          const orgId = selection.scope.ctx.orgId;
+          if (NS.stats.taskScopeChanged(previous, prefs, orgId)) showSnapshot(selection);
+          return;
+        }
         applyTheme();
-        if (prefs.showSummaryBar === false || !wasEnabled) {
+        if (prefs.showSummaryBar === false || !state.enabled) {
           apply();          // 开关变化：整体启停
         } else {
           refreshNow();     // 口径/主题变化：重算一次
         }
+      }, function (snapshots) {
+        const selection = currentSelection();
+        if (!selection) return;
+        const latest = NS.rangeData.selectSnapshot(snapshots, selection.scope, selection.query);
+        if (latest && latest.savedAt > selection.snapshot.savedAt) {
+          selection.snapshot = latest;
+          showSnapshot(selection);
+        }
       });
     } catch (e) {
-      warn(e);
+      warn();
     }
 
     apply();

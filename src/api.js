@@ -4,6 +4,8 @@
   const NS = (window.YXWT = window.YXWT || {});
 
   const PROJEX_BASE = '/projex/api';
+  const ME_PATH = '/uiless/api/sdk/users/me';
+  const WORKITEM_LIST_PATH = '/workitem/workitem/list';
   const CHARSET_KEY = '_input_charset';
   const NOT_LOGGED_IN = 'YXWT_NOT_LOGGED_IN';
   const MAX_PAGE_SIZE = 200;
@@ -16,7 +18,7 @@
    * 工时写入端点（**已在真实云效上抓包实证**，不是猜的）。
    *
    * 关键认知：云效的工时**不走通用字段接口**。虽然「预计工时 / 实际工时」在
-   * 工作项列表里以自定义字段（如 101586 / 101587）的形式读得到，但写入有专门的端点，
+   * 工作项列表里以自定义字段的形式读得到，但写入有专门的端点，
    * body 里还要带记录人、是否含休息日这些工时特有的参数。
    * 之前按 `field/value` 的形状写，云效一律回 400。
    *
@@ -188,10 +190,20 @@
     const opts = options || {};
     const base = opts.base || 'projex';
     const method = (opts.method || 'GET').toUpperCase();
-    const url = base === 'raw' ? String(path) : buildProjexUrl(path);
+    let url = base === 'raw' ? String(path) : buildProjexUrl(path);
 
     const headers = Object.assign({ Accept: 'application/json, text/plain, */*' }, opts.headers || {});
     const init = { method: method, credentials: 'include', headers: headers };
+    if (typeof document === 'undefined') {
+      // worker 无法使用云效页面的相对地址；只放行身份和工作项列表两个固定的读取请求。
+      if (!(method === 'GET' && url === ME_PATH) &&
+          !(method === 'POST' && url === buildProjexUrl(WORKITEM_LIST_PATH))) {
+        throw apiError('后台仅允许读取身份和工作项列表', 'YXWT_READ_ONLY', null);
+      }
+      url = 'https://devops.aliyun.com' + url;
+      init.redirect = 'error';
+      init.cache = 'no-store';
+    }
     if (opts.signal) {
       init.signal = opts.signal;
     }
@@ -348,7 +360,7 @@
   }
 
   async function me() {
-    const json = await req('/uiless/api/sdk/users/me', { base: 'raw' });
+    const json = await req(ME_PATH, { base: 'raw' });
     const result = (json && json.result) || {};
     const user = result.user || {};
     const userId = user.id || user.identifier || null;
@@ -517,17 +529,19 @@
     const orderBy = o.orderBy ? JSON.stringify(o.orderBy) : null;
     // 「按状态分组 / 按类别分组」那排标签选中哪一项，云效是靠这个独立参数发的，
     // 不在 conditions 里。不带它就等于统计整个视图（页面显示 25 条、插件显示 3307 条）。
-    // 实证形状（2026-08-22 抓的云效自己的请求）：
+    // 参数结构示例，状态 ID 由当前视图动态取得。
     //   {"fieldIdentifier":"status","className":"status","format":"list",
-    //    "value":["100005"],"operator":"EQUALS"}     ← value 是 identifier 不是名字
+    //    "value":["<statusId>"],"operator":"EQUALS"}     ← value 是 identifier 不是名字
     const groupCondition = o.groupCondition ? JSON.stringify(o.groupCondition) : null;
 
     const items = [];
     let total = 0;
     let truncated = false;
-    let page = 1;
+    let page = toPositiveInt(o.startPage, 1, maxPages);
+    const offset = (page - 1) * pageSize;
 
     for (; page <= maxPages; page++) {
+      if (o.signal) o.signal.throwIfAborted();
       const body = {
         spaceType: spaceType,
         spaceIdentifier: String(o.spaceIdentifier == null ? '' : o.spaceIdentifier),
@@ -549,37 +563,40 @@
         body.groupCondition = groupCondition;
       }
 
-      const json = await req('/workitem/workitem/list', {
+      const json = await req(WORKITEM_LIST_PATH, {
         method: 'POST',
         body: body,
         signal: o.signal
       });
 
-      const arr = Array.isArray(json.result) ? json.result
-        : (json.result && Array.isArray(json.result.data) ? json.result.data : []);
+      const arr = Array.isArray(json.result) ? json.result : json.result && json.result.data;
+      if (!Array.isArray(arr)) throw new Error('云效返回的工作项列表格式异常，请重试。');
       const reported = Number(json.totalCount != null ? json.totalCount
         : (json.result && json.result.totalCount != null ? json.result.totalCount : NaN));
       for (let i = 0; i < arr.length; i++) {
         items.push(arr[i]);
       }
-      total = isFinite(reported) ? reported : items.length;
+      const loaded = offset + items.length;
+      const knownTotal = Number.isFinite(reported) && reported >= 0;
+      total = knownTotal ? reported : loaded;
+      if (arr.length < pageSize && loaded < total) {
+        throw new Error('云效返回的工作项数量不足，请重试。');
+      }
 
       if (onProgress) {
         try {
-          onProgress(items.length, total);
+          onProgress(loaded, knownTotal ? total : null, arr, page);
         } catch (e) {
           // 进度回调不该影响拉取
         }
       }
 
-      if (!arr.length || items.length >= total || arr.length < pageSize) {
+      if (arr.length < pageSize || (knownTotal && loaded >= total)) {
         break;
       }
     }
 
-    if (page > maxPages && items.length < total) {
-      truncated = true;
-    }
+    if (page > maxPages) truncated = true;
     return { items: items, total: total, truncated: truncated };
   }
 
@@ -916,12 +933,6 @@
           ((e && e.message) || '写入失败') +
           (e && e.code !== undefined && e.code !== null ? '（code ' + e.code + '）' : '') +
           (e && e.traceId ? ' traceId=' + e.traceId : ''));
-        try {
-          console.warn('[云效工时统计] 工时写入失败：', {
-            which: which, endpoint: writer.key, path: writer.path, body: body,
-            error: (e && e.message) || e, code: e && e.code, traceId: e && e.traceId
-          });
-        } catch (ignored) { /* 控制台不可用时静默 */ }
       }
     }
 
@@ -964,14 +975,6 @@
         from: before, to: target, delta: delta, endpoint: writer.key
       };
     }
-    // 写入成功也留一条日志：万一出现「提示成功但刷新后没有」，
-    // 这条能直接看出「写前是多少、写了多少、写后复核读回多少」，不用再猜。
-    try {
-      console.info('[云效工时统计] 工时已写入：', {
-        workitemId: workitemId, which: which, endpoint: writer.key,
-        before: before, target: target, delta: delta, verified: after
-      });
-    } catch (ignored) { /* 控制台不可用时静默 */ }
     return { ok: true, from: before, to: target, delta: delta, endpoint: writer.key };
   }
 
@@ -1079,12 +1082,6 @@
       const detail = 'fieldValue → ' + ((e && e.message) || '写入失败') +
         (e && e.code !== undefined && e.code !== null ? '（code ' + e.code + '）' : '') +
         (e && e.traceId ? ' traceId=' + e.traceId : '');
-      try {
-        console.warn('[云效工时统计] 日期字段写入失败：', {
-          workitemId: workitemId, fieldId: fieldId, body: body, csrf: !!token,
-          error: (e && e.message) || e, code: e && e.code, traceId: e && e.traceId
-        });
-      } catch (ignored) { /* 控制台不可用时静默 */ }
       return { ok: false, error: detail, attempts: [detail], from: before, to: target };
     }
 
@@ -1100,11 +1097,6 @@
         break;
       }
       if (ymdOf(after) === target) {
-        try {
-          console.info('[云效工时统计] 日期字段已写入：', {
-            workitemId: workitemId, fieldId: fieldId, before: before, target: target, verified: after
-          });
-        } catch (ignored) { /* 控制台不可用时静默 */ }
         return { ok: true, from: before, to: target, endpoint: 'fieldValue' };
       }
       if (i < waits.length - 1) await sleep(waits[i]);

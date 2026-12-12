@@ -23,10 +23,13 @@
     prefs: {
       dailyTargetHours: 8,
       dateBasis: 'planEnd',      // 'planEnd' | 'finishTime' | 'planStart'
-      taskScope: 'all',          // 'all' | 'completed'，仅影响本地展示与统计，不改变区间快照
+      taskScope: 'all',          // 未单独配置的组织沿用 'all' | 'completed'
+      taskScopeByOrg: {},        // { [orgId]: 'all' | 'completed' | 非空状态名数组 }，不改变区间快照
       // 工作日目标偏差采用的有效工时：逐任务取预计/实际较大值，或固定使用其中一列。
       workDiffBasis: 'max',      // 'max' | 'estimated' | 'actual'
       defaultView: 'personal',  // 'personal' | 'team'
+      autoSync: true,
+      teamRankMode: 'total',    // 'total' | 'average'
       defaultRange: 'thisWeek',
       // 空数组保持旧版悬浮条样式；非空时按所选概览指标显示，range 由 summaryItems 强制保留。
       summaryBarItems: [],
@@ -198,13 +201,63 @@
     });
   }
 
+  // 选择与默认范围相同或传入 null 时，恢复跟随设置页的默认值。
+  function setTaskScope(orgId, scope) {
+    const key = String(orgId || '');
+    if (!key || key === '__proto__') return Promise.reject(new Error('无法确定当前组织'));
+    if (scope !== null && scope !== 'all' && scope !== 'completed' &&
+        !(Array.isArray(scope) && scope.length && scope.every(name => typeof name === 'string'))) {
+      return Promise.reject(new Error('请至少选择一个任务状态'));
+    }
+    const value = Array.isArray(scope) ? Array.from(new Set(scope)) : scope;
+    return enqueue(async function () {
+      const prefs = await getPrefs();
+      if (value === null || value === prefs.taskScope) delete prefs.taskScopeByOrg[key];
+      else prefs.taskScopeByOrg[key] = value;
+      await rawSet({ prefs: prefs });
+    });
+  }
+
+  // 奖金总额与各面板的筛选独立存储，避免更新常用条件时读写工时快照或覆盖另一个面板。
+  const PANEL_PREFIX = 'yxwt-panel:';
+
+  function panelKey(ctx, panel) {
+    if (!ctx || !ctx.orgId || !ctx.userId || ctx.stale) return '';
+    return PANEL_PREFIX + JSON.stringify([String(ctx.orgId), String(ctx.userId), panel]);
+  }
+
+  async function getPanelState(ctx, panel) {
+    const key = panelKey(ctx, panel);
+    if (!key) return {};
+    await queue;
+    const raw = await callArea('get', key);
+    return isPlainObject(raw[key]) ? clone(raw[key]) : {};
+  }
+
+  async function setPanelState(ctx, panel, patch) {
+    const key = panelKey(ctx, panel);
+    if (!key) throw new Error('请先确认云效账号和组织。');
+    if ('bonusCents' in patch && patch.bonusCents !== null &&
+        (panel !== 'team' || !Number.isSafeInteger(patch.bonusCents) || patch.bonusCents < 0)) {
+      throw new Error('奖金总额无效。');
+    }
+    const changes = clone(patch);
+    return enqueue(async function () {
+      const raw = await callArea('get', key);
+      const next = { ...raw[key], ...changes };
+      if (next.bonusCents === null) delete next.bonusCents;
+      if (next.search === '') delete next.search;
+      await rawSet({ [key]: next });
+    });
+  }
+
   function getFieldMap(orgId) {
     const key = String(orgId || '');
     if (!key) {
       return Promise.resolve(null);
     }
-    return get().then(function (cfg) {
-      const map = cfg.fieldMap[key];
+    return callArea('get', 'fieldMap').then(function (cfg) {
+      const map = cfg.fieldMap && cfg.fieldMap[key];
       return isPlainObject(map) ? map : null;
     });
   }
@@ -291,7 +344,7 @@
       return Promise.resolve([]);
     }
     return enqueue(function () {
-      return rawGet().then(function (raw) {
+      return callArea('get', ['prefs', 'contacts', 'membersByOrg']).then(function (raw) {
         const cfg = deepMerge(DEFAULTS, raw);
         const patch = migrateMembers(cfg);
         if (!patch) {
@@ -370,8 +423,8 @@
     if (!key || key === '__proto__' || key === 'constructor' || key === 'prototype') {
       return Promise.resolve([]);
     }
-    return get().then(function (cfg) {
-      return normalizeGroups(cfg.groupsByOrg[key], false);
+    return callArea('get', 'groupsByOrg').then(function (cfg) {
+      return normalizeGroups(cfg.groupsByOrg && cfg.groupsByOrg[key], false);
     });
   }
 
@@ -474,9 +527,9 @@
 
   function getContext(orgId) {
     const key = String(orgId || '');
-    return get().then(function (cfg) {
+    return callArea('get', key ? 'contextByOrg' : 'context').then(function (cfg) {
       if (key) {
-        const hit = cfg.contextByOrg[key];
+        const hit = cfg.contextByOrg && cfg.contextByOrg[key];
         if (isPlainObject(hit) && hit.userId) {
           return clone(hit);
         }
@@ -494,9 +547,8 @@
     }
     const key = String(ctx.orgId || '');
     return enqueue(function () {
-      return rawGet().then(function (raw) {
-        const cfg = deepMerge(DEFAULTS, raw);
-        const byOrg = clone(cfg.contextByOrg);
+      return callArea('get', 'contextByOrg').then(function (raw) {
+        const byOrg = isPlainObject(raw.contextByOrg) ? raw.contextByOrg : {};
         if (key) {
           byOrg[key] = clone(ctx);
         }
@@ -512,8 +564,8 @@
     if (!key) {
       return Promise.resolve({});
     }
-    return get().then(function (cfg) {
-      const book = cfg.contacts[key];
+    return callArea('get', 'contacts').then(function (cfg) {
+      const book = cfg.contacts && cfg.contacts[key];
       return isPlainObject(book) ? book : {};
     });
   }
@@ -631,22 +683,43 @@
     });
   }
 
-  function getRangeSnapshot(cacheKey) {
-    const key = String(cacheKey || '');
-    if (!key) return Promise.resolve(null);
-    return get().then(function (cfg) {
-      const hit = cfg.rangeSnapshots[key];
-      return isPlainObject(hit) ? clone(hit) : null;
+  // 多个云效标签共享本地存储，串行合并快照与断点，避免另一标签的进度被旧副本覆盖。
+  function updateRanges(task) {
+    return enqueue(function () {
+      return typeof navigator !== 'undefined' && navigator.locks
+        ? navigator.locks.request('yxwt-range-write', task) : task();
     });
   }
 
-  function setRangeSnapshot(cacheKey, snapshot) {
+  function getRangeSnapshots() {
+    return callArea('get', 'rangeSnapshots').then(function (raw) {
+      return isPlainObject(raw.rangeSnapshots) ? raw.rangeSnapshots : {};
+    });
+  }
+
+  function getRangeSnapshot(cacheKey) {
+    const key = String(cacheKey || '');
+    if (!key) return Promise.resolve(null);
+    return getRangeSnapshots().then(function (all) {
+      const hit = all[key];
+      return isPlainObject(hit) ? hit : null;
+    });
+  }
+
+  function setRangeSnapshot(cacheKey, snapshot, startedAt, resume) {
     const key = String(cacheKey || '');
     if (!key || !isPlainObject(snapshot)) return Promise.resolve(null);
-    return enqueue(function () {
+    return updateRanges(function () {
       return rawGet().then(function (raw) {
-        const cfg = deepMerge(DEFAULTS, raw);
-        const all = clone(cfg.rangeSnapshots);
+        const all = raw.rangeSnapshots || {};
+        if (startedAt && raw.rangeEditedAt > startedAt) throw new Error('工时已变更，请重新查询。');
+        const progress = raw.rangeProgress || {};
+        const expired = pruneProgress(progress);
+        const pending = progress[key];
+        if (pending && pending.paused && (!resume || pending.startedAt > startedAt)) {
+          throw new Error('该查询已暂停，请点击继续查询。');
+        }
+        if (startedAt && all[key] && all[key].savedAt > startedAt) return all[key];
         const next = clone(snapshot);
         next.savedAt = typeof next.savedAt === 'number' ? next.savedAt : Date.now();
         all[key] = next;
@@ -656,8 +729,56 @@
         });
         keys.slice(12).forEach(function (oldKey) { delete all[oldKey]; });
 
-        return rawSet({ rangeSnapshots: all }).then(function () { return clone(next); });
+        const payload = { rangeSnapshots: all };
+        if (pending || expired) {
+          delete progress[key];
+          payload.rangeProgress = progress;
+        }
+        return rawSet(payload).then(function () { return next; });
       });
+    });
+  }
+
+  const PROGRESS_TTL = 2 * 60 * 60 * 1000;
+
+  function pruneProgress(progress) {
+    const oldest = Date.now() - PROGRESS_TTL;
+    let expired = false;
+    for (const key of Object.keys(progress)) {
+      if (!(progress[key] && progress[key].startedAt > oldest)) {
+        delete progress[key];
+        expired = true;
+      }
+    }
+    return expired;
+  }
+
+  async function getRangeProgress() {
+    const raw = await callArea('get', 'rangeProgress');
+    const progress = raw.rangeProgress || {};
+    pruneProgress(progress);
+    return progress;
+  }
+
+  function saveRangeProgress(key, draft, resume) {
+    return updateRanges(async function () {
+      const all = await getRangeProgress();
+      const { rangeEditedAt } = await callArea('get', 'rangeEditedAt');
+      if (rangeEditedAt > draft.startedAt) throw new Error('工时已变更，请重新查询。');
+      if (all[key] && (all[key].startedAt > draft.startedAt || (all[key].paused && !resume))) return;
+      all[key] = draft;
+      const keys = Object.keys(all).sort((a, b) => all[b].startedAt - all[a].startedAt);
+      for (const old of keys.slice(4)) delete all[old];
+      await rawSet({ rangeProgress: all });
+    });
+  }
+
+  function discardRangeProgress(key, startedAt) {
+    return updateRanges(async function () {
+      const all = await getRangeProgress();
+      if (!all[key] || all[key].startedAt !== startedAt) return;
+      delete all[key];
+      await rawSet({ rangeProgress: all });
     });
   }
 
@@ -695,10 +816,9 @@
     });
     if (!Object.keys(byId).length) return Promise.resolve({ snapshots: 0, rows: 0, dropped: 0 });
 
-    return enqueue(function () {
+    return updateRanges(function () {
       return rawGet().then(function (raw) {
-        const cfg = deepMerge(DEFAULTS, raw);
-        const all = clone(cfg.rangeSnapshots);
+        const all = raw.rangeSnapshots || {};
         let snapshotCount = 0;
         let rowCount = 0;
         let dropped = 0;
@@ -739,8 +859,10 @@
           }
         });
 
-        if (!snapshotCount && !dropped) return { snapshots: 0, rows: 0, dropped: 0 };
-        return rawSet({ rangeSnapshots: all }).then(function () {
+        // 已完成的分页可能带着写回前的旧值，作废断点，并阻止进行中的旧查询覆盖新值。
+        const patch = { rangeProgress: {}, rangeEditedAt: Date.now() };
+        if (snapshotCount || dropped) patch.rangeSnapshots = all;
+        return rawSet(patch).then(function () {
           return { snapshots: snapshotCount, rows: rowCount, dropped: dropped };
         });
       });
@@ -751,7 +873,7 @@
    * 监听本地配置变化。cb(cfg, changes)，cfg 是合并后的完整配置。
    * 返回取消监听的函数。
    */
-  function onChange(cb) {
+  function onChange(cb, onSnapshots) {
     const noop = function () {};
     if (typeof cb !== 'function') {
       return noop;
@@ -763,14 +885,18 @@
       if (areaName !== 'local') {
         return;
       }
+      if (changes.rangeSnapshots && onSnapshots) onSnapshots(changes.rangeSnapshots.newValue || {});
+      // 本月定时同步、保存分页时无需为每个监听器重新读一遍所有区间。
+      if (Object.keys(changes).every(key => key.startsWith(PANEL_PREFIX) ||
+          ['rangeProgress', 'rangeEditedAt', 'rangeSnapshots'].includes(key))) return;
       get().then(function (cfg) {
         try {
           cb(cfg, changes);
         } catch (e) {
-          console.warn('[YXWT.store] onChange 回调异常', e);
+          console.warn('[YXWT.store] onChange 回调异常');
         }
-      }, function (e) {
-        console.warn('[YXWT.store] onChange 读取配置失败', e);
+      }, function () {
+        console.warn('[YXWT.store] onChange 读取配置失败');
       });
     };
     chrome.storage.onChanged.addListener(handler);
@@ -794,6 +920,9 @@
     getPrefs: getPrefs,
     set: set,
     setPrefs: setPrefs,
+    setTaskScope: setTaskScope,
+    getPanelState,
+    setPanelState,
     getFieldMap: getFieldMap,
     setFieldMap: setFieldMap,
     getMembers: getMembers,
@@ -809,6 +938,10 @@
     addContacts: addContacts,
     removeContact: removeContact,
     getRangeSnapshot: getRangeSnapshot,
+    getRangeSnapshots: getRangeSnapshots,
+    getRangeProgress: getRangeProgress,
+    saveRangeProgress: saveRangeProgress,
+    discardRangeProgress: discardRangeProgress,
     setRangeSnapshot: setRangeSnapshot,
     patchRangeSnapshots: patchRangeSnapshots,
     onChange: onChange,
