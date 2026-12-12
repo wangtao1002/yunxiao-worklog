@@ -30,19 +30,18 @@
    * 1. 设计令牌
    * ------------------------------------------------------------------ */
 
-  // 主色走靛蓝（indigo-blue），刻意避开云效自己的 #1890ff，保证插件有独立识别度
   const LIGHT_TOKENS = [
     'color-scheme: only light !important;',
-    '--yx-bg:#f4f6fa;',
+    '--yx-bg:#f1f5f3;',
     '--yx-surface:#ffffff;',
-    '--yx-surface-2:#eef1f7;',
-    '--yx-border:#e3e7f0;',
-    '--yx-border-strong:#ccd3e2;',
-    '--yx-text:#1a2030;',
-    '--yx-text-dim:#6a7488;',
-    '--yx-accent:#2f56d9;',
-    '--yx-accent-2:#5b7cf0;',
-    '--yx-accent-soft:rgba(47,86,217,.10);',
+    '--yx-surface-2:#edf3f0;',
+    '--yx-border:#dce7e2;',
+    '--yx-border-strong:#bccfc7;',
+    '--yx-text:#182c28;',
+    '--yx-text-dim:#526c64;',
+    '--yx-accent:#086f61;',
+    '--yx-accent-2:#075d52;',
+    '--yx-accent-soft:rgba(8,111,97,.11);',
     '--yx-on-accent:#ffffff;',
     '--yx-ok:#1a9c62;',
     '--yx-warn:#c9781f;',
@@ -57,21 +56,21 @@
 
   const DARK_TOKENS = [
     'color-scheme: only dark !important;',
-    '--yx-bg:#12151c;',
-    '--yx-surface:#191d26;',
-    '--yx-surface-2:#222836;',
-    '--yx-border:#2b3241;',
-    '--yx-border-strong:#3b4456;',
-    '--yx-text:#e5e9f2;',
-    '--yx-text-dim:#8b95aa;',
-    '--yx-accent:#6f8dff;',
-    '--yx-accent-2:#94aaff;',
-    '--yx-accent-soft:rgba(111,141,255,.16);',
-    '--yx-on-accent:#0e1220;',
+    '--yx-bg:#111b1a;',
+    '--yx-surface:#182623;',
+    '--yx-surface-2:#243530;',
+    '--yx-border:#30433d;',
+    '--yx-border-strong:#48635a;',
+    '--yx-text:#e5f0ec;',
+    '--yx-text-dim:#a5bfb5;',
+    '--yx-accent:#6be0c1;',
+    '--yx-accent-2:#9aebd5;',
+    '--yx-accent-soft:rgba(107,224,193,.14);',
+    '--yx-on-accent:#0b211b;',
     '--yx-ok:#33b87b;',
     '--yx-warn:#dda250;',
     '--yx-danger:#ef7069;',
-    '--yx-on-danger:#0e1220;',
+    '--yx-on-danger:#0b211b;',
     '--yx-overlay:rgba(5,8,14,.62);',
     '--yx-radius:10px;',
     '--yx-radius-sm:7px;',
@@ -94,9 +93,9 @@
   all: initial;               /* 切断云效页面的继承（字号/行高/颜色），先重置再定义 */
   display:block;
   ` + FONTS + LIGHT_TOKENS + `
-  font-family:var(--yx-font);
-  font-size:13px;
-  line-height:1.5;
+  font-family:var(--yx-font) !important;
+  font-size:13px !important;
+  line-height:1.5 !important;
   color:var(--yx-text) !important; /* 与 color-scheme 一起覆盖 HOST_STYLE 的 all:initial */
   -webkit-font-smoothing:antialiased;
   text-rendering:optimizeLegibility;
@@ -685,7 +684,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
   const HOSTS = new Map();
   let lastRoot = null;
 
-  function mount(hostId) {
+  function mount(hostId, options) {
     const id = String(hostId || 'yxwt-host');
     const cached = HOSTS.get(id);
     if (cached && cached.host.isConnected && cached.host.shadowRoot) {
@@ -701,6 +700,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
     }
     host.setAttribute('data-yxwt', '');
     host.style.cssText = HOST_STYLE;
+    if (options && options.modal) host.style.setProperty('z-index', String(Z_BASE + 100), 'important');
     // 挂在 documentElement 上而不是 body：云效会重建 body 子树
     if (host.parentNode !== document.documentElement) {
       document.documentElement.appendChild(host);
@@ -738,6 +738,31 @@ button,input,select,textarea{font:inherit;color:inherit;}
     } else {
       host.removeAttribute('data-theme');
     }
+  }
+
+  function focusDialog(root, dialog, heading) {
+    let previous = document.activeElement;
+    while (previous && previous.shadowRoot && previous.shadowRoot.activeElement) {
+      previous = previous.shadowRoot.activeElement;
+    }
+    function onTab(event) {
+      if (event.key !== 'Tab' || event.defaultPrevented) return;
+      const controls = Array.from(dialog.querySelectorAll(FOCUSABLE + ',summary')).filter(function (node) {
+        return node.tabIndex >= 0 && node.getClientRects().length;
+      });
+      const index = controls.indexOf(root.activeElement);
+      const last = controls.length - 1;
+      if (index < 0 || (event.shiftKey ? index === 0 : index === last)) {
+        event.preventDefault();
+        (controls[event.shiftKey ? last : 0] || heading).focus();
+      }
+    }
+    dialog.addEventListener('keydown', onTab);
+    heading.focus({ preventScroll: true });
+    return function () {
+      dialog.removeEventListener('keydown', onTab);
+      if (previous && previous.isConnected && previous !== document.body) previous.focus({ preventScroll: true });
+    };
   }
 
   function resolveHost(target) {
@@ -935,6 +960,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
     mount: mount,
     unmount: unmount,
     setTheme: setTheme,
+    focusDialog: focusDialog,
     toast: toast,
     confirmDialog: confirmDialog
   };

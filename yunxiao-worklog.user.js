@@ -22,7 +22,7 @@
 
   window.YXWT = window.YXWT || {};
   window.YXWT.__version = "0.3.7";
-  window.YXWT.__optionsHtml = "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>云效工时统计 · 设置<\/title><style>\n  *, *::before, *::after { box-sizing: border-box; }\n\n  :root {\n    color-scheme: only light;\n    --bg: #f4f6fa;\n    --bg-soft: #edf1f8;\n    --card: #ffffff;\n    --border: #e2e8f2;\n    --border-strong: #ccd6e6;\n    --text: #17202c;\n    --muted: #66738a;\n    --accent: #2f6bff;\n    --accent-ink: #ffffff;\n    --accent-soft: rgba(47, 107, 255, .10);\n    --danger: #cf3438;\n    --danger-soft: rgba(207, 52, 56, .09);\n    --ok: #1c8b52;\n    --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 10px 28px rgba(16, 24, 40, .06);\n    --radius: 12px;\n  }\n\n  @media (prefers-color-scheme: dark) {\n    :root:not([data-theme=\"light\"]) {\n      color-scheme: only dark;\n      --bg: #0e1118;\n      --bg-soft: #151a24;\n      --card: #161b25;\n      --border: #262d3b;\n      --border-strong: #3a4457;\n      --text: #e7ecf4;\n      --muted: #8d99ad;\n      --accent: #6d9bff;\n      --accent-ink: #0e1118;\n      --accent-soft: rgba(109, 155, 255, .14);\n      --danger: #ff6f72;\n      --danger-soft: rgba(255, 111, 114, .13);\n      --ok: #4ecb8a;\n      --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 12px 32px rgba(0, 0, 0, .35);\n    }\n  }\n\n  :root[data-theme=\"dark\"] {\n    color-scheme: only dark;\n    --bg: #0e1118;\n    --bg-soft: #151a24;\n    --card: #161b25;\n    --border: #262d3b;\n    --border-strong: #3a4457;\n    --text: #e7ecf4;\n    --muted: #8d99ad;\n    --accent: #6d9bff;\n    --accent-ink: #0e1118;\n    --accent-soft: rgba(109, 155, 255, .14);\n    --danger: #ff6f72;\n    --danger-soft: rgba(255, 111, 114, .13);\n    --ok: #4ecb8a;\n    --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 12px 32px rgba(0, 0, 0, .35);\n  }\n\n  body {\n    margin: 0;\n    background: var(--bg);\n    color: var(--text);\n    font-family: -apple-system, \"PingFang SC\", \"Microsoft YaHei\", system-ui, sans-serif;\n    font-size: 14px;\n    line-height: 1.55;\n    -webkit-font-smoothing: antialiased;\n  }\n\n  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }\n  .num, input[type=\"number\"] { font-variant-numeric: tabular-nums; }\n\n  .wrap { max-width: 920px; margin: 0 auto; padding: 34px 20px 72px; }\n\n  /* 顶部 */\n  .hd { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }\n  .hd .logo { width: 42px; height: 42px; flex: none; border-radius: 11px; box-shadow: var(--shadow); }\n  .hd h1 { margin: 0; font-size: 19px; font-weight: 650; letter-spacing: .2px; }\n  .hd .sub { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }\n  .hd .ver {\n    margin-left: auto; font-size: 12px; color: var(--muted);\n    border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; background: var(--card);\n  }\n\n  /* 卡片 */\n  .card {\n    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);\n    box-shadow: var(--shadow); padding: 6px 22px 20px; margin-bottom: 18px;\n  }\n  .card > h2 {\n    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;\n    margin: 0; padding: 16px 0 12px; font-size: 14.5px; font-weight: 650;\n  }\n  .card > h2 .tools { margin-left: auto; display: flex; gap: 8px; }\n  .card > h2::before {\n    content: \"\"; width: 3px; height: 14px; border-radius: 2px; background: var(--accent); flex: none;\n  }\n  .card.danger { border-color: color-mix(in srgb, var(--danger) 40%, var(--border)); }\n  .card.danger > h2::before { background: var(--danger); }\n  .hint { margin: 0 0 14px; font-size: 12.5px; color: var(--muted); }\n\n  /* 设置行 */\n  .row {\n    display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 18px;\n    align-items: center; padding: 13px 0; border-top: 1px solid var(--border);\n  }\n  .row.top { align-items: start; }\n  .lb { font-size: 13px; font-weight: 600; }\n  .lb small { display: block; margin-top: 3px; font-size: 12px; font-weight: 400; color: var(--muted); }\n\n  input[type=\"text\"], input[type=\"number\"], select {\n    width: 100%; max-width: 320px; padding: 7px 10px; font: inherit; font-size: 13px;\n    color: var(--text); background: var(--bg-soft);\n    border: 1px solid var(--border-strong); border-radius: 8px; outline: none;\n  }\n  input[type=\"number\"] { max-width: 130px; }\n  input[type=\"text\"]:focus, input[type=\"number\"]:focus, select:focus {\n    border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); background: var(--card);\n  }\n  input[type=\"checkbox\"], input[type=\"radio\"] { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; }\n  .check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; }\n  .unit { margin-left: 8px; font-size: 12.5px; color: var(--muted); }\n  .field { display: flex; align-items: center; }\n\n  .metric-picks { display: flex; flex-wrap: wrap; gap: 8px; max-width: 620px; }\n  .metric-pick {\n    display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px;\n    border: 1px solid var(--border-strong); border-radius: 8px; background: var(--bg-soft);\n    font-size: 12.5px; cursor: pointer; user-select: none;\n  }\n  .metric-pick.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }\n  .metric-pick.fixed { cursor: default; }\n  .metric-pick .required { font-size: 10.5px; color: var(--muted); }\n  .metric-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 9px; }\n  .metric-note { color: var(--muted); font-size: 12px; }\n\n  .radios { display: flex; flex-direction: column; gap: 9px; }\n  .radios label { display: inline-flex; align-items: flex-start; gap: 9px; cursor: pointer; font-size: 13px; }\n  .radios label span small { display: block; color: var(--muted); font-size: 12px; }\n  .warn {\n    margin-top: 4px; padding: 10px 12px; border: 1px solid var(--danger);\n    background: var(--danger-soft); color: var(--danger);\n    border-radius: 9px; font-size: 12.5px; line-height: 1.65;\n  }\n  .warn strong { font-weight: 650; }\n  /* 读取本地设置失败时整块表单锁死，避免呈现一个「看着能改、其实存不进去」的界面 */\n  .is-disabled { opacity: .5; }\n  [hidden] { display: none !important; }\n\n  /* 按钮 */\n  .btn {\n    font: inherit; font-size: 12.5px; padding: 6px 13px; border-radius: 8px; cursor: pointer;\n    border: 1px solid var(--border-strong); background: var(--card); color: var(--text);\n    transition: background .12s, border-color .12s, opacity .12s;\n  }\n  .btn:hover { border-color: var(--accent); color: var(--accent); }\n  .btn:disabled { opacity: .5; cursor: default; border-color: var(--border-strong); color: var(--muted); }\n  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }\n  .btn.primary:hover { opacity: .88; color: var(--accent-ink); }\n  .btn.danger { border-color: var(--danger); color: var(--danger); background: transparent; }\n  .btn.danger:hover { background: var(--danger-soft); }\n  .btn.sm { padding: 3px 9px; font-size: 12px; border-radius: 7px; }\n  .btn.link { border: 0; background: none; color: var(--muted); padding: 3px 6px; }\n  .btn.link:hover { color: var(--danger); }\n\n  /* 组织块（字段映射 / 通讯录共用） */\n  .org { border: 1px solid var(--border); border-radius: 10px; background: var(--bg-soft); padding: 14px 16px; margin-bottom: 14px; }\n  .org:last-child { margin-bottom: 0; }\n  .org-hd { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-bottom: 12px; }\n  .org-hd .oid { font-size: 12px; color: var(--muted); word-break: break-all; }\n  .tag {\n    font-size: 11px; padding: 1px 8px; border-radius: 999px;\n    border: 1px solid var(--border-strong); color: var(--muted); background: var(--card); white-space: nowrap;\n  }\n  .tag.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }\n  .org-hd .sp { margin-left: auto; display: flex; gap: 8px; }\n\n  .fm-row { display: grid; grid-template-columns: 116px minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: center; margin-bottom: 8px; }\n  .fm-row .k { font-size: 12.5px; font-weight: 600; }\n  .fm-row .k small { display: block; font-weight: 400; font-size: 11.5px; color: var(--muted); }\n  .fm-row input { max-width: none; background: var(--card); }\n  .fm-foot { display: flex; align-items: center; gap: 10px; margin-top: 12px; }\n  .fm-foot .note { font-size: 12px; color: var(--muted); }\n\n  .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }\n  .person { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }\n  .avatar {\n    width: 28px; height: 28px; flex: none; border-radius: 50%; object-fit: cover;\n    background: var(--accent-soft); color: var(--accent);\n    display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 650;\n  }\n  .person .who { min-width: 0; flex: 1; }\n  .person .nm { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n  .person .uid { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n\n  .empty {\n    padding: 18px; border: 1px dashed var(--border-strong); border-radius: 10px;\n    color: var(--muted); font-size: 12.5px; text-align: center;\n  }\n\n  /* 页脚 */\n  .foot { margin-top: 26px; font-size: 12px; color: var(--muted); }\n  .foot details { margin-top: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); padding: 0 14px; }\n  .foot summary { cursor: pointer; padding: 10px 0; font-size: 12.5px; color: var(--text); }\n  .foot details p { margin: 0 0 12px; line-height: 1.7; }\n\n  /* toast */\n  .toast {\n    position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 14px);\n    padding: 9px 18px; border-radius: 999px; font-size: 13px;\n    background: var(--card); color: var(--text); border: 1px solid var(--border-strong);\n    box-shadow: var(--shadow); opacity: 0; pointer-events: none;\n    transition: opacity .16s ease, transform .16s ease; z-index: 2147483000;\n  }\n  .toast.show { opacity: 1; transform: translate(-50%, 0); }\n  .toast.success { border-color: var(--ok); color: var(--ok); }\n  .toast.error { border-color: var(--danger); color: var(--danger); }\n\n  /* 确认弹窗 */\n  .mask {\n    position: fixed; inset: 0; background: rgba(9, 12, 18, .48);\n    display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 2147483001;\n  }\n  .dialog {\n    width: 100%; max-width: 400px; background: var(--card); color: var(--text);\n    border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px;\n  }\n  .dialog h3 { margin: 0 0 8px; font-size: 15px; font-weight: 650; }\n  .dialog p { margin: 0 0 18px; font-size: 13px; color: var(--muted); line-height: 1.65; }\n  .dlg-actions { display: flex; justify-content: flex-end; gap: 10px; }\n\n  @media (max-width: 680px) {\n    .row { grid-template-columns: 1fr; gap: 8px; }\n    .fm-row { grid-template-columns: 1fr; }\n    .fm-row .k { margin-top: 4px; }\n  }\n<\/style><\/head><body>\n<div class=\"wrap\">\n\n  <header class=\"hd\">\n    <svg class=\"logo\" viewBox=\"0 0 48 48\" aria-hidden=\"true\">\n      <defs>\n        <linearGradient id=\"lg\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n          <stop offset=\"0\" stop-color=\"#4d84ff\"/>\n          <stop offset=\"1\" stop-color=\"#1b47cf\"/>\n        <\/linearGradient>\n      <\/defs>\n      <rect x=\"0\" y=\"0\" width=\"48\" height=\"48\" rx=\"11\" fill=\"url(#lg)\"/>\n      <rect x=\"11\" y=\"27\" width=\"6\" height=\"11\" rx=\"2\" fill=\"#fff\" opacity=\".82\"/>\n      <rect x=\"21\" y=\"20\" width=\"6\" height=\"18\" rx=\"2\" fill=\"#fff\" opacity=\".92\"/>\n      <rect x=\"31\" y=\"12\" width=\"6\" height=\"26\" rx=\"2\" fill=\"#fff\"/>\n    <\/svg>\n    <div>\n      <h1>云效工时统计<\/h1>\n      <p class=\"sub\">本地设置 · 所有数据只保存在这台浏览器里<\/p>\n    <\/div>\n    <span class=\"ver\" id=\"ver\">v-<\/span>\n  <\/header>\n\n  <div class=\"warn\" id=\"fatal\" hidden><\/div>\n\n  <section class=\"card general\" id=\"general\">\n    <h2>常规设置<\/h2>\n\n    <div class=\"row\">\n      <div class=\"lb\">每日标准工时<small>用于日历热力图判断某天工时是否不足<\/small><\/div>\n      <div class=\"field\">\n        <input type=\"number\" id=\"dailyTargetHours\" min=\"0\" max=\"24\" step=\"0.5\" class=\"num\">\n        <span class=\"unit\">小时 / 天<\/span>\n      <\/div>\n    <\/div>\n\n    <div class=\"row\">\n      <div class=\"lb\">默认归集口径<small>把一个工作项算到哪一天头上<\/small><\/div>\n      <div><select id=\"dateBasis\"><\/select><\/div>\n    <\/div>\n\n    <div class=\"row\">\n      <div class=\"lb\">任务状态范围<small>全部任务，或仅统计云效已标记完成的任务<\/small><\/div>\n      <div><select id=\"taskScope\"><\/select><\/div>\n    <\/div>\n\n    <div class=\"row\">\n      <div class=\"lb\">达标工时口径<small>“工时偏差”和“截止今日工时偏差”拿哪组工时与工作日目标比较<\/small><\/div>\n      <div>\n        <select id=\"workDiffBasis\"><\/select>\n        <div class=\"hint\" id=\"workDiffBasisHint\"><\/div>\n      <\/div>\n    <\/div>\n\n    <div class=\"row\">\n      <div class=\"lb\">默认时间范围<small>悬浮统计和打开面板时默认使用的区间<\/small><\/div>\n      <div><select id=\"defaultRange\"><\/select><\/div>\n    <\/div>\n\n    <div class=\"row top\">\n      <div class=\"lb\">悬浮条显示项<small>不选择时沿用当前默认样式；自定义后「范围」固定显示<\/small><\/div>\n      <div>\n        <div class=\"metric-picks\" id=\"summaryBarItems\"><\/div>\n        <div class=\"metric-foot\">\n          <span class=\"metric-note\" id=\"summaryBarItemsNote\"><\/span>\n          <button class=\"btn sm\" id=\"summaryBarItemsReset\" type=\"button\" hidden>恢复默认显示<\/button>\n        <\/div>\n      <\/div>\n    <\/div>\n\n    <div class=\"row\">\n      <div class=\"lb\">排除已取消<small>状态名里带「取消」的工作项不计入统计<\/small><\/div>\n      <div><label class=\"check\"><input type=\"checkbox\" id=\"excludeCancelled\"><span>统计时排除已取消的工作项<\/span><\/label><\/div>\n    <\/div>\n\n    <div class=\"row\">\n      <div class=\"lb\">统计展示口径<small>热力图、日均工时、未填提醒和分组排序拿哪个字段当基准<\/small><\/div>\n      <div>\n        <select id=\"hoursBasis\"><\/select>\n        <div class=\"hint\" id=\"hoursBasisHint\"><\/div>\n      <\/div>\n    <\/div>\n\n    <div class=\"row\">\n      <div class=\"lb\">未填工时提醒<small>统计范围里没填工时的任务标红、置顶，合计条上也会显示条数<\/small><\/div>\n      <div><label class=\"check\"><input type=\"checkbox\" id=\"warnMissingEst\"><span>提醒没填工时的任务（按上面的统计展示口径）<\/span><\/label><\/div>\n    <\/div>\n\n    <div class=\"row\">\n      <div class=\"lb\">列表页合计条<small>在云效工作项列表页底部常驻一条合计<\/small><\/div>\n      <div><label class=\"check\"><input type=\"checkbox\" id=\"showSummaryBar\"><span>显示列表页合计条<\/span><\/label><\/div>\n    <\/div>\n\n    <div class=\"row\">\n      <div class=\"lb\">主题<\/div>\n      <div><select id=\"theme\"><\/select><\/div>\n    <\/div>\n\n    <div class=\"row top\">\n      <div class=\"lb\">写入模式<small>面板明细里修改工时（预计 / 实际）和计划开始 / 完成时间后如何处理<\/small><\/div>\n      <div class=\"radios\">\n        <label>\n          <input type=\"radio\" name=\"writeMode\" value=\"dryRun\">\n          <span>只读预演（dry-run）<small>只显示「旧值 → 新值」，不向云效发送任何写请求。推荐。<\/small><\/span>\n        <\/label>\n        <label>\n          <input type=\"radio\" name=\"writeMode\" value=\"live\">\n          <span>允许写回云效<small>确认后逐条写入云效的工作项字段。<\/small><\/span>\n        <\/label>\n        <div class=\"warn\" id=\"live-warn\" hidden>\n          <strong>注意：写回云效不可撤销。<\/strong>\n          云效的字段写入接口是从前端脚本里扫出来的，官方未公开，行为可能随云效改版变化。\n          插件会「先读原值 → 写入 → 再读复核」并逐条列出改动，但仍请先在少量工作项上验证，\n          确认无误后再批量提交。误写的值需要你自己在云效里改回来。\n        <\/div>\n      <\/div>\n    <\/div>\n  <\/section>\n\n  <section class=\"card\">\n    <h2>\n      工时字段映射\n      <span class=\"tools\"><button class=\"btn\" id=\"btn-redetect\" type=\"button\">重新探测<\/button><\/span>\n    <\/h2>\n    <p class=\"hint\">\n      工时字段的 identifier 每个企业都不一样，插件会在云效页面里自动探测并缓存到本地。\n      本页是扩展页面，无法直接访问云效接口，所以这里只展示已缓存的结果；\n      「重新探测」会通知一个已打开的云效标签页重新探测。手动保存后的映射标记为「手动」，自动探测不会再覆盖它。\n    <\/p>\n    <div id=\"fieldmaps\"><\/div>\n  <\/section>\n\n  <section class=\"card\">\n    <h2>通讯录<\/h2>\n    <p class=\"hint\">\n      云效没有可用的成员搜索接口，团队统计的同事名单靠面板里的「从当前视图导入同事」逐步积累。\n      这里可以删掉不再需要的人。\n    <\/p>\n    <div id=\"contacts\"><\/div>\n  <\/section>\n\n  <section class=\"card danger\">\n    <h2>危险区<\/h2>\n    <p class=\"hint\">清除后字段映射需要重新探测，通讯录需要重新积累，偏好设置回到默认值。云效上的数据不受影响。<\/p>\n    <button class=\"btn danger\" id=\"btn-clear\" type=\"button\">清除全部本地数据<\/button>\n  <\/section>\n\n  <footer class=\"foot\">\n    <span id=\"foot-ver\">云效工时统计<\/span>\n    <details>\n      <summary>隐私说明<\/summary>\n      <p>\n        本插件不收集、不上传任何数据，也没有任何埋点或远程配置。\n        所有统计都在你的浏览器里完成，网络请求只发往你正在使用的云效（devops.aliyun.com）；\n        设置、字段映射和通讯录只保存在浏览器本地的 chrome.storage.local 里，\n        随时可以用上面的「清除全部本地数据」删掉。插件不含任何第三方脚本或远程资源。\n      <\/p>\n    <\/details>\n  <\/footer>\n\n<\/div>\n\n<div class=\"toast\" id=\"toast\" role=\"status\" aria-live=\"polite\"><\/div>\n\n<div class=\"mask\" id=\"mask\" hidden>\n  <div class=\"dialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"m-title\">\n    <h3 id=\"m-title\"><\/h3>\n    <p id=\"m-body\"><\/p>\n    <div class=\"dlg-actions\">\n      <button class=\"btn\" id=\"m-cancel\" type=\"button\">取消<\/button>\n      <button class=\"btn primary\" id=\"m-ok\" type=\"button\">确定<\/button>\n    <\/div>\n  <\/div>\n<\/div>\n\n\n\n\n<\/body><\/html>";
+  window.YXWT.__optionsHtml = "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>云效工时统计 · 设置<\/title><style>\n  *, *::before, *::after { box-sizing: border-box; }\n\n  :root {\n    color-scheme: only light;\n    --bg: #f1f5f3;\n    --bg-soft: #edf3f0;\n    --card: #ffffff;\n    --border: #dce7e2;\n    --border-strong: #bccfc7;\n    --text: #182c28;\n    --muted: #526c64;\n    --accent: #086f61;\n    --accent-ink: #ffffff;\n    --accent-soft: rgba(8, 111, 97, .11);\n    --danger: #cf3438;\n    --danger-soft: rgba(207, 52, 56, .09);\n    --ok: #1c8b52;\n    --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 10px 28px rgba(16, 24, 40, .06);\n    --radius: 12px;\n  }\n\n  @media (prefers-color-scheme: dark) {\n    :root:not([data-theme=\"light\"]) {\n      color-scheme: only dark;\n      --bg: #111b1a;\n      --bg-soft: #243530;\n      --card: #182623;\n      --border: #30433d;\n      --border-strong: #48635a;\n      --text: #e5f0ec;\n      --muted: #a5bfb5;\n      --accent: #6be0c1;\n      --accent-ink: #0b211b;\n      --accent-soft: rgba(107, 224, 193, .14);\n      --danger: #ff6f72;\n      --danger-soft: rgba(255, 111, 114, .13);\n      --ok: #4ecb8a;\n      --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 12px 32px rgba(0, 0, 0, .35);\n    }\n  }\n\n  :root[data-theme=\"dark\"] {\n    color-scheme: only dark;\n    --bg: #111b1a;\n    --bg-soft: #243530;\n    --card: #182623;\n    --border: #30433d;\n    --border-strong: #48635a;\n    --text: #e5f0ec;\n    --muted: #a5bfb5;\n    --accent: #6be0c1;\n    --accent-ink: #0b211b;\n    --accent-soft: rgba(107, 224, 193, .14);\n    --danger: #ff6f72;\n    --danger-soft: rgba(255, 111, 114, .13);\n    --ok: #4ecb8a;\n    --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 12px 32px rgba(0, 0, 0, .35);\n  }\n\n  body {\n    margin: 0;\n    background: var(--bg);\n    color: var(--text);\n    font-family: -apple-system, \"PingFang SC\", \"Microsoft YaHei\", system-ui, sans-serif;\n    font-size: 14px;\n    line-height: 1.55;\n    -webkit-font-smoothing: antialiased;\n  }\n\n  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }\n  .num, input[type=\"number\"] { font-variant-numeric: tabular-nums; }\n\n  .wrap { max-width: 1100px; margin: 0 auto; padding: 30px 22px 64px; }\n  .settings-layout { display: grid; grid-template-columns: 164px minmax(0, 1fr); gap: 18px; align-items: start; }\n  .settings-nav {\n    position: sticky; top: 20px; display: grid; gap: 3px; padding: 8px;\n    border: 1px solid var(--border); border-radius: var(--radius); background: var(--card);\n  }\n  .settings-nav a {\n    text-decoration: none; color: var(--muted); padding: 8px 10px; border-radius: 7px;\n    font-size: 13px; font-weight: 600;\n  }\n  .settings-nav a:hover, .settings-nav a:focus-visible { color: var(--accent); background: var(--accent-soft); }\n  .settings-main { min-width: 0; }\n\n  /* 顶部 */\n  .hd { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }\n  .hd .logo { width: 42px; height: 42px; flex: none; border-radius: 11px; box-shadow: var(--shadow); }\n  .hd h1 { margin: 0; font-size: 19px; font-weight: 650; letter-spacing: .2px; }\n  .hd .sub { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }\n  .hd .ver {\n    margin-left: auto; font-size: 12px; color: var(--muted);\n    border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; background: var(--card);\n  }\n\n  /* 卡片 */\n  .card {\n    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);\n    box-shadow: var(--shadow); padding: 6px 22px 16px; margin-bottom: 14px; scroll-margin-top: 18px;\n  }\n  .card:target { border-color: var(--accent); }\n  .card > h2 {\n    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;\n    margin: 0; padding: 15px 0 12px; font-size: 16px; font-weight: 650;\n  }\n  .card > h2 .tools { margin-left: auto; display: flex; gap: 8px; }\n  .card > h2::before {\n    content: \"\"; width: 3px; height: 14px; border-radius: 2px; background: var(--accent); flex: none;\n  }\n  .card.danger { border-color: color-mix(in srgb, var(--danger) 40%, var(--border)); }\n  .card.danger > h2::before { background: var(--danger); }\n  .hint { margin: 0 0 14px; font-size: 12.5px; color: var(--muted); }\n\n  /* 设置行 */\n  .row {\n    display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 18px;\n    align-items: center; padding: 13px 0; border-top: 1px solid var(--border);\n  }\n  .row.top { align-items: start; }\n  .lb { font-size: 13px; font-weight: 600; }\n  .lb small { display: block; margin-top: 3px; font-size: 12px; font-weight: 400; color: var(--muted); }\n\n  input[type=\"text\"], input[type=\"number\"], select {\n    width: 100%; max-width: 320px; padding: 7px 10px; font: inherit; font-size: 13px;\n    color: var(--text); background: var(--bg-soft);\n    border: 1px solid var(--border-strong); border-radius: 8px; outline: none;\n  }\n  input[type=\"number\"] { max-width: 130px; }\n  input[type=\"text\"]:focus, input[type=\"number\"]:focus, select:focus {\n    border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); background: var(--card);\n  }\n  input[type=\"checkbox\"], input[type=\"radio\"] { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; }\n  .check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; }\n  .unit { margin-left: 8px; font-size: 12.5px; color: var(--muted); }\n  .field { display: flex; align-items: center; }\n\n  .metric-picks { display: flex; flex-wrap: wrap; gap: 8px; max-width: 620px; }\n  .metric-pick {\n    display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px;\n    border: 1px solid var(--border-strong); border-radius: 8px; background: var(--bg-soft);\n    font-size: 12.5px; cursor: pointer; user-select: none;\n  }\n  .metric-pick.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }\n  .metric-pick.fixed { cursor: default; }\n  .metric-pick .required { font-size: 10.5px; color: var(--muted); }\n  .metric-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 9px; }\n  .metric-note { color: var(--muted); font-size: 12px; }\n\n  .radios { display: flex; flex-direction: column; gap: 9px; }\n  .radios label { display: inline-flex; align-items: flex-start; gap: 9px; cursor: pointer; font-size: 13px; }\n  .radios label span small { display: block; color: var(--muted); font-size: 12px; }\n  .warn {\n    margin-top: 4px; padding: 10px 12px; border: 1px solid var(--danger);\n    background: var(--danger-soft); color: var(--danger);\n    border-radius: 9px; font-size: 12.5px; line-height: 1.65;\n  }\n  .warn strong { font-weight: 650; }\n  /* 读取本地设置失败时整块表单锁死，避免呈现一个「看着能改、其实存不进去」的界面 */\n  .is-disabled { opacity: .5; }\n  [hidden] { display: none !important; }\n\n  /* 按钮 */\n  .btn {\n    font: inherit; font-size: 12.5px; padding: 6px 13px; border-radius: 8px; cursor: pointer;\n    border: 1px solid var(--border-strong); background: var(--card); color: var(--text);\n    transition: background .12s, border-color .12s, opacity .12s;\n  }\n  .btn:hover { border-color: var(--accent); color: var(--accent); }\n  .btn:disabled { opacity: .5; cursor: default; border-color: var(--border-strong); color: var(--muted); }\n  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }\n  .btn.primary:hover { opacity: .88; color: var(--accent-ink); }\n  .btn.danger { border-color: var(--danger); color: var(--danger); background: transparent; }\n  .btn.danger:hover { background: var(--danger-soft); }\n  .btn.sm { padding: 3px 9px; font-size: 12px; border-radius: 7px; }\n  .btn.link { border: 0; background: none; color: var(--muted); padding: 3px 6px; }\n  .btn.link:hover { color: var(--danger); }\n\n  /* 组织块（字段映射 / 通讯录共用） */\n  .org { border: 1px solid var(--border); border-radius: 10px; background: var(--bg-soft); padding: 14px 16px; margin-bottom: 14px; }\n  .org:last-child { margin-bottom: 0; }\n  .org-hd { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-bottom: 12px; }\n  .org-hd .oid { font-size: 12px; color: var(--muted); word-break: break-all; }\n  .tag {\n    font-size: 11px; padding: 1px 8px; border-radius: 999px;\n    border: 1px solid var(--border-strong); color: var(--muted); background: var(--card); white-space: nowrap;\n  }\n  .tag.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }\n  .org-hd .sp { margin-left: auto; display: flex; gap: 8px; }\n\n  .fm-row { display: grid; grid-template-columns: 116px minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: center; margin-bottom: 8px; }\n  .fm-row .k { font-size: 12.5px; font-weight: 600; }\n  .fm-row .k small { display: block; font-weight: 400; font-size: 11.5px; color: var(--muted); }\n  .fm-row input { max-width: none; background: var(--card); }\n  .fm-foot { display: flex; align-items: center; gap: 10px; margin-top: 12px; }\n  .fm-foot .note { font-size: 12px; color: var(--muted); }\n\n  .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }\n  .person { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }\n  .avatar {\n    width: 28px; height: 28px; flex: none; border-radius: 50%; object-fit: cover;\n    background: var(--accent-soft); color: var(--accent);\n    display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 650;\n  }\n  .person .who { min-width: 0; flex: 1; }\n  .person .nm { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n  .person .uid { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n\n  .empty {\n    padding: 18px; border: 1px dashed var(--border-strong); border-radius: 10px;\n    color: var(--muted); font-size: 12.5px; text-align: center;\n  }\n\n  /* 页脚 */\n  .foot { margin-top: 26px; font-size: 12px; color: var(--muted); }\n  .foot details { margin-top: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); padding: 0 14px; }\n  .foot summary { cursor: pointer; padding: 10px 0; font-size: 12.5px; color: var(--text); }\n  .foot details p { margin: 0 0 12px; line-height: 1.7; }\n\n  /* toast */\n  .toast {\n    position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 14px);\n    padding: 9px 18px; border-radius: 999px; font-size: 13px;\n    background: var(--card); color: var(--text); border: 1px solid var(--border-strong);\n    box-shadow: var(--shadow); opacity: 0; pointer-events: none;\n    transition: opacity .16s ease, transform .16s ease; z-index: 2147483000;\n  }\n  .toast.show { opacity: 1; transform: translate(-50%, 0); }\n  .toast.success { border-color: var(--ok); color: var(--ok); }\n  .toast.error { border-color: var(--danger); color: var(--danger); }\n\n  /* 确认弹窗 */\n  .mask {\n    position: fixed; inset: 0; background: rgba(9, 12, 18, .48);\n    display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 2147483001;\n  }\n  .dialog {\n    width: 100%; max-width: 400px; background: var(--card); color: var(--text);\n    border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px;\n  }\n  .dialog h3 { margin: 0 0 8px; font-size: 15px; font-weight: 650; }\n  .dialog p { margin: 0 0 18px; font-size: 13px; color: var(--muted); line-height: 1.65; }\n  .dlg-actions { display: flex; justify-content: flex-end; gap: 10px; }\n\n  @media (max-width: 680px) {\n    .wrap { padding: 22px 14px 42px; }\n    .settings-layout { grid-template-columns: 1fr; gap: 12px; }\n    .settings-nav { position: static; display: flex; flex-wrap: wrap; }\n    .settings-nav a { padding: 6px 8px; }\n    .card { padding-inline: 14px; }\n    .row { grid-template-columns: 1fr; gap: 8px; }\n    .fm-row { grid-template-columns: 1fr; }\n    .fm-row .k { margin-top: 4px; }\n  }\n<\/style><\/head><body>\n<div class=\"wrap\">\n\n  <header class=\"hd\">\n    <svg class=\"logo\" viewBox=\"0 0 48 48\" aria-hidden=\"true\">\n      <defs>\n        <linearGradient id=\"lg\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n          <stop offset=\"0\" stop-color=\"#158a77\"/>\n          <stop offset=\"1\" stop-color=\"#08554a\"/>\n        <\/linearGradient>\n      <\/defs>\n      <rect x=\"0\" y=\"0\" width=\"48\" height=\"48\" rx=\"11\" fill=\"url(#lg)\"/>\n      <rect x=\"11\" y=\"27\" width=\"6\" height=\"11\" rx=\"2\" fill=\"#fff\" opacity=\".82\"/>\n      <rect x=\"21\" y=\"20\" width=\"6\" height=\"18\" rx=\"2\" fill=\"#fff\" opacity=\".92\"/>\n      <rect x=\"31\" y=\"12\" width=\"6\" height=\"26\" rx=\"2\" fill=\"#fff\"/>\n    <\/svg>\n    <div>\n      <h1>工时统计设置<\/h1>\n      <p class=\"sub\">设置自动保存到当前浏览器<\/p>\n    <\/div>\n    <span class=\"ver\" id=\"ver\">v-<\/span>\n  <\/header>\n\n  <div class=\"warn\" id=\"fatal\" hidden><\/div>\n\n  <div class=\"settings-layout\">\n    <nav class=\"settings-nav\" aria-label=\"设置分类\">\n      <a href=\"#stats\">统计偏好<\/a>\n      <a href=\"#appearance\">悬浮条与主题<\/a>\n      <a href=\"#write\">写入权限<\/a>\n      <a href=\"#fields\">字段映射<\/a>\n      <a href=\"#people\">通讯录<\/a>\n      <a href=\"#local-data\">本地数据<\/a>\n    <\/nav>\n    <main class=\"settings-main\">\n      <div id=\"general\">\n        <section class=\"card\" id=\"stats\">\n          <h2>统计偏好<\/h2>\n          <div class=\"row\">\n            <div class=\"lb\">\n              <label class=\"lb\" for=\"defaultView\">默认打开视图<\/label>\n              <small id=\"defaultViewHint\">适用于工具栏图标、Alt+H 和悬浮条入口<\/small>\n            <\/div>\n            <div><select id=\"defaultView\" aria-describedby=\"defaultViewHint\"><\/select><\/div>\n          <\/div>\n\n          <div class=\"row\">\n            <label class=\"lb\" for=\"defaultRange\">默认时间范围<small>悬浮统计和打开面板时默认使用的区间<\/small><\/label>\n            <div><select id=\"defaultRange\"><\/select><\/div>\n          <\/div>\n\n          <div class=\"row\">\n            <label class=\"lb\" for=\"dateBasis\">默认归集口径<small>把一个工作项算到哪一天头上<\/small><\/label>\n            <div><select id=\"dateBasis\"><\/select><\/div>\n          <\/div>\n\n          <div class=\"row\">\n            <label class=\"lb\" for=\"hoursBasis\">统计展示口径<small>热力图、日均工时、未填提醒和分组排序拿哪个字段当基准<\/small><\/label>\n            <div>\n              <select id=\"hoursBasis\"><\/select>\n              <div class=\"hint\" id=\"hoursBasisHint\"><\/div>\n            <\/div>\n          <\/div>\n\n          <div class=\"row\">\n            <label class=\"lb\" for=\"dailyTargetHours\">每日标准工时<small>用于日历热力图判断某天工时是否不足<\/small><\/label>\n            <div class=\"field\">\n              <input type=\"number\" id=\"dailyTargetHours\" min=\"0\" max=\"24\" step=\"0.5\" class=\"num\">\n              <span class=\"unit\">小时 / 天<\/span>\n            <\/div>\n          <\/div>\n\n          <div class=\"row\">\n            <label class=\"lb\" for=\"workDiffBasis\">达标工时口径<small>“工时偏差”和“截止今日工时偏差”拿哪组工时与工作日目标比较<\/small><\/label>\n            <div>\n              <select id=\"workDiffBasis\"><\/select>\n              <div class=\"hint\" id=\"workDiffBasisHint\"><\/div>\n            <\/div>\n          <\/div>\n\n          <div class=\"row\">\n            <label class=\"lb\" for=\"taskScope\">任务状态范围<small>全部任务，或仅统计云效已标记完成的任务<\/small><\/label>\n            <div><select id=\"taskScope\"><\/select><\/div>\n          <\/div>\n\n          <div class=\"row\">\n            <div class=\"lb\">排除已取消<small>状态名里带「取消」的工作项不计入统计<\/small><\/div>\n            <div><label class=\"check\"><input type=\"checkbox\" id=\"excludeCancelled\"><span>统计时排除已取消的工作项<\/span><\/label><\/div>\n          <\/div>\n\n          <div class=\"row\">\n            <div class=\"lb\">未填工时提醒<small>统计范围里没填工时的任务标红、置顶，合计条上也会显示条数<\/small><\/div>\n            <div><label class=\"check\"><input type=\"checkbox\" id=\"warnMissingEst\"><span>提醒没填工时的任务（按上面的统计展示口径）<\/span><\/label><\/div>\n          <\/div>\n        <\/section>\n        <section class=\"card\" id=\"appearance\">\n          <h2>悬浮条与主题<\/h2>\n          <div class=\"row\">\n            <label class=\"lb\" for=\"theme\">主题<\/label>\n            <div><select id=\"theme\"><\/select><\/div>\n          <\/div>\n\n          <div class=\"row\">\n            <div class=\"lb\">列表页合计条<small>在云效工作项列表页底部常驻一条合计<\/small><\/div>\n            <div><label class=\"check\"><input type=\"checkbox\" id=\"showSummaryBar\"><span>显示列表页合计条<\/span><\/label><\/div>\n          <\/div>\n\n          <div class=\"row top\">\n            <div class=\"lb\">悬浮条显示项<small>不选择时沿用当前默认样式；自定义后「范围」固定显示<\/small><\/div>\n            <div>\n              <div class=\"metric-picks\" id=\"summaryBarItems\"><\/div>\n              <div class=\"metric-foot\">\n                <span class=\"metric-note\" id=\"summaryBarItemsNote\"><\/span>\n                <button class=\"btn sm\" id=\"summaryBarItemsReset\" type=\"button\" hidden>恢复默认显示<\/button>\n              <\/div>\n            <\/div>\n          <\/div>\n        <\/section>\n        <section class=\"card\" id=\"write\">\n          <h2>写入权限<\/h2>\n          <div class=\"row top\">\n            <div class=\"lb\">写入模式<small>面板明细里修改工时（预计 / 实际）和计划开始 / 完成时间后如何处理<\/small><\/div>\n            <div class=\"radios\">\n              <label>\n                <input type=\"radio\" name=\"writeMode\" value=\"dryRun\">\n                <span>只读预演（dry-run）<small>只显示「旧值 → 新值」，不向云效发送任何写请求。推荐。<\/small><\/span>\n              <\/label>\n              <label>\n                <input type=\"radio\" name=\"writeMode\" value=\"live\">\n                <span>允许写回云效<small>确认后逐条写入云效的工作项字段。<\/small><\/span>\n              <\/label>\n              <div class=\"warn\" id=\"live-warn\" hidden>\n                <strong>注意：写回云效不可撤销。<\/strong>\n                云效的字段写入接口是从前端脚本里扫出来的，官方未公开，行为可能随云效改版变化。\n                插件会「先读原值 → 写入 → 再读复核」并逐条列出改动，但仍请先在少量工作项上验证，\n                确认无误后再批量提交。误写的值需要你自己在云效里改回来。\n              <\/div>\n            <\/div>\n          <\/div>\n        <\/section>\n      <\/div>\n\n      <section class=\"card\" id=\"fields\">\n        <h2>\n          工时字段映射\n          <span class=\"tools\"><button class=\"btn\" id=\"btn-redetect\" type=\"button\">重新探测<\/button><\/span>\n        <\/h2>\n        <p class=\"hint\">\n          工时字段的 identifier 每个企业都不一样，插件会在云效页面里自动探测并缓存到本地。\n          本页是扩展页面，无法直接访问云效接口，所以这里只展示已缓存的结果；\n          「重新探测」会通知一个已打开的云效标签页重新探测。手动保存后的映射标记为「手动」，自动探测不会再覆盖它。\n        <\/p>\n        <div id=\"fieldmaps\"><\/div>\n      <\/section>\n\n      <section class=\"card\" id=\"people\">\n        <h2>通讯录<\/h2>\n        <p class=\"hint\">\n          云效没有可用的成员搜索接口，团队统计的同事名单靠面板里的「从当前视图导入同事」逐步积累。\n          这里可以删掉不再需要的人。\n        <\/p>\n        <div id=\"contacts\"><\/div>\n      <\/section>\n\n      <section class=\"card danger\" id=\"local-data\">\n        <h2>本地数据<\/h2>\n        <p class=\"hint\">清除后字段映射需要重新探测，通讯录需要重新积累，偏好设置回到默认值。云效上的数据不受影响。<\/p>\n        <button class=\"btn danger\" id=\"btn-clear\" type=\"button\">清除全部本地数据<\/button>\n      <\/section>\n\n      <footer class=\"foot\">\n        <span id=\"foot-ver\">云效工时统计<\/span>\n        <details>\n          <summary>隐私说明<\/summary>\n          <p>\n            本插件不收集、不上传任何数据，也没有任何埋点或远程配置。\n            所有统计都在你的浏览器里完成，网络请求只发往你正在使用的云效（devops.aliyun.com）；\n            设置、字段映射和通讯录只保存在浏览器本地的 chrome.storage.local 里，\n            随时可以用上面的「清除全部本地数据」删掉。插件不含任何第三方脚本或远程资源。\n          <\/p>\n        <\/details>\n      <\/footer>\n    <\/main>\n  <\/div>\n\n<\/div>\n\n<div class=\"toast\" id=\"toast\" role=\"status\" aria-live=\"polite\"><\/div>\n\n<div class=\"mask\" id=\"mask\" hidden>\n  <div class=\"dialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"m-title\">\n    <h3 id=\"m-title\"><\/h3>\n    <p id=\"m-body\"><\/p>\n    <div class=\"dlg-actions\">\n      <button class=\"btn\" id=\"m-cancel\" type=\"button\">取消<\/button>\n      <button class=\"btn primary\" id=\"m-ok\" type=\"button\">确定<\/button>\n    <\/div>\n  <\/div>\n<\/div>\n\n\n\n\n<\/body><\/html>";
 
   // ---- options.js（原文照搬，只把 window / document 从全局改成形参）----
   window.YXWT.__optionsApp = function (window, document) {
@@ -59,10 +59,15 @@
     ['yesterday', '昨天'],
     ['thisWeek', '本周'],
     ['lastWeek', '上周'],
+    ['nextWeek', '下周'],
     ['thisMonth', '本月'],
     ['lastMonth', '上月'],
     ['last7', '近 7 天'],
     ['last30', '近 30 天']
+  ];
+  const VIEW_OPTIONS = [
+    ['personal', '个人统计'],
+    ['team', '小组统计']
   ];
   // 注意：fillSelect 吃的是 [value, label] 数组对，不是对象 —— 写成对象会渲染出一排空白选项
   const HOURS_BASIS_OPTIONS = [
@@ -336,6 +341,7 @@
     $('workDiffBasis').value = p.workDiffBasis === 'estimated' || p.workDiffBasis === 'actual'
       ? p.workDiffBasis : 'max';
     $('workDiffBasisHint').textContent = WORK_DIFF_BASIS_HINTS[$('workDiffBasis').value] || '';
+    $('defaultView').value = p.defaultView === 'team' ? 'team' : 'personal';
     $('defaultRange').value = p.defaultRange;
     $('theme').value = p.theme;
     $('excludeCancelled').checked = !!p.excludeCancelled;
@@ -370,6 +376,15 @@
     $('workDiffBasis').addEventListener('change', function () {
       $('workDiffBasisHint').textContent = WORK_DIFF_BASIS_HINTS[this.value] || '';
       savePrefs({ workDiffBasis: this.value });
+    });
+    $('defaultView').addEventListener('change', function () {
+      const select = this;
+      const value = select.value;
+      savePrefs({ defaultView: value }).then(function (cfg) {
+        if (!cfg && select.value === value) {
+          select.value = state.cfg.prefs.defaultView === 'team' ? 'team' : 'personal';
+        }
+      });
     });
     $('defaultRange').addEventListener('change', function () {
       const select = this;
@@ -810,6 +825,7 @@
     fillSelect($('taskScope'), TASK_SCOPE_OPTIONS);
     fillSelect($('workDiffBasis'), WORK_DIFF_BASIS_OPTIONS);
     fillSelect($('hoursBasis'), HOURS_BASIS_OPTIONS);
+    fillSelect($('defaultView'), VIEW_OPTIONS);
     fillSelect($('defaultRange'), RANGE_OPTIONS);
     fillSelect($('theme'), THEME_OPTIONS);
 
@@ -1489,6 +1505,7 @@
       taskScope: 'all',          // 'all' | 'completed'，仅影响本地展示与统计，不改变区间快照
       // 工作日目标偏差采用的有效工时：逐任务取预计/实际较大值，或固定使用其中一列。
       workDiffBasis: 'max',      // 'max' | 'estimated' | 'actual'
+      defaultView: 'personal',  // 'personal' | 'team'
       defaultRange: 'thisWeek',
       // 空数组保持旧版悬浮条样式；非空时按所选概览指标显示，range 由 summaryItems 强制保留。
       summaryBarItems: [],
@@ -1621,6 +1638,12 @@
   function get() {
     return rawGet().then(function (raw) {
       return deepMerge(DEFAULTS, raw);
+    });
+  }
+
+  function getPrefs() {
+    return callArea('get', 'prefs').then(function (raw) {
+      return deepMerge(DEFAULTS.prefs, raw && raw.prefs);
     });
   }
 
@@ -2247,6 +2270,7 @@
   NS.store = {
     DEFAULTS: deepFreeze(clone(DEFAULTS)),
     get: get,
+    getPrefs: getPrefs,
     set: set,
     setPrefs: setPrefs,
     getFieldMap: getFieldMap,
@@ -4687,6 +4711,7 @@
     filterByTaskScope: filterByTaskScope,
     workHoursTotal: workHoursTotal,
     groupBy: groupBy,
+    groupKeyOf: groupKeyOf,
     byDay: byDay,
     byMember: byMember,
     overdue: overdue,
@@ -5376,19 +5401,18 @@
    * 1. 设计令牌
    * ------------------------------------------------------------------ */
 
-  // 主色走靛蓝（indigo-blue），刻意避开云效自己的 #1890ff，保证插件有独立识别度
   const LIGHT_TOKENS = [
     'color-scheme: only light !important;',
-    '--yx-bg:#f4f6fa;',
+    '--yx-bg:#f1f5f3;',
     '--yx-surface:#ffffff;',
-    '--yx-surface-2:#eef1f7;',
-    '--yx-border:#e3e7f0;',
-    '--yx-border-strong:#ccd3e2;',
-    '--yx-text:#1a2030;',
-    '--yx-text-dim:#6a7488;',
-    '--yx-accent:#2f56d9;',
-    '--yx-accent-2:#5b7cf0;',
-    '--yx-accent-soft:rgba(47,86,217,.10);',
+    '--yx-surface-2:#edf3f0;',
+    '--yx-border:#dce7e2;',
+    '--yx-border-strong:#bccfc7;',
+    '--yx-text:#182c28;',
+    '--yx-text-dim:#526c64;',
+    '--yx-accent:#086f61;',
+    '--yx-accent-2:#075d52;',
+    '--yx-accent-soft:rgba(8,111,97,.11);',
     '--yx-on-accent:#ffffff;',
     '--yx-ok:#1a9c62;',
     '--yx-warn:#c9781f;',
@@ -5403,21 +5427,21 @@
 
   const DARK_TOKENS = [
     'color-scheme: only dark !important;',
-    '--yx-bg:#12151c;',
-    '--yx-surface:#191d26;',
-    '--yx-surface-2:#222836;',
-    '--yx-border:#2b3241;',
-    '--yx-border-strong:#3b4456;',
-    '--yx-text:#e5e9f2;',
-    '--yx-text-dim:#8b95aa;',
-    '--yx-accent:#6f8dff;',
-    '--yx-accent-2:#94aaff;',
-    '--yx-accent-soft:rgba(111,141,255,.16);',
-    '--yx-on-accent:#0e1220;',
+    '--yx-bg:#111b1a;',
+    '--yx-surface:#182623;',
+    '--yx-surface-2:#243530;',
+    '--yx-border:#30433d;',
+    '--yx-border-strong:#48635a;',
+    '--yx-text:#e5f0ec;',
+    '--yx-text-dim:#a5bfb5;',
+    '--yx-accent:#6be0c1;',
+    '--yx-accent-2:#9aebd5;',
+    '--yx-accent-soft:rgba(107,224,193,.14);',
+    '--yx-on-accent:#0b211b;',
     '--yx-ok:#33b87b;',
     '--yx-warn:#dda250;',
     '--yx-danger:#ef7069;',
-    '--yx-on-danger:#0e1220;',
+    '--yx-on-danger:#0b211b;',
     '--yx-overlay:rgba(5,8,14,.62);',
     '--yx-radius:10px;',
     '--yx-radius-sm:7px;',
@@ -5440,9 +5464,9 @@
   all: initial;               /* 切断云效页面的继承（字号/行高/颜色），先重置再定义 */
   display:block;
   ` + FONTS + LIGHT_TOKENS + `
-  font-family:var(--yx-font);
-  font-size:13px;
-  line-height:1.5;
+  font-family:var(--yx-font) !important;
+  font-size:13px !important;
+  line-height:1.5 !important;
   color:var(--yx-text) !important; /* 与 color-scheme 一起覆盖 HOST_STYLE 的 all:initial */
   -webkit-font-smoothing:antialiased;
   text-rendering:optimizeLegibility;
@@ -6031,7 +6055,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
   const HOSTS = new Map();
   let lastRoot = null;
 
-  function mount(hostId) {
+  function mount(hostId, options) {
     const id = String(hostId || 'yxwt-host');
     const cached = HOSTS.get(id);
     if (cached && cached.host.isConnected && cached.host.shadowRoot) {
@@ -6047,6 +6071,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
     }
     host.setAttribute('data-yxwt', '');
     host.style.cssText = HOST_STYLE;
+    if (options && options.modal) host.style.setProperty('z-index', String(Z_BASE + 100), 'important');
     // 挂在 documentElement 上而不是 body：云效会重建 body 子树
     if (host.parentNode !== document.documentElement) {
       document.documentElement.appendChild(host);
@@ -6084,6 +6109,31 @@ button,input,select,textarea{font:inherit;color:inherit;}
     } else {
       host.removeAttribute('data-theme');
     }
+  }
+
+  function focusDialog(root, dialog, heading) {
+    let previous = document.activeElement;
+    while (previous && previous.shadowRoot && previous.shadowRoot.activeElement) {
+      previous = previous.shadowRoot.activeElement;
+    }
+    function onTab(event) {
+      if (event.key !== 'Tab' || event.defaultPrevented) return;
+      const controls = Array.from(dialog.querySelectorAll(FOCUSABLE + ',summary')).filter(function (node) {
+        return node.tabIndex >= 0 && node.getClientRects().length;
+      });
+      const index = controls.indexOf(root.activeElement);
+      const last = controls.length - 1;
+      if (index < 0 || (event.shiftKey ? index === 0 : index === last)) {
+        event.preventDefault();
+        (controls[event.shiftKey ? last : 0] || heading).focus();
+      }
+    }
+    dialog.addEventListener('keydown', onTab);
+    heading.focus({ preventScroll: true });
+    return function () {
+      dialog.removeEventListener('keydown', onTab);
+      if (previous && previous.isConnected && previous !== document.body) previous.focus({ preventScroll: true });
+    };
   }
 
   function resolveHost(target) {
@@ -6281,6 +6331,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
     mount: mount,
     unmount: unmount,
     setTheme: setTheme,
+    focusDialog: focusDialog,
     toast: toast,
     confirmDialog: confirmDialog
   };
@@ -6366,8 +6417,9 @@ button,input,select,textarea{font:inherit;color:inherit;}
   const U = NS.util;
 
   const HOST_ID = 'yxwt-panel';
-  const MAX_RENDER_ROWS = 500;    // 明细表一次最多渲染多少行，防止 DOM 爆炸
+  const TABLE_PAGE_SIZE = 50;
   const GROUP_TOP = 15;
+  const VIEWS = [['overview', '总览'], ['groups', '分组分析'], ['tasks', '任务明细']];
 
   // label 用于正文里引用口径名；optLabel 是下拉里的文案，可以更啰嗦一点
   const BASIS_OPTIONS = [
@@ -6398,75 +6450,48 @@ button,input,select,textarea{font:inherit;color:inherit;}
 
   const PANEL_CSS = [
     '.yxp-root{',
-    '  --yxp-bg:#ffffff;--yxp-bg-sub:#f5f7fb;--yxp-bg-soft:#fafbfd;',
-    '  --yxp-border:#e2e8f2;--yxp-border-strong:#cbd5e6;',
-    '  --yxp-text:#182131;--yxp-text-dim:#5d6a7f;--yxp-text-faint:#8a97ab;',
-    '  --yxp-primary:#2f6bff;--yxp-primary-weak:#eaf0ff;--yxp-primary-text:#ffffff;',
-    '  --yxp-good:#0e9d68;--yxp-warn:#dd8400;--yxp-bad:#e04437;',
-    '  --yxp-h0:#eef1f7;--yxp-h1:#d6e2ff;--yxp-h2:#a8c3ff;--yxp-h3:#6f9bff;--yxp-h4:#2f6bff;',
-    '  --yxp-h4-text:#ffffff;--yxp-h3-text:#ffffff;',
-    '  --yxp-edit:#fff6e2;--yxp-fail:#ffe9e6;',
-    '  font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;',
-    '}',
-    '@media (prefers-color-scheme:dark){',
-    '  .yxp-root{',
-    '    --yxp-bg:#161a21;--yxp-bg-sub:#1d222b;--yxp-bg-soft:#1a1f27;',
-    '    --yxp-border:#2b323e;--yxp-border-strong:#3b4453;',
-    '    --yxp-text:#e6ebf3;--yxp-text-dim:#9aa7bb;--yxp-text-faint:#77839a;',
-    '    --yxp-primary:#5b8cff;--yxp-primary-weak:#1e2842;--yxp-primary-text:#0d1220;',
-    '    --yxp-good:#3fc08c;--yxp-warn:#f0a53a;--yxp-bad:#ff6b5c;',
-    '    --yxp-h0:#232833;--yxp-h1:#25355a;--yxp-h2:#2f4a86;--yxp-h3:#3b62b8;--yxp-h4:#5b8cff;',
-    '    --yxp-h4-text:#0d1220;--yxp-h3-text:#eaf0ff;',
-    '    --yxp-edit:#3a3018;--yxp-fail:#3d1f1c;',
-    '  }',
-    '}',
-    // [data-theme] 显式覆盖，优先级高于系统偏好
-    ':host([data-theme="light"]) .yxp-root{',
-    '  --yxp-bg:#ffffff;--yxp-bg-sub:#f5f7fb;--yxp-bg-soft:#fafbfd;',
-    '  --yxp-border:#e2e8f2;--yxp-border-strong:#cbd5e6;',
-    '  --yxp-text:#182131;--yxp-text-dim:#5d6a7f;--yxp-text-faint:#8a97ab;',
-    '  --yxp-primary:#2f6bff;--yxp-primary-weak:#eaf0ff;--yxp-primary-text:#ffffff;',
-    '  --yxp-good:#0e9d68;--yxp-warn:#dd8400;--yxp-bad:#e04437;',
-    '  --yxp-h0:#eef1f7;--yxp-h1:#d6e2ff;--yxp-h2:#a8c3ff;--yxp-h3:#6f9bff;--yxp-h4:#2f6bff;',
-    '  --yxp-h4-text:#ffffff;--yxp-h3-text:#ffffff;',
-    '  --yxp-edit:#fff6e2;--yxp-fail:#ffe9e6;',
-    '}',
-    ':host([data-theme="dark"]) .yxp-root{',
-    '  --yxp-bg:#161a21;--yxp-bg-sub:#1d222b;--yxp-bg-soft:#1a1f27;',
-    '  --yxp-border:#2b323e;--yxp-border-strong:#3b4453;',
-    '  --yxp-text:#e6ebf3;--yxp-text-dim:#9aa7bb;--yxp-text-faint:#77839a;',
-    '  --yxp-primary:#5b8cff;--yxp-primary-weak:#1e2842;--yxp-primary-text:#0d1220;',
-    '  --yxp-good:#3fc08c;--yxp-warn:#f0a53a;--yxp-bad:#ff6b5c;',
-    '  --yxp-h0:#232833;--yxp-h1:#25355a;--yxp-h2:#2f4a86;--yxp-h3:#3b62b8;--yxp-h4:#5b8cff;',
-    '  --yxp-h4-text:#0d1220;--yxp-h3-text:#eaf0ff;',
-    '  --yxp-edit:#3a3018;--yxp-fail:#3d1f1c;',
+    '  --yxp-bg:var(--yx-surface);--yxp-bg-sub:var(--yx-surface-2);--yxp-bg-soft:var(--yx-bg);',
+    '  --yxp-border:var(--yx-border);--yxp-border-strong:var(--yx-border-strong);',
+    '  --yxp-text:var(--yx-text);--yxp-text-dim:var(--yx-text-dim);--yxp-text-faint:var(--yx-text-dim);',
+    '  --yxp-primary:var(--yx-accent);--yxp-primary-weak:var(--yx-accent-soft);--yxp-primary-text:var(--yx-on-accent);',
+    '  --yxp-good:var(--yx-ok);--yxp-warn:var(--yx-warn);--yxp-bad:var(--yx-danger);',
+    '  --yxp-h0:var(--yx-surface-2);--yxp-h1:color-mix(in srgb,var(--yx-accent) 14%,var(--yx-surface));',
+    '  --yxp-h2:color-mix(in srgb,var(--yx-accent) 32%,var(--yx-surface));',
+    '  --yxp-h3:color-mix(in srgb,var(--yx-accent) 88%,var(--yx-surface));--yxp-h4:var(--yx-accent);',
+    '  --yxp-h4-text:var(--yx-on-accent);--yxp-h3-text:var(--yx-on-accent);',
+    '  --yxp-edit:color-mix(in srgb,var(--yx-warn) 12%,var(--yx-surface));',
+    '  --yxp-fail:color-mix(in srgb,var(--yx-danger) 10%,var(--yx-surface));',
+    '  font-family:var(--yx-font);',
     '}',
     '.yxp-hidden{display:none !important;}',
     '.yxp-root *{box-sizing:border-box;}',
     '.yxp-overlay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;',
-    '  display:flex;align-items:center;justify-content:center;padding:20px;',
-    '  background:rgba(10,15,25,.46);}',
-    '.yxp-card{display:flex;flex-direction:column;width:96vw;max-width:1360px;max-height:92vh;',
-    '  background:var(--yxp-bg);color:var(--yxp-text);border-radius:16px;overflow:hidden;',
-    '  box-shadow:0 24px 70px rgba(8,14,26,.42);font-size:13px;line-height:1.5;}',
-    '@media (min-width:1010px){.yxp-card{min-width:960px;}}',
+    '  display:flex;align-items:flex-start;justify-content:center;padding:20px;background:var(--yx-overlay);}',
+    '.yxp-card{display:flex;flex-direction:column;width:100%;max-width:1320px;',
+    '  min-height:min(650px,75dvh);max-height:calc(100dvh - 40px);',
+    '  background:var(--yxp-bg);color:var(--yxp-text);border:1px solid var(--yxp-border);border-radius:18px;overflow:hidden;',
+    '  box-shadow:var(--yx-shadow-lg);font-size:13px;line-height:1.5;}',
+    '.yxp-root :focus-visible{outline:2px solid var(--yxp-primary);outline-offset:2px;}',
     '.yxp-num{font-variant-numeric:tabular-nums;}',
     // 顶栏
-    '.yxp-top{display:flex;align-items:center;gap:10px;padding:14px 18px;',
-    '  border-bottom:1px solid var(--yxp-border);background:var(--yxp-bg-soft);}',
-    '.yxp-logo{width:26px;height:26px;border-radius:8px;background:var(--yxp-primary);',
+    '.yxp-top{display:flex;align-items:center;gap:12px;padding:16px 22px;',
+    '  border-bottom:1px solid var(--yxp-border);background:var(--yxp-bg);}',
+    '.yxp-logo{width:36px;height:36px;border-radius:10px;background:var(--yxp-primary);',
     '  color:var(--yxp-primary-text);display:flex;align-items:center;justify-content:center;',
     '  font-size:13px;font-weight:700;flex:none;}',
-    '.yxp-title{font-size:15px;font-weight:600;letter-spacing:.2px;}',
-    '.yxp-org{color:var(--yxp-text-dim);font-size:12px;padding:2px 8px;border-radius:20px;',
-    '  background:var(--yxp-bg-sub);max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+    '.yxp-heading{min-width:0;}',
+    '.yxp-title{margin:0;font-size:17px;font-weight:700;letter-spacing:.01em;}',
+    '.yxp-org{color:var(--yxp-text-dim);font-size:12px;max-width:280px;',
+    '  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+    '.yxp-topactions{display:flex;align-items:center;gap:6px;flex:none;}',
     '.yxp-spacer{flex:1;}',
-    '.yxp-x{width:28px;height:28px;border-radius:8px;border:1px solid transparent;',
+    '.yxp-x{width:34px;height:34px;display:grid;place-items:center;border-radius:8px;border:1px solid transparent;',
     '  background:transparent;color:var(--yxp-text-dim);cursor:pointer;font-size:16px;line-height:1;}',
     '.yxp-x:hover{background:var(--yxp-bg-sub);color:var(--yxp-text);}',
     // 通用控件
-    '.yxp-btn{border:1px solid var(--yxp-border-strong);background:var(--yxp-bg);color:var(--yxp-text);',
-    '  border-radius:8px;padding:5px 11px;font-size:12px;cursor:pointer;font-family:inherit;}',
+    '.yxp-btn{display:inline-flex;align-items:center;gap:6px;min-height:32px;',
+    '  border:1px solid var(--yxp-border-strong);background:var(--yxp-bg);color:var(--yxp-text);',
+    '  border-radius:8px;padding:5px 11px;font-size:12px;cursor:pointer;font-family:inherit;white-space:nowrap;}',
     '.yxp-btn:hover:not(:disabled){border-color:var(--yxp-primary);color:var(--yxp-primary);}',
     '.yxp-btn:disabled{opacity:.5;cursor:not-allowed;}',
     '.yxp-btn.primary{background:var(--yxp-primary);border-color:var(--yxp-primary);color:var(--yxp-primary-text);}',
@@ -6476,33 +6501,39 @@ button,input,select,textarea{font:inherit;color:inherit;}
     '  color:var(--yxp-text);border-radius:8px;padding:5px 8px;font-size:12px;font-family:inherit;}',
     '.yxp-input:focus,.yxp-select:focus{outline:2px solid var(--yxp-primary-weak);border-color:var(--yxp-primary);}',
     // 筛选行
-    '.yxp-filters{display:flex;flex-direction:column;gap:8px;padding:12px 18px;',
-    '  border-bottom:1px solid var(--yxp-border);}',
+    '.yxp-filters{display:flex;flex-direction:column;gap:8px;padding:12px 22px 10px;}',
     '.yxp-frow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}',
+    '.yxp-rangebar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}',
+    '.yxp-querytools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}',
+    '.yxp-querymeta{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;}',
+    '.yxp-advanced{padding:10px;border:1px solid var(--yxp-border);border-radius:10px;background:var(--yxp-bg-soft);}',
+    '.yxp-field{display:inline-flex;align-items:center;gap:6px;}',
     '.yxp-flabel{color:var(--yxp-text-faint);font-size:12px;flex:none;}',
-    '.yxp-presets{display:flex;gap:4px;flex-wrap:wrap;background:var(--yxp-bg-sub);padding:3px;border-radius:10px;}',
+    '.yxp-presets{display:flex;gap:3px;flex-wrap:wrap;background:var(--yxp-bg-sub);padding:3px;border-radius:10px;}',
     '.yxp-preset{border:none;background:transparent;color:var(--yxp-text-dim);border-radius:7px;',
-    '  padding:4px 10px;font-size:12px;cursor:pointer;font-family:inherit;}',
+    '  min-height:30px;padding:4px 10px;font-size:12px;cursor:pointer;font-family:inherit;}',
     '.yxp-preset:hover{color:var(--yxp-text);}',
     '.yxp-preset.on{background:var(--yxp-bg);color:var(--yxp-primary);font-weight:600;',
     '  box-shadow:0 1px 3px rgba(20,30,50,.14);}',
     '.yxp-status{color:var(--yxp-text-dim);font-size:12px;}',
+    '.yxp-nav{display:flex;gap:16px;padding:0 22px;border-bottom:1px solid var(--yxp-border);flex:none;}',
+    '.yxp-navitem{min-height:40px;padding:6px 5px;border:0;border-bottom:2px solid transparent;',
+    '  background:none;color:var(--yxp-text-dim);font:inherit;font-weight:600;cursor:pointer;white-space:nowrap;}',
+    '.yxp-navitem[aria-selected="true"]{color:var(--yxp-primary);border-bottom-color:var(--yxp-primary);}',
     '.yxp-note{color:var(--yxp-warn);font-size:12px;}',
     // 字段缺失 / 成员加载失败这类「数字看着正常但其实不全」的告警，要比脚注醒目
     '.yxp-warnnote,.yxp-badnote{display:flex;align-items:center;gap:8px;flex-wrap:wrap;',
     '  padding:6px 10px;border-radius:8px;line-height:1.5;}',
     '.yxp-warnnote{border:1px solid var(--yxp-warn);background:var(--yxp-edit);}',
     '.yxp-badnote{border:1px solid var(--yxp-bad);background:var(--yxp-fail);color:var(--yxp-bad);}',
-    '.yxp-btn.yxp-tiny{padding:1px 8px;font-size:11px;}',
-    '.yxp-inputbad{border-color:var(--yxp-bad)!important;}',
+    '.yxp-btn.yxp-tiny{min-height:26px;padding:1px 8px;font-size:12px;}',
+    '.yxp-input[aria-invalid="true"]{border-color:var(--yxp-bad);}',
     '.yxp-hint{color:var(--yxp-text-faint);font-size:11px;}',
     '.yxp-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;',
     '  background:var(--yxp-primary-weak);color:var(--yxp-primary);font-size:12px;}',
     '.yxp-chip button{border:none;background:transparent;color:inherit;cursor:pointer;font-size:13px;padding:0;line-height:1;}',
-    // 统计不含自己是个反常态，chip 换成警示色，扫一眼就知道口径变了
-    '.yxp-chip-alt{background:var(--yxp-edit);color:var(--yxp-warn);}',
     '.yxp-memberbox{position:relative;}',
-    '.yxp-picker{position:absolute;top:calc(100% + 6px);left:0;z-index:2147483001;width:320px;',
+    '.yxp-picker{position:absolute;top:calc(100% + 6px);right:0;z-index:2147483001;width:min(320px,calc(100vw - 28px));',
     '  max-height:380px;overflow:auto;background:var(--yxp-bg);border:1px solid var(--yxp-border-strong);',
     '  border-radius:12px;box-shadow:0 14px 36px rgba(8,14,26,.28);padding:10px;}',
     '.yxp-picker h4{margin:0 0 8px;font-size:12px;color:var(--yxp-text-dim);font-weight:600;}',
@@ -6514,35 +6545,36 @@ button,input,select,textarea{font:inherit;color:inherit;}
     '.yxp-pitem span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
     '.yxp-pfoot{display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--yxp-border);}',
     // 主体
-    '.yxp-body{flex:1;overflow:auto;padding:16px 18px 4px;background:var(--yxp-bg);}',
-    '.yxp-sec{margin-bottom:18px;}',
-    '.yxp-sechead{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:13px;font-weight:600;}',
+    '.yxp-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px 22px;background:var(--yxp-bg-soft);}',
+    '.yxp-sec{margin-bottom:14px;padding:14px 16px;background:var(--yxp-bg);border:1px solid var(--yxp-border);border-radius:13px;}',
+    '.yxp-sec.yxp-overview{padding:0;border:0;background:transparent;}',
+    '.yxp-sechead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-size:15px;font-weight:700;}',
     '.yxp-sechead .yxp-sub{font-weight:400;color:var(--yxp-text-faint);font-size:12px;}',
     // 概览卡
-    // auto-fill 会保留空轨道，让常规统计和第二行工时目标卡始终等宽对齐
-    '.yxp-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;}',
-    '.yxp-workcards{margin-top:10px;}',
-    '@media (max-width:1080px){.yxp-cards{grid-template-columns:repeat(3,minmax(0,1fr));}}',
-    '@media (max-width:640px){.yxp-cards{grid-template-columns:repeat(2,minmax(0,1fr));}}',
+    '.yxp-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,138px),1fr));gap:8px;}',
+    '.yxp-metrics{display:flex;flex-wrap:wrap;gap:8px;}',
+    '.yxp-metrics>*{flex:1 1 115px;}',
+    '.yxp-workcards{margin-top:8px;}',
+    '.yxp-workcards .yxp-cardval{font-size:19px;}',
     '.yxp-cardbox{border:1px solid var(--yxp-border);border-radius:12px;padding:11px 12px;',
-    '  background:var(--yxp-bg-soft);min-width:0;}',
+    '  background:var(--yxp-bg);min-width:0;}',
     '.yxp-cardlabel{color:var(--yxp-text-faint);font-size:12px;}',
     '.yxp-cardval{font-size:22px;font-weight:650;margin-top:3px;font-variant-numeric:tabular-nums;',
     '  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
     '.yxp-cardval small{font-size:12px;font-weight:500;color:var(--yxp-text-faint);margin-left:2px;}',
-    '.yxp-cardsub{color:var(--yxp-text-faint);font-size:11px;margin-top:2px;',
-    '  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    '.yxp-cardsub{color:var(--yxp-text-faint);font-size:11px;margin-top:2px;overflow-wrap:anywhere;}',
+    '.yxp-cardbox.yxp-hero{flex:1.45 1 155px;background:linear-gradient(115deg,#0a3d34,#0f6355);',
+    '  color:#fff;border-color:transparent;}',
+    '.yxp-hero .yxp-cardval{font-size:28px;}',
+    '.yxp-hero .yxp-cardlabel,.yxp-hero .yxp-cardval small,.yxp-hero .yxp-cardsub{color:#d0f0e6;}',
     '.yxp-good{color:var(--yxp-good);}.yxp-warn{color:var(--yxp-warn);}.yxp-bad{color:var(--yxp-bad);}',
     // 可点的概览卡（目前只有「未填预计」）：是真 <button>，键盘和读屏都能用
     '.yxp-cardbtn{font-family:inherit;font-size:inherit;color:inherit;text-align:left;cursor:pointer;width:100%;}',
     '.yxp-cardbtn:hover{border-color:var(--yxp-bad);}',
-    '.yxp-cardbtn.on{border-color:var(--yxp-bad);background:var(--yxp-fail);}',
     '.yxp-cardbtn:focus-visible{outline:2px solid var(--yxp-bad);outline-offset:1px;}',
-    // 漏填预计工时的警示条：跟字段缺失告警同一套视觉，但带一个「只看这些」的出口
-    '.yxp-missbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;}',
     // 热力图
     '.yxp-calwrap{overflow-x:auto;padding-bottom:4px;}',
-    '.yxp-cal{display:grid;grid-template-columns:repeat(7,minmax(58px,1fr));gap:5px;min-width:460px;}',
+    '.yxp-cal{display:grid;grid-template-columns:repeat(7,minmax(36px,1fr));gap:5px;min-width:294px;}',
     '.yxp-calhead{color:var(--yxp-text-faint);font-size:11px;text-align:center;padding-bottom:2px;}',
     '.yxp-day{border:1px solid transparent;border-radius:9px;padding:5px 6px;min-height:52px;',
     '  display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;text-align:left;',
@@ -6568,15 +6600,19 @@ button,input,select,textarea{font:inherit;color:inherit;}
     '  padding:4px 12px;font-size:12px;cursor:pointer;font-family:inherit;}',
     '.yxp-tab.on{background:var(--yxp-bg);color:var(--yxp-primary);font-weight:600;}',
     '.yxp-bars{display:flex;flex-direction:column;gap:6px;}',
-    '.yxp-bar{display:flex;align-items:center;gap:10px;}',
+    '.yxp-bar{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:0;',
+    '  border-radius:8px;background:transparent;color:var(--yxp-text);font:inherit;text-align:left;cursor:pointer;}',
+    '.yxp-bar:hover{background:var(--yxp-bg-soft);}',
     '.yxp-barlabel{width:190px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;',
     '  color:var(--yxp-text-dim);}',
     '.yxp-bartrack{flex:1;height:16px;background:var(--yxp-bg-sub);border-radius:6px;overflow:hidden;min-width:60px;}',
-    '.yxp-barfill{height:100%;background:var(--yxp-primary);border-radius:6px;min-width:2px;}',
+    '.yxp-barfill{display:block;height:100%;background:var(--yxp-primary);border-radius:6px;min-width:2px;}',
     '.yxp-barval{width:150px;flex:none;text-align:right;color:var(--yxp-text-dim);font-size:12px;',
     '  font-variant-numeric:tabular-nums;}',
     // 明细表
     '.yxp-tbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;}',
+    '.yxp-pages{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:8px;}',
+    '.yxp-table td.yxp-no-results{text-align:center;padding:20px;color:var(--yxp-text-dim);}',
     // 有改动时要一直够得着「提交到云效」，否则 200 行滚下去就找不到了
     '.yxp-editbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 10px;',
     '  border:1px solid var(--yxp-warn);background:var(--yxp-edit);border-radius:10px;margin-bottom:8px;',
@@ -6629,9 +6665,18 @@ button,input,select,textarea{font:inherit;color:inherit;}
     '@keyframes yxp-sk{0%{background-position:0 0;}100%{background-position:-200% 0;}}',
     '@media (prefers-reduced-motion:reduce){.yxp-skel{animation:none;}}',
     // 底部
-    '.yxp-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 18px;',
-    '  border-top:1px solid var(--yxp-border);background:var(--yxp-bg-soft);}',
-    '.yxp-foot .yxp-status{margin-left:auto;}'
+    '.yxp-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 22px;',
+    '  border-top:1px solid var(--yxp-border);background:var(--yxp-bg);}',
+    '.yxp-foot .yxp-status{margin-right:auto;}',
+    '@media(max-width:700px){',
+    '  .yxp-overlay{padding:0;}.yxp-card{height:100dvh;max-height:none;border:0;border-radius:0;}',
+    '  .yxp-top,.yxp-filters,.yxp-body,.yxp-foot,.yxp-nav{padding-left:12px;padding-right:12px;}',
+    '  .yxp-sec{padding:12px;}.yxp-org{max-width:none;}.yxp-top{gap:8px;}',
+    '  .yxp-picker{position:fixed;top:clamp(90px,25dvh,170px);left:12px;right:12px;margin:auto;max-height:65dvh;}',
+    '  .yxp-nav{gap:14px;}.yxp-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;}',
+    '  .yxp-bartrack{grid-column:1/-1;grid-row:2;height:8px;}',
+    '  .yxp-barlabel,.yxp-barval{width:auto;}',
+    '}'
   ].join('\n');
 
   const state = {
@@ -6657,6 +6702,9 @@ button,input,select,textarea{font:inherit;color:inherit;}
     fieldWarn: '',          // 工时字段缺失的提示文案（缺 estimated / actual 时非空）
     pickerOpen: false,
     memberSearch: '',
+    filtersOpen: false,
+    dateDraft: null,
+    view: 'overview',
     rows: [],
     hasSnapshot: false,     // 当前精确区间是否已经加载并持久化
     snapshotKey: '',
@@ -6666,8 +6714,10 @@ button,input,select,textarea{font:inherit;color:inherit;}
     failed: {},             // {'rowId|est' / 'rowId|planEnd' …: 错误文案}，键由 failKey() 拼
     sortKey: 'planEnd',
     sortDir: 'desc',
+    tablePage: 0,
     search: '',
     dayFilter: null,
+    groupFilter: null,
     heatField: null,        // both 口径下热力图当前看哪个字段（null=跟随设置）
     missingOnly: false,     // 明细只看「没填工时」的行
     missingTop: true,       // 把这些行置顶（跟着提醒开关走，可在明细工具条临时关掉）
@@ -6677,6 +6727,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
     submitProgress: null,   // {done, total}
     progress: null,         // {done, total, loaded}
     reqSeq: 0,
+    loadController: null,
     scrollLock: null
   };
 
@@ -6735,7 +6786,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
 
   function ensureMounted() {
     if (state.mounted) return;
-    const m = NS.ui.mount(HOST_ID);
+    const m = NS.ui.mount(HOST_ID, { modal: true });
     refs.host = m.host;
     refs.root = m.root;
 
@@ -6753,6 +6804,15 @@ button,input,select,textarea{font:inherit;color:inherit;}
         // ui.confirmDialog 打开时 Esc 归它处理（它的监听在 shadow root 上，会被这里的捕获抢先）
         if (refs.root && refs.root.querySelector('.yx-dlgmask')) return;
         ev.stopPropagation();
+        if (state.pickerOpen || state.filtersOpen) {
+          const focusKey = state.pickerOpen ? 'members' : 'advanced';
+          if (state.pickerOpen) state.pickerOpen = false;
+          else state.filtersOpen = false;
+          renderFilters();
+          const control = refs.filters.querySelector('[data-focus-key="' + focusKey + '"]');
+          if (control) control.focus();
+          return;
+        }
         close();
       }
     };
@@ -6818,7 +6878,8 @@ button,input,select,textarea{font:inherit;color:inherit;}
     state.open = true;
     refs.overlay.classList.remove('yxp-hidden');
     lockScroll();
-    if (!state.booted && !state.loading) {
+    refs.restoreFocus = NS.ui.focusDialog(refs.root, refs.dialog, refs.title);
+    if ((!state.booted || !state.hasSnapshot) && !state.loading) {
       load({ preferCache: true });
     } else {
       // 重新打开时至少把 prefs 读新一遍，避免用的是上次打开时的写入模式
@@ -6835,17 +6896,37 @@ button,input,select,textarea{font:inherit;color:inherit;}
     if (!state.open) return;
     state.open = false;
     state.pickerOpen = false;
+    if (state.loadController) {
+      state.loadController.abort();
+      state.loadController = null;
+      state.reqSeq++;
+      state.loading = false;
+    }
     if (refs.overlay) refs.overlay.classList.add('yxp-hidden');
     unlockScroll();
-  }
-
-  function toggle() {
-    if (state.open) close();
-    else open();
+    if (refs.restoreFocus) refs.restoreFocus();
   }
 
   function isOpen() {
     return state.open === true;
+  }
+
+  function activePanel() {
+    if (isOpen()) return NS.panel;
+    const team = NS.teamPanel;
+    return team && team.isOpen() ? team : null;
+  }
+
+  async function openDefault() {
+    if (activePanel()) return;
+    const prefs = await NS.store.getPrefs().catch(function () { return {}; });
+    if (activePanel()) return;
+    return prefs.defaultView === 'team' && NS.teamPanel ? NS.teamPanel.open() : open();
+  }
+
+  function toggle() {
+    const active = activePanel();
+    return active ? active.close() : openDefault();
   }
 
   /* ---------------------------------------------------------------- 骨架 */
@@ -6857,21 +6938,36 @@ button,input,select,textarea{font:inherit;color:inherit;}
       if (ev.target === overlay) close();
     };
     const card = el('div', 'yxp-card');
+    card.addEventListener('click', function (event) {
+      if (state.pickerOpen && !event.target.closest('.yxp-memberbox')) {
+        state.pickerOpen = false;
+        renderFilters();
+      }
+    });
+    refs.dialog = card;
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-modal', 'true');
+    card.setAttribute('aria-labelledby', HOST_ID + '-title');
 
     // 顶栏
     const top = el('div', 'yxp-top');
     const org = el('div', 'yxp-org', '正在识别组织…');
+    const title = el('h1', 'yxp-title', '工时总览');
+    title.id = HOST_ID + '-title';
+    title.tabIndex = -1;
+    refs.title = title;
     refs.org = org;
+    const team = btn('yxp-btn ghost', '小组统计', function () {
+      close();
+      NS.teamPanel.open();
+    });
+    team.prepend(NS.ui.icon('users', 15));
     add(top,
-      el('div', 'yxp-logo', 'H'),
-      el('div', 'yxp-title', '云效工时统计'),
-      org,
+      add(el('div', 'yxp-logo'), NS.ui.icon('chart', 21)),
+      add(el('div', 'yxp-heading'), title, org),
       el('div', 'yxp-spacer'),
-      btn('yxp-btn primary', '小组统计', function () {
-        close();
-        NS.teamPanel.open();
-      }),
-      btn('yxp-x', '✕', close)
+      add(el('div', 'yxp-topactions'), team, iconButton('gear', '打开设置', openOptions),
+        iconButton('close', '关闭面板', close))
     );
 
     // 筛选区
@@ -6884,24 +6980,25 @@ button,input,select,textarea{font:inherit;color:inherit;}
     refs.stateBox = el('div', 'yxp-state yxp-hidden');
     refs.sections = el('div', 'yxp-sections');
 
-    refs.secOverview = el('section', 'yxp-sec');
+    refs.secOverview = el('section', 'yxp-sec yxp-overview');
     refs.secCalendar = el('section', 'yxp-sec');
     refs.secGroups = el('section', 'yxp-sec');
     refs.secTable = el('section', 'yxp-sec');
-    add(refs.sections, refs.secOverview, refs.secCalendar, refs.secGroups, refs.secTable);
+    const nav = buildViewTabs([
+      [refs.secOverview, refs.secCalendar], [refs.secGroups], [refs.secTable]
+    ]);
     add(body, refs.stateBox, refs.sections);
 
     // 底部
     const foot = el('div', 'yxp-foot');
     refs.footStatus = el('div', 'yxp-status', '');
     add(foot,
-      btn('yxp-btn', '复制 Markdown', copyMarkdown),
-      btn('yxp-btn', '导出 CSV', exportCsv),
-      btn('yxp-btn ghost', '打开设置', openOptions),
-      refs.footStatus
+      refs.footStatus,
+      btn('yxp-btn ghost', '复制 Markdown', copyMarkdown),
+      btn('yxp-btn', '导出 CSV', exportCsv)
     );
 
-    add(card, top, filters, body, foot);
+    add(card, top, filters, nav, body, foot);
     add(overlay, card);
     add(root, overlay);
     refs.root.appendChild(root);
@@ -6910,128 +7007,213 @@ button,input,select,textarea{font:inherit;color:inherit;}
     renderFilters();
   }
 
+  function iconButton(icon, label, handler) {
+    const button = btn('yxp-x', '', handler);
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    return add(button, NS.ui.icon(icon, 17));
+  }
+
+  function buildViewTabs(sections) {
+    const nav = el('div', 'yxp-nav');
+    nav.setAttribute('role', 'tablist');
+    nav.setAttribute('aria-label', '工时统计视图');
+    refs.views = {};
+    refs.tabs = {};
+    VIEWS.forEach(function ([key, label], index) {
+      const tab = btn('yxp-navitem', label, function () { selectView(key); });
+      const page = add(el('div', 'yxp-view'), ...sections[index]);
+      tab.id = HOST_ID + '-tab-' + key;
+      page.id = HOST_ID + '-view-' + key;
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-controls', page.id);
+      page.setAttribute('role', 'tabpanel');
+      page.setAttribute('aria-labelledby', tab.id);
+      refs.tabs[key] = tab;
+      refs.views[key] = page;
+      add(nav, tab);
+      add(refs.sections, page);
+    });
+    nav.onkeydown = function (event) {
+      const current = VIEWS.findIndex(function (view) { return refs.tabs[view[0]] === event.target; });
+      if (current < 0) return;
+      const last = VIEWS.length - 1;
+      const next = { ArrowLeft: (current + last) % VIEWS.length, ArrowRight: (current + 1) % VIEWS.length, Home: 0, End: last }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      selectView(VIEWS[next][0], true);
+    };
+    syncViewTabs();
+    return nav;
+  }
+
+  function syncViewTabs() {
+    VIEWS.forEach(function ([key]) {
+      const selected = state.view === key;
+      refs.tabs[key].setAttribute('aria-selected', String(selected));
+      refs.tabs[key].tabIndex = selected ? 0 : -1;
+      refs.views[key].hidden = !selected;
+    });
+  }
+
+  function selectView(key, focus) {
+    state.view = key;
+    syncViewTabs();
+    refs.body.scrollTop = 0;
+    renderAll();
+    if (focus) refs.tabs[key].focus();
+  }
+
   /* ---------------------------------------------------------------- 筛选行 */
 
   function renderFilters() {
-    // 必须赶在 clear() 之前记：clear 把选择器从 DOM 摘下来的瞬间 scrollTop 就归零了
+    const active = refs.root.activeElement;
+    const focusKey = active && refs.filters.contains(active) ? active.dataset.focusKey : '';
     if (refs.memberPicker) {
       const keepList = refs.memberPicker.querySelector('.yxp-plist');
       refs.memberPickerScroll = keepList ? keepList.scrollTop : 0;
     }
     const box = clear(refs.filters);
-    const presets = U.rangePresets();
-
-    // 第一行：时间范围
-    const row1 = el('div', 'yxp-frow');
-    const group = el('div', 'yxp-presets');
-    presets.forEach(function (p) {
-      const b = btn('yxp-preset' + (state.rangeKey === p.key ? ' on' : ''), p.label, function () {
-        state.rangeKey = p.key;
-        state.start = p.start;
-        state.end = p.end;
-        state.dayFilter = null;
+    const presets = el('div', 'yxp-presets');
+    presets.setAttribute('role', 'group');
+    presets.setAttribute('aria-label', '快捷时间范围');
+    U.rangePresets().forEach(function (preset) {
+      const selected = state.rangeKey === preset.key;
+      const button = btn('yxp-preset' + (selected ? ' on' : ''), preset.label, async function () {
+        if (state.rangeKey === preset.key && state.start === preset.start && state.end === preset.end) return;
+        if (!await confirmQueryChange()) return;
+        state.rangeKey = preset.key;
+        state.start = preset.start;
+        state.end = preset.end;
+        state.dateDraft = null;
         state.rangeError = '';
-        renderFilters();
-        load({ cacheOnly: true });
+        state.dayFilter = null;
+        load({ selection: true });
       });
-      b.title = p.start + ' ~ ' + p.end;
-      add(group, b);
+      button.title = preset.start + ' 至 ' + preset.end;
+      button.dataset.focusKey = 'preset-' + preset.key;
+      button.setAttribute('aria-pressed', String(selected));
+      add(presets, button);
     });
 
-    // 用 onchange 而不是 oninput：手敲日期时 oninput 每按一位就会触发一次请求
-    const dStart = el('input', 'yxp-input yxp-num');
-    dStart.type = 'date';
-    dStart.value = state.start;
-    dStart.onchange = function () { onCustomRange(dStart.value, null); };
-    const dEnd = el('input', 'yxp-input yxp-num');
-    dEnd.type = 'date';
-    dEnd.value = state.end;
-    dEnd.onchange = function () { onCustomRange(null, dEnd.value); };
-
-    if (state.rangeError) {
-      dStart.classList.add('yxp-inputbad');
-      dEnd.classList.add('yxp-inputbad');
-    }
-    add(row1, el('span', 'yxp-flabel', '时间范围'), group, dStart, el('span', 'yxp-flabel', '至'), dEnd);
-
-    // 第二行：口径 + 成员 + 刷新 + 进度
-    const row2 = el('div', 'yxp-frow');
-    const sel = el('select', 'yxp-select');
-    BASIS_OPTIONS.forEach(function (o) {
-      const opt = el('option', '', o.optLabel || o.label);
-      opt.value = o.key;
-      if (o.key === state.dateBasis) opt.selected = true;
-      add(sel, opt);
-    });
-    sel.onchange = function () {
-      state.dateBasis = sel.value;
-      state.dayFilter = null;
-      NS.store.setPrefs({ dateBasis: sel.value }).catch(function () {});
-      renderFilters();
-      load({ cacheOnly: true });
-    };
-
-    const memberBox = el('div', 'yxp-memberbox yxp-frow');
-    refs.memberChip = memberSummaryChip();
-    add(memberBox, el('span', 'yxp-flabel', '成员'), refs.memberChip);
-    const pickBtn = btn('yxp-btn', memberPickLabel(), function () {
+    const memberBox = el('div', 'yxp-memberbox');
+    const pickBtn = btn('yxp-btn', memberSummaryText(), function () {
       state.pickerOpen = !state.pickerOpen;
       if (state.pickerOpen) state.memberSearch = '';
       renderFilters();
+      if (state.pickerOpen) {
+        const search = refs.memberPicker.querySelector('.yxp-membersearch');
+        if (search) search.focus();
+      }
     });
+    pickBtn.dataset.focusKey = 'members';
+    pickBtn.setAttribute('aria-label', '选择统计成员，' + memberSummaryText());
+    pickBtn.setAttribute('aria-expanded', String(state.pickerOpen));
     refs.memberPickBtn = pickBtn;
     add(memberBox, pickBtn);
     refs.memberBox = memberBox;
     if (state.pickerOpen) {
-      // 复用已有的选择器节点：renderFilters 会被 load()、切口径等多处调用，
-      // 每次重建会把 43 人列表的滚动位置弹回顶部、键盘焦点丢掉，连点多个人还会掉勾。
-      // 只有通讯录本身变了（导入/删除）才通过 invalidateMemberPicker() 强制重建。
       if (!refs.memberPicker) refs.memberPicker = buildMemberPicker();
-      // scrollTop 已在函数开头记下（clear 之前），这里挂好、末尾 restore 还回去
       add(memberBox, refs.memberPicker);
     } else {
       refs.memberPicker = null;
       refs.memberPickerScroll = 0;
     }
 
-    const refreshBtn = btn('yxp-btn', state.loading ? '加载中…' : (state.hasSnapshot ? '刷新此区间' : '加载此区间'), function () {
-      if (!state.loading) load({ force: true });
+    const advanced = btn('yxp-btn ghost', '日期与口径', function () {
+      state.filtersOpen = !state.filtersOpen;
+      state.pickerOpen = false;
+      renderFilters();
     });
-    refreshBtn.disabled = !!state.loading;
+    advanced.dataset.focusKey = 'advanced';
+    advanced.setAttribute('aria-expanded', String(state.filtersOpen));
 
-    refs.status = el('div', 'yxp-status', '');
-    const basisLabelEl = el('span', 'yxp-flabel', '归集口径');
-    basisLabelEl.title = '一个工作项算到哪一天头上：按它的计划完成日 / 实际完成日 / 计划开始日';
-    const basisHint = el('span', 'yxp-hint', '（一个任务算到哪一天）');
-    add(row2, basisLabelEl, sel, basisHint, memberBox, refreshBtn, refs.status);
+    const refreshBtn = btn('yxp-btn' + (state.hasSnapshot ? '' : ' primary'),
+      state.loading ? '查询中…' : (state.hasSnapshot ? '刷新' : '查询'), function () {
+        if (!state.loading) load({ force: true });
+      });
+    refreshBtn.dataset.focusKey = 'refresh';
+    refreshBtn.disabled = state.loading || state.submitting;
+    refreshBtn.prepend(NS.ui.icon('refresh', 14));
 
-    add(box, row1, row2);
+    add(box, add(el('div', 'yxp-rangebar'), presets,
+      add(el('div', 'yxp-querytools'), advanced, memberBox, refreshBtn)
+    ));
 
-    if (state.rangeError) add(box, el('div', 'yxp-note yxp-badnote', state.rangeError));
+    if (state.filtersOpen) add(box, renderAdvancedFilters());
 
-    // 工时字段缺失告警：位置显眼，并直接给一个「打开设置」的出口
+    refs.status = el('div', 'yxp-status');
+    refs.status.setAttribute('role', 'status');
+    add(box, add(el('div', 'yxp-querymeta'),
+      el('span', 'yxp-hint', '按' + basisLabel(state.dateBasis) + '归集'), refs.status));
     if (state.fieldWarn) {
-      const warnRow = el('div', 'yxp-note yxp-warnnote', state.fieldWarn + ' ');
+      const warnRow = el('div', 'yxp-note yxp-warnnote', state.fieldWarn);
       add(warnRow, btn('yxp-btn ghost yxp-tiny', '打开设置', openOptions));
       add(box, warnRow);
     }
-
-    // 成员加载失败：概览卡照常出数，不在这里说一声用户根本发现不了统计缺人
     if (state.memberErrors.length) {
-      const txt = state.memberErrors.map(function (m) {
-        return m.name + '（' + m.error + '）';
+      const text = state.memberErrors.map(function (member) {
+        return member.name + '（' + member.error + '）';
       }).join('、');
       add(box, el('div', 'yxp-note yxp-badnote',
-        '以下成员加载失败，本次统计不含他们的数据：' + txt + '。可点「刷新」重试。'));
+        '以下成员未计入统计：' + text + '。可刷新重试。'));
     }
-
-    // finishTime 口径的本地过滤提示（SPEC 7 明确要求这句文案）
     if (state.dateBasis === 'finishTime') {
       add(box, el('div', 'yxp-note',
-        '实际完成口径为本地过滤：先按「计划完成时间」拉取前后各 ' + NS.rangeData.FINISH_PAD_DAYS + ' 天的数据再按实际完成时间筛选，区间外的任务可能不全。'));
+        '按实际完成时间筛选计划完成日前后各 ' + NS.rangeData.FINISH_PAD_DAYS + ' 天的候选任务，可能有遗漏。'));
     }
     restoreMemberPickerScroll();
+    if (focusKey) {
+      const next = box.querySelector('[data-focus-key="' + focusKey + '"]') ||
+        (focusKey === 'apply-dates' && advanced);
+      if (next && !next.disabled) next.focus({ preventScroll: true });
+    } else if (active && refs.memberPicker && refs.memberPicker.contains(active)) {
+      active.focus({ preventScroll: true });
+    }
     renderStatus();
+  }
+
+  function renderAdvancedFilters() {
+    const draft = state.dateDraft || (state.dateDraft = { start: state.start, end: state.end });
+    const form = el('form', 'yxp-advanced yxp-frow');
+    for (const [key, label] of [['start', '开始日期'], ['end', '结束日期']]) {
+      const input = el('input', 'yxp-input yxp-num');
+      input.type = 'date';
+      input.value = draft[key];
+      input.dataset.focusKey = key;
+      input.oninput = function () { draft[key] = input.value; };
+      if (state.rangeError) input.setAttribute('aria-invalid', 'true');
+      add(form, add(el('label', 'yxp-field'), el('span', 'yxp-flabel', label), input));
+    }
+    const apply = btn('yxp-btn', '应用日期');
+    apply.type = 'submit';
+    apply.dataset.focusKey = 'apply-dates';
+    form.onsubmit = function (event) {
+      event.preventDefault();
+      onCustomRange(draft.start, draft.end);
+    };
+    const basis = el('select', 'yxp-select');
+    basis.dataset.focusKey = 'basis';
+    BASIS_OPTIONS.forEach(function (option) {
+      const item = el('option', '', option.optLabel);
+      item.value = option.key;
+      add(basis, item);
+    });
+    basis.value = state.dateBasis;
+    basis.onchange = async function () {
+      const next = basis.value;
+      if (!await confirmQueryChange()) {
+        basis.value = state.dateBasis;
+        return;
+      }
+      state.dateBasis = next;
+      state.dayFilter = null;
+      NS.store.setPrefs({ dateBasis: next }).catch(function () {});
+      load({ selection: true });
+    };
+    add(form, apply, add(el('label', 'yxp-field'), el('span', 'yxp-flabel', '归集口径'), basis));
+    if (state.rangeError) add(form, el('span', 'yxp-note yxp-bad', state.rangeError));
+    return form;
   }
 
   function restoreMemberPickerScroll() {
@@ -7040,18 +7222,11 @@ button,input,select,textarea{font:inherit;color:inherit;}
     if (pl) pl.scrollTop = refs.memberPickerScroll;
   }
 
-  function memberSummaryChip() {
+  function memberSummaryText() {
     const me = selfName();
-    const n = state.memberIds.length;
-    let txt;
-    if (!state.includeSelf && !n) txt = '没有选中任何人';
-    else if (!state.includeSelf) {
-      // 不含自己是个反常态，文案要说破，否则用户会以为数字算漏了
-      const only = n === 1 ? firstMemberName() : n + ' 人';
-      txt = '不含我 · ' + only;
-    } else if (!n) txt = '只看我（' + me + '）';
-    else txt = me + ' 等 ' + (n + 1) + ' 人';
-    return el('span', 'yxp-chip' + (state.includeSelf ? '' : ' yxp-chip-alt'), txt);
+    const count = state.memberIds.length;
+    if (!state.includeSelf) return count === 1 ? firstMemberName() : '成员 ' + count + ' 人';
+    return count ? me + ' 等 ' + (count + 1) + ' 人' : '只看我';
   }
 
   function firstMemberName() {
@@ -7104,7 +7279,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
       const cb = el('input', '');
       cb.type = 'checkbox';
       cb.checked = state.memberIds.indexOf(id) >= 0;
-      cb.onchange = function () { onToggleMember(id, cb.checked); };
+      cb.onchange = function () { onToggleMember(id, cb.checked, cb); };
       add(label, cb, el('span', '', c.name || id));
       const rm = btn('yxp-x', '✕', function () { onRemoveContact(id); });
       rm.title = '从通讯录移除';
@@ -7138,24 +7313,20 @@ button,input,select,textarea{font:inherit;color:inherit;}
     if (state.importing) setImportBtnBusy(true);
     add(foot,
       refs.importBtn,
-      btn('yxp-btn ghost', '只看我', function () {
+      btn('yxp-btn ghost', '只看我', async function () {
+        if (!await confirmQueryChange()) return;
         state.memberIds = [];
         state.includeSelf = true;
         saveMembers();
         invalidateMemberPicker();
-        renderFilters();
-        load();
+        load({ selection: true });
       }),
       btn('yxp-btn ghost', '不含我', function () {
         if (!state.memberIds.length) {
           toast('先勾选至少一位同事，再把自己摘掉。', 'error');
           return;
         }
-        state.includeSelf = false;
-        saveMembers();
-        invalidateMemberPicker();
-        renderFilters();
-        load();
+        onToggleSelf(false);
       })
     );
     add(box, foot);
@@ -7171,23 +7342,29 @@ button,input,select,textarea{font:inherit;color:inherit;}
     return Object.keys(map || {}).sort().join(',');
   }
 
-  function memberPickLabel() {
-    const n = pickedCount();
-    return n === 1 && state.includeSelf ? '+ 成员' : '成员 (' + n + ')';
-  }
-
-  // 勾选成员只刷新汇总文案，不重建选择器：通讯录可能有几十人，
-  // 整块重绘会把滚动位置弹回顶部、键盘焦点也丢，连点多个人还会掉勾。
   function refreshMemberSummary() {
-    if (refs.memberChip && refs.memberChip.parentNode) {
-      const next = memberSummaryChip();
-      refs.memberChip.parentNode.replaceChild(next, refs.memberChip);
-      refs.memberChip = next;
-    }
-    if (refs.memberPickBtn) refs.memberPickBtn.textContent = memberPickLabel();
+    if (!refs.memberPickBtn) return;
+    const label = memberSummaryText();
+    refs.memberPickBtn.textContent = label;
+    refs.memberPickBtn.setAttribute('aria-label', '选择统计成员，' + label);
   }
 
-  function onToggleMember(id, on) {
+  async function confirmQueryChange() {
+    if (state.submitting) {
+      toast('正在提交工时改动，请等提交完成。', 'info');
+      return false;
+    }
+    if (!Object.keys(state.edits).length) return true;
+    return NS.ui.confirmDialog(refs.root, {
+      title: '切换统计范围？',
+      body: '当前任务明细有未提交的编辑。切换后将加载新范围，未提交的改动会丢失。',
+      cancelText: '保留编辑',
+      okText: '丢弃并切换',
+      danger: true
+    });
+  }
+
+  async function onToggleMember(id, on, control) {
     const i = state.memberIds.indexOf(id);
     // 取消最后一个人、且自己也没勾上 —— 那就一个人都不剩了，拦下来
     if (!on && i >= 0 && state.memberIds.length === 1 && !state.includeSelf) {
@@ -7198,81 +7375,92 @@ button,input,select,textarea{font:inherit;color:inherit;}
       renderFilters();
       return;
     }
+    if (!await confirmQueryChange()) { control.checked = !on; return; }
     if (on && i < 0) state.memberIds.push(id);
     if (!on && i >= 0) state.memberIds.splice(i, 1);
     saveMembers();
     refreshMemberSummary();
-    load();
+    load({ selection: true });
   }
 
-  function onToggleSelf(on, cb) {
+  async function onToggleSelf(on, cb) {
     if (!on && !state.memberIds.length) {
       toast('至少要选一个人。先勾一位同事，再把自己摘掉。', 'error');
       if (cb) cb.checked = true;                  // 勾回去，别让界面停在一个不成立的状态
       return;
     }
+    if (!await confirmQueryChange()) { if (cb) cb.checked = !on; return; }
     state.includeSelf = !!on;
+    if (!cb) invalidateMemberPicker();
     saveMembers();
     refreshMemberSummary();
-    // 成员变了就得重新拉：缓存是按「成员组合」存的，这里走 cacheOnly 会停在
-    // 「加载此区间」等用户再点一次，对用户来说就是「取消了自己却没反应」。
-    load();
+    load({ selection: true });
   }
 
-  function onRemoveContact(id) {
-    const i = state.memberIds.indexOf(id);
-    if (i >= 0) state.memberIds.splice(i, 1);
-    delete state.contacts[id];
-    Promise.resolve()
-      .then(function () { return NS.store.removeContact(state.ctx.orgId, id); })
-      .catch(function () {});
-    // 删人必须重建列表，但把滚动位置还回去，否则删一个就弹回顶部
-    const prev = refs.memberPicker ? refs.memberPicker.querySelector('.yxp-plist') : null;
-    const top = prev ? prev.scrollTop : 0;
-    state.contactsSig = contactsSig(state.contacts);
-    invalidateMemberPicker();
-    renderFilters();
-    const next = refs.memberPicker ? refs.memberPicker.querySelector('.yxp-plist') : null;
-    if (next && top) next.scrollTop = top;
+  async function onRemoveContact(id) {
+    const orgId = state.ctx && state.ctx.orgId;
+    if (!orgId) return;
+    const selected = state.memberIds.includes(id);
+    if (selected && !await confirmQueryChange()) return;
+    try {
+      const book = await NS.store.removeContact(orgId, id);
+      if (!state.open || !state.ctx || state.ctx.orgId !== orgId) return;
+      state.contacts = book;
+      state.contactsSig = contactsSig(book);
+      const list = refs.memberPicker && refs.memberPicker.querySelector('.yxp-plist');
+      const top = list ? list.scrollTop : 0;
+      invalidateMemberPicker();
+      if (selected) {
+        state.memberIds = state.memberIds.filter(function (memberId) { return memberId !== id; });
+        if (!state.memberIds.length) state.includeSelf = true;
+        saveMembers();
+        load({ selection: true });
+      } else {
+        renderFilters();
+      }
+      const next = refs.memberPicker && refs.memberPicker.querySelector('.yxp-plist');
+      if (next) next.scrollTop = top;
+    } catch (error) {
+      toast('移除联系人失败：' + errMsg(error), 'error');
+    }
   }
 
-  function onCustomRange(start, end) {
-    if (start) state.start = start;
-    if (end) state.end = end;
-    if (!state.start || !state.end) return;
-    // 起止反了先不查，但必须说一声：否则页面毫无反应，用户以为插件卡死了
-    if (state.start > state.end) {
-      state.rangeError = '开始日期（' + state.start + '）晚于结束日期（' + state.end + '），调整后自动查询。';
+  async function onCustomRange(start, end) {
+    if (!start || !end || start > end) {
+      state.rangeError = !start || !end ? '请选择完整的开始和结束日期。' : '结束日期不能早于开始日期。';
       renderFilters();
       return;
     }
+    if (!await confirmQueryChange()) return;
+    state.start = start;
+    state.end = end;
     state.rangeError = '';
     state.rangeKey = 'custom';
     state.dayFilter = null;
-    renderFilters();
-    load({ cacheOnly: true });
+    state.filtersOpen = false;
+    load({ selection: true });
   }
 
   function renderStatus() {
     if (!refs.status) return;
+    const range = state.start && state.end ? state.start + ' 至 ' + state.end : '';
     let txt = '';
     if (state.loading) {
       const p = state.progress;
-      if (p && p.total) txt = (p.label || '加载中') + ' ' + p.done + '/' + p.total + ' 位成员 · 已取 ' + p.loaded + ' 条';
-      else txt = '正在识别身份与工时字段…';
-    } else if (state.error) {
-      txt = '';
-    } else if (state.booted && !state.hasSnapshot) {
-      txt = state.start + ' ~ ' + state.end + ' · 未加载';
-    } else if (state.booted) {
+      const progress = p && p.total
+        ? (p.label || '查询中') + ' ' + p.done + '/' + p.total + ' 位成员'
+        : '正在查询…';
+      txt = [range, progress, state.hasSnapshot ? '显示上次结果' : ''].filter(Boolean).join(' · ');
+    } else if (state.hasSnapshot) {
       const rows = taskScopeRows();
-      const bits = [state.start + ' ~ ' + state.end, '共 ' + rows.length + ' 条'];
+      const bits = [range, '共 ' + rows.length + ' 条'];
       if (taskScope() === 'completed') bits.push('仅已完成');
       if (state.truncated) bits.push('已达分页上限，数据可能不全');
       if (state.loadedAt) {
         const d = new Date(state.loadedAt);
-        const p2 = function (n) { return (n < 10 ? '0' : '') + n; };
-        bits.push('最后刷新 ' + U.toYMD(d) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()));
+        bits.push('更新于 ' + U.toYMD(d) + ' ' + d.toLocaleTimeString('zh-CN', {
+          hour: '2-digit', minute: '2-digit', hour12: false
+        }));
       }
       txt = bits.join(' · ');
     }
@@ -7285,9 +7473,10 @@ button,input,select,textarea{font:inherit;color:inherit;}
       if (state.memberErrors.length) {
         parts.push(state.memberErrors.length + ' 位成员加载失败，统计不含其数据（见上方提示）');
       }
-      if (state.dailyError) parts.push('本月自动刷新失败，当前显示上次快照：' + state.dailyError);
+      if (state.dailyError) parts.push('本月自动更新失败：' + state.dailyError);
+      if (state.error && state.hasSnapshot) parts.push('刷新失败，显示上次结果：' + state.error.message);
       refs.footStatus.textContent = parts.join(' · ');
-      refs.footStatus.className = 'yxp-status' + (state.memberErrors.length || state.dailyError ? ' yxp-bad' : '');
+      refs.footStatus.className = 'yxp-status' + (state.memberErrors.length || state.dailyError || state.error ? ' yxp-bad' : '');
     }
   }
 
@@ -7340,21 +7529,32 @@ button,input,select,textarea{font:inherit;color:inherit;}
   }
 
   async function load(options) {
+    if (state.submitting) return;
     const mode = options || {};
     ensureMounted();
+    if (state.loadController) state.loadController.abort();
+    const controller = new AbortController();
+    state.loadController = controller;
     const seq = ++state.reqSeq;
+    let keepVisible = !!(mode.force && state.hasSnapshot);
     state.loading = true;
     state.error = null;
-    state.memberErrors = [];
     state.dailyError = '';
-    state.fieldWarn = '';
     state.progress = null;
-    state.truncated = false;
+    if (!keepVisible) {
+      state.hasSnapshot = false;
+      state.tablePage = 0;
+      state.memberErrors = [];
+      state.fieldWarn = '';
+      state.truncated = false;
+    }
     renderFilters();
-    renderLoadingBody();
+    if (keepVisible) renderEditBar();
+    else renderLoadingBody();
 
     try {
       await ensureConfig();
+      if (seq !== state.reqSeq) return;
       // 把界面上的实时选择带进去，别让 resolve 回读存储把它覆盖掉（详见 rangeData.resolve 注释）。
       // state.booted 之前 state 里还是默认值，那时才该以存储为准。
       const scope = await NS.rangeData.resolve(state.prefs, state.booted ? {
@@ -7382,12 +7582,18 @@ button,input,select,textarea{font:inherit;color:inherit;}
         dateBasis: state.dateBasis,
         excludeCancelled: state.prefs.excludeCancelled !== false
       };
+      const key = NS.rangeData.cacheKey(scope, query);
+      if (keepVisible && key !== state.snapshotKey) {
+        keepVisible = false;
+        state.hasSnapshot = false;
+        renderLoadingBody();
+      }
       const monthRange = NS.rangeData.currentMonthRange();
       const isCurrentMonth = query.start === monthRange.start && query.end === monthRange.end;
+      const autoRefresh = !mode.selection && !mode.force;
       let daily = null;
-      // 手动强刷本月本身已经是全量刷新，不再额外发一次“每日自动刷新”。
-      if (!(mode.force && isCurrentMonth)) {
-        daily = await NS.rangeData.refreshThisMonthIfNeeded(scope, state.prefs, {
+      if (isCurrentMonth && autoRefresh) {
+        daily = await NS.rangeData.refreshThisMonthIfNeeded(scope, query, {
           onProgress: function (p) {
             if (seq !== state.reqSeq) return;
             state.progress = Object.assign({ label: '自动刷新本月' }, p);
@@ -7402,22 +7608,9 @@ button,input,select,textarea{font:inherit;color:inherit;}
       if (!snapshot && !mode.force) snapshot = await NS.rangeData.readSnapshot(scope, query);
       if (!snapshot && isCurrentMonth && daily && daily.error) throw daily.error;
       if (seq !== state.reqSeq) return;
-      if (!snapshot && mode.cacheOnly) {
-        state.rows = [];
-        state.hasSnapshot = false;
-        state.snapshotKey = NS.rangeData.cacheKey(scope, query);
-        state.loadedAt = null;
-        state.booted = true;
-        state.loading = false;
-        state.progress = null;
-        renderFilters();
-        renderAll();
-        return;
-      }
       if (!snapshot) {
-        state.rows = [];
-        state.hasSnapshot = false;
         snapshot = await NS.rangeData.fetchSnapshot(scope, Object.assign({}, query, {
+          signal: controller.signal,
           onProgress: function (p) {
             if (seq !== state.reqSeq) return;
             state.progress = p;
@@ -7429,12 +7622,15 @@ button,input,select,textarea{font:inherit;color:inherit;}
 
       state.rows = snapshot.rows || [];
       state.hasSnapshot = true;
-      state.snapshotKey = snapshot.cacheKey || NS.rangeData.cacheKey(scope, query);
+      state.snapshotKey = snapshot.cacheKey || key;
       state.memberErrors = snapshot.memberErrors || [];
       state.truncated = !!snapshot.truncated;
-      state.edits = {};
-      state.failed = {};
-      state.failedDetail = {};
+      if (!keepVisible) {
+        state.edits = {};
+        state.failed = {};
+        state.failedDetail = {};
+        state.groupFilter = null;
+      }
       state.booted = true;
       state.loading = false;
       state.loadedAt = Number(snapshot.savedAt) || Date.now();
@@ -7450,8 +7646,18 @@ button,input,select,textarea{font:inherit;color:inherit;}
       state.missingTop = !(state.prefs && state.prefs.warnMissingEst === false);
       renderFilters();
       renderAll();
+      if (!isCurrentMonth && autoRefresh) {
+        NS.rangeData.refreshThisMonthIfNeeded(scope, query).then(function (result) {
+          if (result.error) showDailyError(result.error);
+        }, showDailyError);
+      }
       if (mode.force && NS.summarybar && typeof NS.summarybar.refresh === 'function') {
         NS.summarybar.refresh();
+      }
+      function showDailyError(error) {
+        if (seq !== state.reqSeq) return;
+        state.dailyError = errMsg(error);
+        renderStatus();
       }
     } catch (e) {
       if (seq !== state.reqSeq) return;
@@ -7462,7 +7668,9 @@ button,input,select,textarea{font:inherit;color:inherit;}
         kind: e && e.__yxwtField ? 'field' : (msg.indexOf('未登录') >= 0 ? 'login' : 'other')
       };
       renderFilters();
-      renderErrorBody();
+      renderAll();
+    } finally {
+      if (seq === state.reqSeq) state.loadController = null;
     }
   }
 
@@ -7480,11 +7688,9 @@ button,input,select,textarea{font:inherit;color:inherit;}
   }
 
   function renderLoadingBody() {
-    // 已经有数据时不清空，只在筛选行显示进度，避免刷新时界面闪烁
-    if (state.booted && state.rows.length) return;
     const box = showStateBox();
     const cards = el('div', 'yxp-cards');
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 5; i++) {
       const s = el('div', 'yxp-skel');
       s.style.height = '68px';
       add(cards, s);
@@ -7492,10 +7698,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
     const bar = el('div', 'yxp-skel');
     bar.style.height = '150px';
     bar.style.marginTop = '12px';
-    const table = el('div', 'yxp-skel');
-    table.style.height = '220px';
-    table.style.marginTop = '12px';
-    add(box, cards, bar, table, el('div', 'yxp-status', '正在向云效拉取工作项…'));
+    add(box, el('div', 'yxp-status', '正在查询工作项…'), cards, bar);
     box.className = 'yxp-state';
     box.style.textAlign = 'left';
   }
@@ -7538,18 +7741,6 @@ button,input,select,textarea{font:inherit;color:inherit;}
     add(box, acts);
   }
 
-  function renderNotLoadedBody() {
-    const box = showStateBox();
-    box.className = 'yxp-state';
-    box.style.textAlign = 'center';
-    add(box, el('div', 'big', '这个时间区间还没有加载数据'));
-    add(box, el('div', 'msg', state.start + ' ~ ' + state.end +
-      ' 尚无本地快照。只会加载当前所选区间，不会一次性拉取其它月份。'));
-    const acts = el('div', 'acts');
-    add(acts, btn('yxp-btn primary', '加载所选时间', function () { load({ force: true }); }));
-    add(box, acts);
-  }
-
   function basisLabel(key) {
     for (let i = 0; i < BASIS_OPTIONS.length; i++) if (BASIS_OPTIONS[i].key === key) return BASIS_OPTIONS[i].label;
     return key;
@@ -7558,9 +7749,9 @@ button,input,select,textarea{font:inherit;color:inherit;}
   /* ---------------------------------------------------------------- 渲染：总入口 */
 
   function renderAll() {
-    if (state.error) { renderErrorBody(); return; }
-    if (state.loading && !state.rows.length) { renderLoadingBody(); return; }
-    if (!state.hasSnapshot) { renderNotLoadedBody(); renderStatus(); return; }
+    if (state.error && !state.hasSnapshot) { renderErrorBody(); return; }
+    if (state.loading && !state.hasSnapshot) { renderLoadingBody(); return; }
+    if (!state.hasSnapshot) { renderStatus(); return; }
     if (!taskScopeRows().length) { renderEmptyBody(); return; }
     showSections();
     renderOverview();
@@ -7668,10 +7859,22 @@ button,input,select,textarea{font:inherit;color:inherit;}
   }
 
   function toggleMissingOnly() {
+    if (state.view !== 'tasks') {
+      showTasks({ missing: true });
+      return;
+    }
     state.missingOnly = !state.missingOnly;
-    renderOverview();
-    renderGroups();
+    state.tablePage = 0;
     renderTable();
+  }
+
+  function showTasks(filter) {
+    state.dayFilter = filter.day || null;
+    state.groupFilter = filter.group || null;
+    state.missingOnly = !!filter.missing;
+    state.search = '';
+    state.tablePage = 0;
+    selectView('tasks', true);
   }
 
   /** 设置里的任务状态范围统一作用于概览、日历、分组和明细。 */
@@ -7685,6 +7888,8 @@ button,input,select,textarea{font:inherit;color:inherit;}
     const missOnly = state.missingOnly && canWarnMissing();
     return taskScopeRows().filter(function (r) {
       if (state.dayFilter && r.date !== state.dayFilter) return false;
+      const group = state.groupFilter;
+      if (group && String(NS.stats.groupKeyOf(r, group.by).key) !== group.key) return false;
       if (missOnly && !isMissing(r)) return false;
       if (!q) return true;
       return (
@@ -7696,44 +7901,36 @@ button,input,select,textarea{font:inherit;color:inherit;}
   }
 
   function filterActive() {
-    return !!(state.dayFilter || state.search.trim() || (state.missingOnly && canWarnMissing()));
+    return !!(state.dayFilter || state.groupFilter || state.search.trim() || (state.missingOnly && canWarnMissing()));
   }
 
   /* ---------------------------------------------------------------- 概览卡 */
 
   function renderOverview() {
+    if (state.view !== 'overview') return;
     const sec = clear(refs.secOverview);
-    const rows = visibleRows();
+    const rows = taskScopeRows();
     const s = NS.stats.summarize(rows) || { count: 0, est: 0, act: 0, diff: 0, days: 0, avgPerDay: 0 };
     const od = NS.stats.overdue(rows, Date.now()) || { total: 0, overdue: 0, rate: 0 };
 
-    const head = el('h3', 'yxp-sechead', '概览');
-    if (filterActive()) {
-      const bits = [];
-      if (state.dayFilter) bits.push(state.dayFilter);
-      if (state.missingOnly && canWarnMissing()) bits.push('未填预计工时');
-      if (state.search.trim()) bits.push('“' + truncate(state.search.trim(), 12) + '”');
-      add(head, el('span', 'yxp-sub', '当前筛选：' + bits.join(' · ')));
-    }
+    const head = el('h2', 'yxp-sechead', '区间汇总');
     add(sec, head);
-
-    renderMissingBar(sec);
 
     const fm = state.fieldMap || {};
     const noEst = !(fm.estimated && fm.estimated.id);
     const noAct = !(fm.actual && fm.actual.id);
 
-    const cards = el('div', 'yxp-cards');
-    add(cards, card('任务数', String(s.count), '', ''));
+    const cards = el('div', 'yxp-metrics');
     // 只用预计的团队不该看到实际工时那一套，反之亦然；「偏差」是两者相减，只有都用时才有意义
     if (usesEst()) {
       add(cards, card(fieldLabel('est'), hours(s.est), 'h',
-        noEst ? '字段未识别，按 0 计算' : '', noEst ? 'yxp-warn' : ''));
+        noEst ? '字段未识别，按 0 计算' : '', noEst ? 'yxp-warn' : '', { prominent: !noEst }));
     }
     if (usesAct()) {
       add(cards, card(fieldLabel('act'), hours(s.act), 'h',
-        noAct ? '字段未识别，按 0 计算' : '', noAct ? 'yxp-warn' : ''));
+        noAct ? '字段未识别，按 0 计算' : '', noAct ? 'yxp-warn' : '', { prominent: !usesEst() && !noAct }));
     }
+    add(cards, card('任务数', String(s.count), '', ''));
 
     if (hoursBasis() === 'both') {
       const diff = Number(s.diff) || 0;
@@ -7759,10 +7956,11 @@ button,input,select,textarea{font:inherit;color:inherit;}
       const miss = countMissing(rows);
       const label = hoursBasis() === 'actual' ? '未填实际'
         : (hoursBasis() === 'both' ? '未填工时' : '未填预计');
+      const missing = hoursBasis() === 'both' && miss ? NS.stats.missingHours(rows, 'both') : null;
       add(cards, card(label, String(miss), '条',
-        miss ? (state.missingOnly ? '点一下看全部' : '点一下只看这些') : '都填了',
+        missing ? '未填预计 ' + missing.est + ' · 未填实际 ' + missing.act : (miss ? '查看任务' : '都填了'),
         miss ? 'yxp-bad' : 'yxp-good',
-        { onClick: (miss || state.missingOnly) ? toggleMissingOnly : null, active: state.missingOnly }));
+        { onClick: miss ? toggleMissingOnly : null }));
     }
 
     add(sec, cards);
@@ -7770,9 +7968,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
     // 工时目标统一从新的一行开始；所有范围都有总工时和总偏差，本周/本月再追加截止今日两项。
     const workCards = el('div', 'yxp-cards yxp-workcards');
 
-    const calStart = state.dayFilter || state.start;
-    const calEnd = state.dayFilter || state.end;
-    const work = NS.workcalendar.summarize(calStart, calEnd, dailyTarget(), pickedCount());
+    const work = NS.workcalendar.summarize(state.start, state.end, dailyTarget(), pickedCount());
     let workSub = work.workdays + ' 个工作日 × ' + hours(work.dailyHours) + 'h';
     if (work.memberCount > 1) workSub += ' × ' + work.memberCount + ' 人';
     if (work.unsupportedYears.length) {
@@ -7797,7 +7993,6 @@ button,input,select,textarea{font:inherit;color:inherit;}
 
       addWorkDiffCard(workCards, '截止今日工时偏差', rows, through.hours, '截止今日工时');
     }
-
     add(sec, workCards);
   }
 
@@ -7812,34 +8007,11 @@ button,input,select,textarea{font:inherit;color:inherit;}
     add(box, card(label, sign, 'h', workDiffBasisLabel() + ' − ' + targetName, tone));
   }
 
-  /**
-   * 漏填工时的警示条。数字用的是**任务状态范围内的整个时间区间**，不随下面的搜索 /
-   * 单日下钻变化——它回答的是「这次查的这段时间里有没有漏记」，一点筛选就跳数会看不懂。
-   */
-  function renderMissingBar(sec) {
-    if (!canWarnMissing()) return;
-    const rows = taskScopeRows();
-    const total = countMissing(rows);
-    if (!total) return;
-    const bar = el('div', 'yxp-note yxp-badnote yxp-missbar');
-    let what = '「' + fieldLabel('est') + '」';
-    if (hoursBasis() === 'actual') what = '「' + fieldLabel('act') + '」';
-    else if (hoursBasis() === 'both') {
-      // both 口径下分别报数，只说「没填全」用户会不知道该补哪一个
-      const m = NS.stats.missingHours(rows, 'both');
-      what = '工时（' + fieldLabel('est') + '缺 ' + m.est + ' 条、' + fieldLabel('act') + '缺 ' + m.act + ' 条）';
-    }
-    add(bar, el('span', '', '⚠ ' + state.start + ' ~ ' + state.end + ' 这段里有 ' + total +
-      ' 条任务没填' + what + '，已在下方明细里标红并置顶。'));
-    add(bar, btn('yxp-btn yxp-tiny', state.missingOnly ? '看全部' : '只看这 ' + total + ' 条', toggleMissingOnly));
-    add(sec, bar);
-  }
-
   function card(label, value, unit, sub, cls, opts) {
     const o = opts || {};
     const clickable = typeof o.onClick === 'function';
     const box = el(clickable ? 'button' : 'div', 'yxp-cardbox' +
-      (clickable ? ' yxp-cardbtn' : '') + (clickable && o.active ? ' on' : ''));
+      (clickable ? ' yxp-cardbtn' : '') + (o.prominent ? ' yxp-hero' : ''));
     const val = el('div', 'yxp-cardval' + (cls ? ' ' + cls : ''), value);
     if (unit) add(val, el('small', '', unit));
     add(box, el('div', 'yxp-cardlabel', label), val);
@@ -7847,7 +8019,6 @@ button,input,select,textarea{font:inherit;color:inherit;}
     if (clickable) {
       box.type = 'button';
       box.onclick = o.onClick;
-      box.setAttribute('aria-pressed', o.active ? 'true' : 'false');
     }
     return box;
   }
@@ -7855,6 +8026,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
   /* ---------------------------------------------------------------- 日历热力图 */
 
   function renderCalendar() {
+    if (state.view !== 'overview') return;
     const sec = clear(refs.secCalendar);
     const target = dailyTarget();
     const days = NS.stats.byDay(taskScopeRows(), state.start, state.end, {
@@ -7867,9 +8039,8 @@ button,input,select,textarea{font:inherit;color:inherit;}
       ? state.heatField : primaryField();
     const fieldName = fieldLabel(field);
 
-    const head = el('h3', 'yxp-sechead', '日历热力图');
-    add(head, el('span', 'yxp-sub', '按「' + basisLabel(state.dateBasis) +
-      '」归集 · 格子内为当日' + fieldName + '（h），色深同口径 · 点某天筛选下方明细'));
+    const head = el('h2', 'yxp-sechead', '工时日历');
+    add(head, el('span', 'yxp-sub', '选择日期查看任务'));
     add(head, el('div', 'yxp-spacer'));
     if (hoursBasis() === 'both') {
       const sw = el('div', 'yxp-tabs');
@@ -7881,7 +8052,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
       });
       add(head, sw);
     }
-    add(head, legend());
+    add(head, legend(fieldName));
     add(sec, head);
 
     if (!days.length) {
@@ -7938,10 +8109,10 @@ button,input,select,textarea{font:inherit;color:inherit;}
     }
   }
 
-  function legend() {
+  function legend(fieldName) {
     const box = el('div', 'yxp-legend');
     // 说明色阶量的是「预计工时」而不是任务数——格子里的大数字同口径
-    add(box, el('span', '', '预计工时 少'));
+    add(box, el('span', '', fieldName + ' 少'));
     for (let i = 0; i <= 4; i++) {
       const i0 = el('i', '');
       i0.style.background = 'var(--yxp-h' + i + ')';
@@ -7983,16 +8154,13 @@ button,input,select,textarea{font:inherit;color:inherit;}
   }
 
   function onPickDay(ymd) {
-    state.dayFilter = state.dayFilter === ymd ? null : ymd;
-    renderCalendar();
-    renderOverview();
-    renderGroups();
-    renderTable();
+    showTasks({ day: ymd });
   }
 
   /* ---------------------------------------------------------------- 分组统计 */
 
   function renderGroups() {
+    if (state.view !== 'groups') return;
     const sec = clear(refs.secGroups);
     const head = el('h3', 'yxp-sechead', '分组统计');
     const tabs = el('div', 'yxp-tabs');
@@ -8005,7 +8173,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
     add(head, tabs);
     add(sec, head);
 
-    const rows = visibleRows();
+    const rows = taskScopeRows();
     const groups = NS.stats.groupBy(rows, state.groupTab, primaryField()) || [];
     if (!groups.length) {
       add(sec, el('div', 'yxp-status', '没有可分组的数据。'));
@@ -8027,15 +8195,17 @@ button,input,select,textarea{font:inherit;color:inherit;}
     const expanded = !!state.groupExpanded[state.groupTab];
     const shown = expanded ? groups : groups.slice(0, GROUP_TOP);
     shown.forEach(function (g) {
-      const line = el('div', 'yxp-bar');
-      const label = el('div', 'yxp-barlabel', g.label || g.key || '(空)');
+      const line = btn('yxp-bar', '', function () {
+        showTasks({ group: { by: state.groupTab, key: g.key, label: g.label } });
+      });
+      const label = el('span', 'yxp-barlabel', g.label || g.key || '(空)');
       label.title = String(g.label || g.key || '');
-      const track = el('div', 'yxp-bartrack');
-      const fill = el('div', 'yxp-barfill');
+      const track = el('span', 'yxp-bartrack');
+      const fill = el('span', 'yxp-barfill');
       const metric = useEst ? g[primaryField()] : g.count;
       fill.style.width = Math.max(2, Math.round((metric / (max || 1)) * 100)) + '%';
       add(track, fill);
-      const val = el('div', 'yxp-barval',
+      const val = el('span', 'yxp-barval',
         [g.count + ' 条'].concat(
           usesEst() ? [fieldLabel('est') + ' ' + hours(g.est) + 'h'] : [],
           usesAct() ? [fieldLabel('act') + ' ' + hours(g.act) + 'h'] : []
@@ -8069,12 +8239,13 @@ button,input,select,textarea{font:inherit;color:inherit;}
   }
 
   function renderTable() {
+    if (state.view !== 'tasks') return;
     const sec = clear(refs.secTable);
     // 「能不能编辑」是按列判断的（预计 / 实际 / 两个计划日期各自看字段有没有识别出来）
     const canEditAct = canEditField('act');
     const canEdit = canEditAct || canEditField('est');
 
-    const head = el('h3', 'yxp-sechead', '明细');
+    const head = el('h2', 'yxp-sechead', '任务明细');
     refs.tableCount = el('span', 'yxp-sub', '');
     add(head, refs.tableCount);
     add(sec, head);
@@ -8084,31 +8255,38 @@ button,input,select,textarea{font:inherit;color:inherit;}
     const search = el('input', 'yxp-input');
     search.type = 'search';
     search.placeholder = '搜索标题 / 编号 / 项目';
+    search.setAttribute('aria-label', '搜索任务标题、编号或项目');
     search.value = state.search;
     search.style.width = '220px';
     // 搜索只重绘表体和统计，不重建工具条，否则输入框会被销毁、焦点丢失
     const onSearch = U.debounce(function () {
       state.search = search.value || '';
+      state.tablePage = 0;
       renderTableBody();
-      renderOverview();
-      renderGroups();
     }, 220);
     search.oninput = onSearch;
     add(bar, search);
 
-    if (state.dayFilter) {
-      const chip = el('span', 'yxp-chip', '仅看 ' + state.dayFilter);
-      add(chip, btn('', '✕', function () { onPickDay(state.dayFilter); }));
-      add(bar, chip);
+    if (state.dayFilter || state.groupFilter) {
+      const label = state.dayFilter || state.groupFilter.label;
+      const remove = btn('yxp-btn ghost', label + ' ×', function () {
+        state.dayFilter = null;
+        state.groupFilter = null;
+        state.tablePage = 0;
+        renderTable();
+        refs.secTable.querySelector('input[type="search"]').focus();
+      });
+      remove.setAttribute('aria-label', '清除筛选 ' + label);
+      add(bar, remove);
     }
 
     if (canWarnMissing()) {
       const missCount = countMissing(taskScopeRows());
       if (missCount || state.missingOnly) {
         const only = btn('yxp-btn' + (state.missingOnly ? ' primary' : ''),
-          state.missingOnly ? '✓ 只看未填预计（' + missCount + '）' : '只看未填预计（' + missCount + '）',
+          '只看未填（' + missCount + '）',
           toggleMissingOnly);
-        only.title = '只显示没填「预计工时」的任务，再点一次看全部';
+        only.setAttribute('aria-pressed', String(state.missingOnly));
         add(bar, only);
 
         const lab = el('label', 'yxp-check');
@@ -8117,6 +8295,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
         cb.checked = !!state.missingTop;
         cb.onchange = function () {
           state.missingTop = !!cb.checked;
+          state.tablePage = 0;
           renderTableBody();
         };
         add(lab, cb, el('span', '', '未填置顶'));
@@ -8154,6 +8333,10 @@ button,input,select,textarea{font:inherit;color:inherit;}
     add(sec, refs.editBar);
 
     const wrap = el('div', 'yxp-tablewrap');
+    wrap.tabIndex = 0;
+    wrap.setAttribute('role', 'region');
+    wrap.setAttribute('aria-label', '任务列表');
+    refs.tableWrap = wrap;
     const table = el('table', 'yxp-table');
     const thead = el('thead', '');
     const tr = el('tr', '');
@@ -8188,6 +8371,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
         const doSort = function () {
           if (state.sortKey === c.key) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
           else { state.sortKey = c.key; state.sortDir = c.key === 'est' || c.key === 'act' ? 'desc' : 'asc'; }
+          state.tablePage = 0;
           renderTable();
           const next = refs.tbody && refs.tbody.parentNode
             ? refs.tbody.parentNode.querySelector('th[data-sortkey="' + c.key + '"]')
@@ -8216,8 +8400,12 @@ button,input,select,textarea{font:inherit;color:inherit;}
     add(wrap, table);
     add(sec, wrap);
 
-    refs.tableNote = el('div', 'yxp-status yxp-hidden', '');
-    add(sec, refs.tableNote);
+    refs.pageNav = el('div', 'yxp-pages yxp-hidden');
+    refs.tableNote = el('span', 'yxp-status');
+    refs.tableNote.setAttribute('role', 'status');
+    refs.previousPage = btn('yxp-btn', '上一页', function () { changePage(-1); });
+    refs.nextPage = btn('yxp-btn', '下一页', function () { changePage(1); });
+    add(sec, add(refs.pageNav, refs.tableNote, refs.previousPage, refs.nextPage));
 
     renderTableBody();
   }
@@ -8227,8 +8415,8 @@ button,input,select,textarea{font:inherit;color:inherit;}
     const b = refs.fillBtn;
     if (!b) return;
     const fillable = visibleRows().filter(function (r) { return fillableFrom(r) > 0; }).length;
-    b.textContent = filterActive() ? '按预计工时填充当前 ' + fillable + ' 条' : '按预计工时一键填充';
-    b.title = '只填当前列表里「实际工时」为 0 且云效上已有预计工时的行（' + fillable +
+    b.textContent = '按预计填充 ' + fillable + ' 条';
+    b.title = '处理筛选结果所有页中「实际工时」为 0 且云效已有预计工时的任务（' + fillable +
       ' 条），仍需点「提交到云效」才会写回';
     b.disabled = !!state.submitting || !fillable;
   }
@@ -8238,24 +8426,34 @@ button,input,select,textarea{font:inherit;color:inherit;}
     if (!refs.tbody) return;
     const rows = sortRows(visibleRows());
     const tbody = clear(refs.tbody);
-    const limited = rows.slice(0, MAX_RENDER_ROWS);
-    limited.forEach(function (r) { add(tbody, buildRow(r)); });
+    const pageCount = Math.max(1, Math.ceil(rows.length / TABLE_PAGE_SIZE));
+    state.tablePage = Math.max(0, Math.min(state.tablePage, pageCount - 1));
+    const from = state.tablePage * TABLE_PAGE_SIZE;
+    const to = Math.min(from + TABLE_PAGE_SIZE, rows.length);
+    rows.slice(from, to).forEach(function (r) { add(tbody, buildRow(r)); });
+    if (!rows.length) {
+      const cell = el('td', 'yxp-no-results', '没有符合筛选条件的任务');
+      cell.colSpan = visibleColumns().length;
+      add(tbody, add(el('tr'), cell));
+    }
 
     if (refs.tableCount) refs.tableCount.textContent = rows.length + ' / ' + taskScopeRows().length + ' 条';
     syncFillBtn();
 
-    if (refs.tableNote) {
-      if (rows.length > limited.length) {
-        refs.tableNote.textContent = '为了不卡界面，只渲染了前 ' + MAX_RENDER_ROWS + ' 行，还有 ' +
-          (rows.length - limited.length) + ' 行未显示；缩小时间范围或用搜索框过滤。';
-        refs.tableNote.classList.remove('yxp-hidden');
-      } else {
-        refs.tableNote.textContent = '';
-        refs.tableNote.classList.add('yxp-hidden');
-      }
-    }
+    refs.pageNav.classList.toggle('yxp-hidden', pageCount === 1);
+    refs.tableNote.textContent = rows.length ? (from + 1) + '–' + to + ' / ' + rows.length + ' 条' : '';
+    refs.previousPage.disabled = state.tablePage === 0;
+    refs.nextPage.disabled = state.tablePage >= pageCount - 1;
 
     renderEditBar();
+  }
+
+  function changePage(step) {
+    state.tablePage += step;
+    renderTableBody();
+    refs.tableWrap.scrollTop = 0;
+    const target = step < 0 ? refs.previousPage : refs.nextPage;
+    if (target.disabled) (step < 0 ? refs.nextPage : refs.previousPage).focus();
   }
 
   function buildRow(r) {
@@ -8679,7 +8877,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
       : '· 当前会真实写回云效'));
     add(bar, el('div', 'yxp-spacer'));
     const submitBtn = btn('yxp-btn primary', dryRun ? '提交（预演）' : '提交到云效', submitEdits);
-    submitBtn.disabled = !list.length;
+    submitBtn.disabled = !list.length || state.loading;
     add(bar, submitBtn);
     add(bar, btn('yxp-btn', '撤销全部', undoAll));
   }
@@ -8776,6 +8974,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
   }
 
   async function submitEdits() {
+    if (state.loading) return;
     const list = changedList();
     if (!list.length) return;
     // changedList 已经把「字段没识别出来」的改动过滤掉了，这里只做兜底
@@ -9011,8 +9210,13 @@ button,input,select,textarea{font:inherit;color:inherit;}
 
   /* ---------------------------------------------------------------- 底部工具条 */
 
+  function exportRows() {
+    if (!state.hasSnapshot) return [];
+    return state.view === 'tasks' ? visibleRows() : taskScopeRows();
+  }
+
   function copyMarkdown() {
-    const rows = visibleRows();
+    const rows = exportRows();
     if (!rows.length) { toast('没有可复制的数据', 'info'); return; }
     let md = '';
     try {
@@ -9031,13 +9235,13 @@ button,input,select,textarea{font:inherit;color:inherit;}
       return;
     }
     U.copyText(md).then(function (okc) {
-      if (okc) toast('已复制 ' + rows.length + ' 条（当前筛选）的 Markdown', 'success');
+      if (okc) toast('已复制 ' + rows.length + ' 条任务的 Markdown', 'success');
       else toast('复制失败，请手动选择内容复制', 'error');
     });
   }
 
   function exportCsv() {
-    const rows = visibleRows();
+    const rows = exportRows();
     if (!rows.length) { toast('没有可导出的数据', 'info'); return; }
     try {
       const csv = NS.stats.toCsv(rows);
@@ -9114,6 +9318,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
   NS.panel = {
     toggle: toggle,
     open: open,
+    openDefault: openDefault,
     close: close,
     isOpen: isOpen
   };
@@ -9134,20 +9339,29 @@ button,input,select,textarea{font:inherit;color:inherit;}
   const QUERY_CONCURRENCY = 6;
   const CSS = [
     '.tmt-mask.yx-hide{display:none !important;}',
-    '.tmt-panel{max-width:1200px;}',
-    '.tmt-logo{width:29px;height:29px;display:grid;place-items:center;border-radius:9px;',
+    '.tmt-panel{max-width:1320px;height:min(920px,calc(100dvh - 56px));border-radius:18px;}',
+    '.tmt-logo{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;',
     '  background:var(--yx-accent);color:var(--yx-on-accent);font-weight:700;}',
-    '.tmt-org{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;',
-    '  padding:3px 9px;border-radius:20px;background:var(--yx-surface-2);color:var(--yx-text-dim);font-size:12px;}',
-    '.tmt-filter{display:flex;flex-direction:column;gap:9px;padding:12px 16px;',
+    '.tmt-heading{min-width:0;}.tmt-heading .yx-title{font-size:17px;}',
+    '.tmt-org{display:block;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;',
+    '  color:var(--yx-text-dim);font-size:12px;}',
+    '.tmt-filter{display:flex;flex-direction:column;gap:8px;padding:12px 18px;',
     '  background:var(--yx-surface);border-bottom:1px solid var(--yx-border);}',
     '.tmt-filter .yx-row{gap:7px;}',
-    '.tmt-date{width:140px;}',
-    '.tmt-layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:14px;align-items:start;}',
+    '.tmt-filter .yx-seg{flex-wrap:wrap;}',
+    '.tmt-filter .yx-seg button{height:30px;}',
+    '.tmt-date{width:132px;}',
+    '.tmt-filterrow{justify-content:space-between;}',
+    '.tmt-advanced{border:1px solid var(--yx-border);border-radius:8px;padding:8px 10px;}',
+    '.tmt-advanced summary,.tmt-transfer summary{cursor:pointer;color:var(--yx-text-dim);}',
+    '.tmt-advanced form,.tmt-transfer .yx-row{margin-top:8px;}',
+    '.tmt-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start;}',
     '.tmt-side,.tmt-report{min-width:0;}',
     '.tmt-side{display:flex;flex-direction:column;gap:10px;}',
     '.tmt-sidehead,.tmt-reporthead{display:flex;align-items:center;gap:8px;justify-content:space-between;}',
     '.tmt-sidehead h2,.tmt-reporthead h2{font-size:14px;margin:0;}',
+    '.tmt-reporthead h2{font-size:16px;}',
+    '.tmt-transfer{margin-top:6px;padding-top:9px;border-top:1px solid var(--yx-border);}',
     '.tmt-groupitem{display:flex;align-items:center;gap:6px;padding:8px 0;',
     '  border-bottom:1px solid var(--yx-border);}',
     '.tmt-groupitem:last-child{border-bottom:0;}',
@@ -9167,9 +9381,9 @@ button,input,select,textarea{font:inherit;color:inherit;}
     '.tmt-manual button{grid-column:1/-1;}',
     '.tmt-score{display:flex;flex-direction:column;gap:11px;}',
     '.tmt-scorecard{background:var(--yx-surface);border:1px solid var(--yx-border);',
-    '  border-radius:10px;overflow:hidden;}',
+    '  border-radius:12px;overflow:hidden;}',
     '.tmt-scoretop{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;',
-    '  gap:10px;align-items:center;width:100%;padding:12px 14px;border:0;',
+    '  gap:12px;align-items:center;width:100%;padding:14px 16px;border:0;',
     '  background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;}',
     '.tmt-scoretop:hover{background:var(--yx-surface-2);}',
     '.tmt-scoretop:focus-visible{outline:2px solid var(--yx-accent);outline-offset:-2px;}',
@@ -9180,8 +9394,9 @@ button,input,select,textarea{font:inherit;color:inherit;}
     '  color:var(--yx-accent);background:var(--yx-accent-soft);font-weight:700;}',
     '.tmt-rank.is-incomplete{color:var(--yx-warn);background:var(--yx-surface-2);}',
     '.tmt-scoretitle{font-weight:650;font-size:14px;}',
-    '.tmt-metrics{display:flex;gap:14px;flex-wrap:wrap;justify-content:flex-end;font-size:12px;}',
-    '.tmt-metrics strong{font-size:17px;color:var(--yx-text);font-variant-numeric:tabular-nums;}',
+    '.tmt-metrics{display:flex;gap:15px;justify-content:flex-end;font-size:12px;}',
+    '.tmt-metrics>span{display:grid;min-width:50px;}',
+    '.tmt-metrics strong{font-size:20px;color:var(--yx-text);font-variant-numeric:tabular-nums;}',
     '.tmt-metrics .is-main strong{color:var(--yx-accent);}',
     '.tmt-members{border-top:1px solid var(--yx-border);padding:3px 14px 8px;}',
     '.tmt-member{display:grid;grid-template-columns:minmax(0,1fr) 90px 90px 62px;',
@@ -9204,9 +9419,11 @@ button,input,select,textarea{font:inherit;color:inherit;}
     '  align-items:center;gap:10px;color:var(--yx-text-dim);}',
     '.tmt-empty strong{font-size:16px;color:var(--yx-text);}',
     '.tmt-footmsg{font-size:12px;color:var(--yx-text-dim);}',
-    '@media(max-width:820px){.tmt-layout{grid-template-columns:1fr;}.tmt-scoretop{grid-template-columns:40px minmax(0,1fr) auto;}',
+    '@media(max-width:820px){.tmt-layout{grid-template-columns:1fr;}.tmt-scoretop{grid-template-columns:36px minmax(0,1fr) auto;}',
     '  .tmt-metrics{grid-column:2;justify-content:flex-start;}.tmt-expand{grid-column:3;grid-row:1/3;}',
-    '  .tmt-member{grid-template-columns:minmax(0,1fr) 70px 70px 45px;}}'
+    '  .tmt-member{grid-template-columns:minmax(0,1fr) 48px 48px 35px;}}',
+    '@media(max-width:600px){.tmt-panel{height:100dvh;max-height:100dvh;}.tmt-filter{padding:10px 12px;}',
+    '  .tmt-panel .yx-head,.tmt-panel .yx-body{padding-inline:12px;}.tmt-org{max-width:none;}}'
   ].join('\n');
 
   const state = {
@@ -9223,6 +9440,8 @@ button,input,select,textarea{font:inherit;color:inherit;}
     start: '',
     end: '',
     dateBasis: 'planEnd',
+    dateDraft: null,
+    filtersOpen: false,
     basis: 'est',
     scope: null,
     snapshot: null,
@@ -9306,7 +9525,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
 
   function ensureMounted() {
     if (state.mounted) return;
-    const mounted = NS.ui.mount(HOST_ID);
+    const mounted = NS.ui.mount(HOST_ID, { modal: true });
     refs.root = mounted.root;
     refs.host = mounted.host;
     const style = document.createElement('style');
@@ -9315,20 +9534,28 @@ button,input,select,textarea{font:inherit;color:inherit;}
     const mask = el('div', 'yx-mask tmt-mask yx-hide');
     mask.onclick = function (event) { if (event.target === mask) close(); };
     const panel = el('div', 'yx-panel tmt-panel');
+    refs.dialog = panel;
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-labelledby', HOST_ID + '-title');
     const head = el('div', 'yx-head');
+    const title = el('h1', 'yx-title', '小组工时统计');
+    title.id = HOST_ID + '-title';
+    title.tabIndex = -1;
+    refs.title = title;
     refs.org = el('span', 'tmt-org', '正在识别组织…');
     add(head,
-      el('span', 'tmt-logo', 'H'),
-      el('h1', 'yx-title', '小组工时统计'),
-      refs.org,
+      add(el('span', 'tmt-logo'), NS.ui.icon('users', 20)),
+      add(el('div', 'tmt-heading'), title, refs.org),
       el('span', 'yx-grow'),
-      button('返回总览', backToOverview, 'is-ghost'),
+      button('个人统计', openPersonal, 'is-ghost'),
       button('关闭', close, 'is-ghost')
     );
     refs.filters = el('div', 'tmt-filter');
     refs.body = el('div', 'yx-body');
     const foot = el('div', 'yx-foot');
     refs.foot = el('span', 'tmt-footmsg', '自定义小组只保存在本机当前浏览器。');
+    refs.foot.setAttribute('role', 'status');
     add(foot, refs.foot);
     add(panel, head, refs.filters, refs.body, foot);
     add(mask, panel);
@@ -9358,6 +9585,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
     state.importing = false;
     refs.mask.classList.add('yx-hide');
     unlockScroll();
+    if (refs.restoreFocus) refs.restoreFocus();
   }
 
   function showOrgChanged() {
@@ -9394,7 +9622,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
     return false;
   }
 
-  function backToOverview() {
+  function openPersonal() {
     close();
     NS.panel.open();
   }
@@ -9423,87 +9651,107 @@ button,input,select,textarea{font:inherit;color:inherit;}
     state.rangeKey = key;
     state.start = preset.start;
     state.end = preset.end;
+    state.dateDraft = null;
     state.rangeError = '';
+    state.filtersOpen = false;
     renderFilters();
     load(true);
   }
 
   function onCustomDate(start, end) {
+    if (!start || !end || start > end) {
+      state.rangeError = !start || !end ? '请选择完整的开始和结束日期。' : '开始日期不能晚于结束日期。';
+      renderFilters();
+      return;
+    }
     state.start = start;
     state.end = end;
     state.rangeKey = 'custom';
-    if (!start || !end || start > end) {
-      cancelLoad();
-      state.loading = false;
-      state.scope = null;
-      state.snapshot = null;
-      state.progress = null;
-      state.rangeError = !start || !end ? '请选择完整的开始和结束日期。' : '开始日期不能晚于结束日期。';
-      renderFilters();
-      renderReport();
-      renderFoot();
-      return;
-    }
     state.rangeError = '';
+    state.filtersOpen = false;
     renderFilters();
     load(true);
   }
 
   function renderFilters() {
     if (!refs.filters) return;
+    const active = refs.root.activeElement;
+    const focusKey = active && active.dataset.focusKey;
     const box = clear(refs.filters);
-    const row1 = el('div', 'yx-row');
-    add(row1, el('span', 'yx-label', '时间范围'));
+    const row = el('div', 'yx-row tmt-filterrow');
     const presets = el('div', 'yx-seg');
+    presets.setAttribute('role', 'group');
+    presets.setAttribute('aria-label', '小组快捷时间范围');
     U.rangePresets().forEach(function (preset) {
-      const b = el('button', state.rangeKey === preset.key ? 'is-on' : '', preset.label);
-      b.type = 'button';
-      b.onclick = function () { applyRangePreset(preset.key); };
-      add(presets, b);
+      const selected = state.rangeKey === preset.key;
+      const control = button(preset.label, function () { applyRangePreset(preset.key); });
+      control.className = selected ? 'is-on' : '';
+      control.dataset.focusKey = 'preset-' + preset.key;
+      control.setAttribute('aria-pressed', String(selected));
+      add(presets, control);
     });
-    const start = input('date', state.start, '', 'tmt-date');
-    const end = input('date', state.end, '', 'tmt-date');
-    start.setAttribute('aria-label', '开始日期');
-    end.setAttribute('aria-label', '结束日期');
-    start.onchange = function () { onCustomDate(start.value, end.value); };
-    end.onchange = function () { onCustomDate(start.value, end.value); };
-    add(row1, presets, start, el('span', 'yx-label', '至'), end);
+    const refresh = button(state.loading ? '查询中…' : '刷新', function () { load(false); });
+    refresh.dataset.focusKey = 'refresh';
+    refresh.disabled = !state.groups.length || !selectedIds().length || state.loading || !state.start || !state.end;
+    const sort = el('select', 'yx-select');
+    sort.dataset.focusKey = 'rank';
+    [['est', '预计工时'], ['act', '实际工时']].forEach(function ([key, label]) {
+      const item = el('option', '', label);
+      item.value = key;
+      add(sort, item);
+    });
+    sort.value = state.basis;
+    sort.onchange = function () {
+      state.basis = sort.value;
+      renderReport();
+    };
+    add(row, presets, add(el('div', 'yx-row'),
+      add(el('label', 'yx-row'), el('span', 'yx-label', '排名口径'), sort), refresh));
+    add(box, row);
 
-    const row2 = el('div', 'yx-row');
-    add(row2, el('span', 'yx-label', '任务归集日期'));
+    const advanced = el('details', 'tmt-advanced');
+    advanced.open = state.filtersOpen;
+    advanced.ontoggle = function () {
+      if (advanced.isConnected) state.filtersOpen = advanced.open;
+    };
+    const title = el('summary', '', '日期与口径');
+    title.dataset.focusKey = 'advanced';
+    const form = el('form', 'yx-row');
+    const draft = state.dateDraft || (state.dateDraft = { start: state.start, end: state.end });
+    for (const [key, label] of [['start', '开始日期'], ['end', '结束日期']]) {
+      const control = input('date', draft[key], '', 'tmt-date');
+      control.dataset.focusKey = key;
+      control.oninput = function () { draft[key] = control.value; };
+      if (state.rangeError) control.setAttribute('aria-invalid', 'true');
+      add(form, add(el('label', 'yx-row'), el('span', 'yx-label', label), control));
+    }
+    const apply = button('应用日期');
+    apply.type = 'submit';
+    apply.dataset.focusKey = 'dates';
+    form.onsubmit = function (event) {
+      event.preventDefault();
+      onCustomDate(draft.start, draft.end);
+    };
     const dateBasis = el('select', 'yx-select');
-    [
-      ['planEnd', '计划完成时间'],
-      ['finishTime', '实际完成时间'],
-      ['planStart', '计划开始时间']
-    ].forEach(function (pair) {
-      const option = el('option', '', pair[1]);
-      option.value = pair[0];
-      add(dateBasis, option);
-    });
+    dateBasis.dataset.focusKey = 'basis';
+    for (const [key, label] of [['planEnd', '计划完成时间'], ['finishTime', '实际完成时间'], ['planStart', '计划开始时间']]) {
+      const item = el('option', '', label);
+      item.value = key;
+      add(dateBasis, item);
+    }
     dateBasis.value = state.dateBasis;
     dateBasis.onchange = function () {
       state.dateBasis = dateBasis.value;
       load(true);
     };
-    add(row2, dateBasis, el('span', 'yx-label', '排名按'));
-    const basis = el('select', 'yx-select');
-    [['est', '预计工时'], ['act', '实际工时']].forEach(function (pair) {
-      const option = el('option', '', pair[1]);
-      option.value = pair[0];
-      add(basis, option);
-    });
-    basis.value = state.basis;
-    basis.onchange = function () {
-      state.basis = basis.value;
-      renderReport();
-    };
-    const refresh = button('刷新这个区间', function () { load(false); });
-    refresh.disabled = !state.groups.length || !selectedIds().length || state.loading ||
-      !state.start || !state.end || !!state.rangeError;
-    add(row2, basis, refresh);
-    if (state.rangeError) add(row2, note(state.rangeError, 'tmt-alert'));
-    add(box, row1, row2);
+    add(form, apply, add(el('label', 'yx-row'), el('span', 'yx-label', '归集口径'), dateBasis));
+    if (state.rangeError) add(form, note(state.rangeError, 'tmt-alert'));
+    add(box, add(advanced, title, form));
+    if (focusKey) {
+      const control = box.querySelector('[data-focus-key="' + focusKey + '"]') ||
+        (focusKey === 'dates' && title);
+      if (control && !control.disabled) control.focus({ preventScroll: true });
+    }
   }
 
   function render() {
@@ -9512,7 +9760,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
     const layout = el('div', 'tmt-layout');
     refs.side = el('div', 'tmt-side');
     refs.report = el('div', 'tmt-report');
-    add(layout, refs.side, refs.report);
+    add(layout, refs.report, refs.side);
     add(body, layout);
     renderSide();
     renderReport();
@@ -9523,7 +9771,9 @@ button,input,select,textarea{font:inherit;color:inherit;}
     const side = clear(refs.side);
     const list = el('div', 'yx-card');
     const head = el('div', 'tmt-sidehead');
-    add(head, el('h2', '', '我的小组'), button('＋ 新建', function () { startEdit(null); }, 'is-primary is-sm'));
+    const create = button('新建小组', function () { startEdit(null); }, 'is-primary is-sm');
+    create.disabled = !state.ctx;
+    add(head, el('h2', '', '管理小组'), create);
     add(list, head);
 		const transfer = el('div', 'yx-row')
 		const exportButton = button('导出小组配置', exportGroups, 'is-sm')
@@ -9538,8 +9788,8 @@ button,input,select,textarea{font:inherit;color:inherit;}
 		exportButton.disabled = !orgId || !state.groups.length || state.saving
 		importButton.disabled = !orgId || state.saving
 		add(transfer, exportButton, importButton, file)
-		add(list, transfer)
-    if (!state.groups.length) add(list, note('尚未创建小组。创建后才会查询成员工时。'));
+    const config = el('details', 'tmt-transfer');
+    add(config, el('summary', '', '导入或导出配置'), transfer);
     state.groups.forEach(function (group) {
       const item = el('div', 'tmt-groupitem');
       const name = el('span', 'tmt-groupname', group.name);
@@ -9553,6 +9803,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
       );
       add(list, item);
     });
+    add(list, config);
     add(side, list);
     if (state.editingId !== null) renderEditor();
     add(side, note('成员可加入多个组；每组独立统计，组间有重叠时不要把各组总工时相加。', 'tmt-sidehint'));
@@ -9869,11 +10120,15 @@ button,input,select,textarea{font:inherit;color:inherit;}
       ? state.start + ' 至 ' + state.end : ''));
     add(header, el('h2', '', '小组排名'), actions);
     add(report, header);
-    if (state.error && !state.ctx) {
+    if (!state.ctx && state.error) {
       const failure = el('div', 'yx-card tmt-empty');
       add(failure, el('strong', '', '无法读取当前组织'), note(state.error),
         button('重试', function () { close(); open(); }, 'is-primary'));
       add(report, failure);
+      return;
+    }
+    if (!state.ctx) {
+      add(report, el('div', 'yx-card tmt-empty', '正在识别当前组织…'));
       return;
     }
     if (!state.groups.length) {
@@ -9890,13 +10145,9 @@ button,input,select,textarea{font:inherit;color:inherit;}
       add(report, el('div', 'yx-card tmt-empty', '请先给小组添加成员。'));
       return;
     }
-    if (state.rangeError) {
-      add(report, el('div', 'yx-card tmt-empty', state.rangeError));
-      return;
-    }
     if (state.loading && !state.snapshot) {
       const loading = el('div', 'yx-card tmt-empty');
-      add(loading, el('strong', '', '正在查询小组成员工时…'), note('每位成员分别查询，人数较多时需要一些时间。'));
+      add(loading, el('strong', '', '正在查询小组工时…'));
       add(report, loading);
       return;
     }
@@ -10061,7 +10312,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
       renderFoot();
       return;
     }
-    if (state.rangeError || !state.start || !state.end || state.start > state.end) return;
+    if (!state.start || !state.end || state.start > state.end) return;
     const controller = new AbortController();
     state.loadController = controller;
     state.loading = true;
@@ -10136,6 +10387,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
     state.open = true;
     refs.mask.classList.remove('yx-hide');
     lockScroll();
+    refs.restoreFocus = NS.ui.focusDialog(refs.root, refs.dialog, refs.title);
     state.error = '';
     state.scope = null;
     state.snapshot = null;
@@ -10180,6 +10432,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
         state.rangeKey = preset.key;
         state.start = preset.start;
         state.end = preset.end;
+        state.dateDraft = null;
         state.dateBasis = state.prefs.dateBasis || 'planEnd';
         state.basis = state.prefs.hoursBasis === 'actual' ? 'act' : 'est';
       }
@@ -10243,16 +10496,16 @@ button,input,select,textarea{font:inherit;color:inherit;}
   };
 
   const DARK_TOKENS = [
-    '--yxwt-fg:#e6e8ee;',
-    '--yxwt-bar-bg:rgba(24,26,32,.94);',
+    '--yxwt-fg:#e5f0ec;',
+    '--yxwt-bar-bg:rgba(24,38,35,.96);',
     '--yxwt-border:rgba(255,255,255,.16);',
     '--yxwt-shadow:0 6px 20px rgba(0,0,0,.35);',
     '--yxwt-drag-shadow:0 10px 28px rgba(0,0,0,.45);',
-    '--yxwt-muted:#aab4c4;',
-    '--yxwt-dim:#aab4c4;',
-    '--yxwt-accent:#8ba8ff;',
-    '--yxwt-accent-ink:#0d1220;',
-    '--yxwt-accent-soft:rgba(139,168,255,.16);',
+    '--yxwt-muted:#a5bfb5;',
+    '--yxwt-dim:#a5bfb5;',
+    '--yxwt-accent:#6be0c1;',
+    '--yxwt-accent-ink:#0b211b;',
+    '--yxwt-accent-soft:rgba(107,224,193,.14);',
     '--yxwt-good:#3ddc97;',
     '--yxwt-warn:#f5a524;',
     '--yxwt-bad:#ff8275;',
@@ -10264,13 +10517,13 @@ button,input,select,textarea{font:inherit;color:inherit;}
     // 宽度按内容走，默认停在右下角，位置记在本地。
     '.yxwt-sb{',
     '  position:fixed;z-index:2147483000;',
-    '  box-sizing:border-box;height:32px;padding:0 6px 0 10px;',
-    '  display:inline-flex;align-items:center;gap:10px;width:max-content;max-width:none;',
-    '  border-radius:16px;cursor:grab;user-select:none;touch-action:none;',
+    '  box-sizing:border-box;height:38px;padding:0 6px 0 8px;',
+    '  display:inline-flex;align-items:center;gap:9px;width:max-content;max-width:calc(100vw - 24px);',
+    '  border-radius:12px;cursor:grab;user-select:none;',
     '  font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;',
     '  font-size:12px;line-height:1;letter-spacing:.01em;',
-    '  color:var(--yxwt-fg,#1d2333);',
-    '  background:var(--yxwt-bar-bg,rgba(255,255,255,.84));',
+    '  color:var(--yxwt-fg,#182c28);',
+    '  background:var(--yxwt-bar-bg,rgba(255,255,255,.94));',
     '  -webkit-backdrop-filter:saturate(180%) blur(14px);',
     '  backdrop-filter:saturate(180%) blur(14px);',
     '  border:1px solid var(--yxwt-border,rgba(17,24,39,.12));',
@@ -10286,14 +10539,14 @@ button,input,select,textarea{font:inherit;color:inherit;}
     '.yxwt-sb__brand{',
     '  flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;',
     '  padding:3px 8px;border-radius:999px;font-size:12px;font-weight:600;',
-    '  color:var(--yxwt-accent,#2f6bff);',
-    '  background:var(--yxwt-accent-soft,rgba(47,107,255,.10));',
+    '  color:var(--yxwt-accent,#086f61);',
+    '  background:var(--yxwt-accent-soft,rgba(8,111,97,.11));',
     '}',
     '.yxwt-sb__dot{width:6px;height:6px;border-radius:50%;background:currentColor;}',
-    // 指标值必须完整可读：消息区和整条浮标都按内容宽度展开，不收缩、不滚动、不显示省略号。
+    // 窄屏只在指标区横向滚动，操作按钮始终可用。
     '.yxwt-sb__msg{',
-    '  flex:0 0 auto;min-width:max-content;display:flex;align-items:center;gap:14px;',
-    '  overflow:visible;white-space:nowrap;',
+    '  flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:12px;',
+    '  overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;white-space:nowrap;',
     '}',
     '.yxwt-sb__item{display:inline-flex;align-items:baseline;gap:5px;',
     '  flex:0 0 auto;min-width:max-content;overflow:visible;}',
@@ -10308,9 +10561,9 @@ button,input,select,textarea{font:inherit;color:inherit;}
     '.yxwt-sb__text.is-error{color:var(--yxwt-danger,#c62f2f);}',
     '.yxwt-sb__btn{',
     '  flex:0 0 auto;appearance:none;border:0;cursor:pointer;',
-    '  height:22px;padding:0 10px;border-radius:6px;',
+    '  height:28px;padding:0 10px;border-radius:7px;',
     '  font-family:inherit;font-size:12px;font-weight:600;',
-    '  color:var(--yxwt-accent-ink,#fff);background:var(--yxwt-accent,#2f6bff);',
+    '  color:var(--yxwt-accent-ink,#fff);background:var(--yxwt-accent,#086f61);',
     '  transition:filter .15s ease,transform .15s ease;',
     '}',
     '.yxwt-sb__btn:hover{filter:brightness(1.08);}',
@@ -10322,16 +10575,16 @@ button,input,select,textarea{font:inherit;color:inherit;}
     '}',
     '.yxwt-sb__icon{',
     '  flex:0 0 auto;appearance:none;border:0;cursor:pointer;background:transparent;',
-    '  width:20px;height:20px;border-radius:5px;line-height:1;font-size:12px;font-family:inherit;',
+    '  width:26px;height:26px;border-radius:6px;line-height:1;font-size:12px;font-family:inherit;',
     '  color:var(--yxwt-muted,#6b7280);',
     '}',
-    '.yxwt-sb__icon:hover{background:var(--yxwt-accent-soft,rgba(47,107,255,.10));}',
+    '.yxwt-sb__icon:hover{background:var(--yxwt-accent-soft,rgba(8,111,97,.11));}',
     '.yxwt-sb__btn:focus-visible,.yxwt-sb__icon:focus-visible,.yxwt-sb__retry:focus-visible{',
-    '  outline:2px solid var(--yxwt-accent,#2f6bff);outline-offset:2px;',
+    '  outline:2px solid var(--yxwt-accent,#086f61);outline-offset:2px;',
     '}',
     '@media (max-width:720px){',
     '  .yxwt-sb{gap:8px;padding:0 6px;}',
-    '  .yxwt-sb__brand{display:none;}',
+    '  .yxwt-sb__name{display:none;}',
     '  .yxwt-sb__msg{gap:10px;}',
     '}',
     '@media (prefers-color-scheme:dark){',
@@ -10731,6 +10984,8 @@ button,input,select,textarea{font:inherit;color:inherit;}
     if (!bar) return;
     if (on) bar.classList.add('is-mini');
     else bar.classList.remove('is-mini');
+    state.els.brand.setAttribute('aria-expanded', String(!on));
+    state.els.brand.setAttribute('aria-label', on ? '展开工时统计条' : '折叠工时统计条');
     keepInView();
   }
 
@@ -10751,6 +11006,8 @@ button,input,select,textarea{font:inherit;color:inherit;}
     if (!bar) return;
     const r = bar.getBoundingClientRect();
     if (!r.width) return;
+    const msg = state.els.msg;
+    msg.tabIndex = msg.scrollWidth > msg.clientWidth ? 0 : -1;
     const p = clampPos(r.left, r.top, r.width, r.height);
     bar.style.left = p.x + 'px';
     bar.style.top = p.y + 'px';
@@ -10777,6 +11034,8 @@ button,input,select,textarea{font:inherit;color:inherit;}
       const button = t && t.closest ? t.closest('button') : null;
       const brandButton = button && button.classList.contains('yxwt-sb__brand');
       if (button && !brandButton) return;
+      const msg = state.els && state.els.msg;
+      if (msg && msg.contains(t) && msg.scrollWidth > msg.clientWidth) return;
       dragging = true;
       moved = false;
       sx = e.clientX; sy = e.clientY;
@@ -10857,8 +11116,13 @@ button,input,select,textarea{font:inherit;color:inherit;}
       toggleMini();
     });
     const msg = el('div', 'yxwt-sb__msg');
+    msg.setAttribute('role', 'region');
+    msg.setAttribute('aria-label', '区间工时指标');
     const btn = el('button', 'yxwt-sb__btn', '详细统计');
-    if (btn.setAttribute) btn.setAttribute('type', 'button');
+    if (btn.setAttribute) {
+      btn.setAttribute('type', 'button');
+      btn.title = '按设置中的默认视图打开统计';
+    }
 
     // 设置入口：合计条上原本没有任何指引，用户想关掉只能自己去扩展管理里翻
     const gear = el('button', 'yxwt-sb__icon', '⚙');
@@ -10894,7 +11158,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
       unmount();
     });
 
-    return { bar: bar, msg: msg, btn: btn };
+    return { bar: bar, brand: brand, msg: msg, btn: btn };
   }
 
   function openOptions() {
@@ -10939,6 +11203,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
     applyMini(!!(state.prefs && state.prefs[MINI_KEY]));
     applyPos(state.prefs && state.prefs[POS_KEY]);
     makeDraggable(state.els.bar);
+    window.addEventListener('resize', keepInView);
     return true;
   }
 
@@ -10946,6 +11211,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
     state.seq++;   // 让在途请求的结果失效
     abortInFlight();
     if (!state.mounted) return;
+    window.removeEventListener('resize', keepInView);
     try {
       if (NS.ui && typeof NS.ui.unmount === 'function') NS.ui.unmount(HOST_ID);
     } catch (e) {
@@ -10962,12 +11228,12 @@ button,input,select,textarea{font:inherit;color:inherit;}
 
   function openPanel() {
     const panel = NS.panel;
-    if (!panel || typeof panel.open !== 'function') {
+    if (!panel || typeof panel.openDefault !== 'function') {
       warn('面板模块未就绪');
       return;
     }
     try {
-      const r = panel.open();
+      const r = panel.openDefault();
       if (r && typeof r.catch === 'function') r.catch(warn);
     } catch (e) {
       warn(e);
@@ -10990,6 +11256,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
       msg.appendChild(el('span', 'yxwt-sb__text', text));
     }
     state.errored = !!isError;
+    keepInView();
   }
 
   function setMetrics(items, title) {
@@ -11154,7 +11421,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
     if (missing > 0) {
       const what = state.prefs && state.prefs.hoursBasis === 'actual' ? '「实际工时」'
         : (state.prefs && state.prefs.hoursBasis === 'both' ? '工时（预计或实际缺一个就算）' : '「预计工时」');
-      title += '\n⚠ ' + missing + ' 条没填' + what + '，上面的合计是偏低的；点「详细统计」可以标红置顶看是哪些。';
+      title += '\n⚠ ' + missing + ' 条没填' + what + '，合计可能偏低。可在个人统计的「任务明细」查看。';
     }
     if (memberErrors && memberErrors.length) title += '\n⚠ ' + memberErrors.length + ' 位成员加载失败，本次统计不含其数据。';
     if (truncated) title += '\n数据达到分页上限，统计可能不完整。';
@@ -11191,6 +11458,8 @@ button,input,select,textarea{font:inherit;color:inherit;}
     addPagePadding();   // SPA 换页后滚动容器可能换了，重算一次避让
     const seq = ++state.seq;
     abortInFlight();
+    const controller = new AbortController();
+    state.abort = controller;
 
     renderLoading(0, 0);
 
@@ -11210,8 +11479,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
       const monthRange = NS.rangeData.currentMonthRange();
       const isCurrentMonth = query.start === monthRange.start && query.end === monthRange.end;
       let daily = null;
-      // 次日首次访问自动全量刷新本月。面板同时打开时会复用 rangeData 内的同一个在途请求。
-      if (!(force && isCurrentMonth)) {
+      if (!force && isCurrentMonth) {
         daily = await NS.rangeData.refreshThisMonthIfNeeded(scope, prefs, {
           onProgress: function (p) {
             if (seq === state.seq) setText('自动刷新本月… ' + p.done + '/' + p.total + ' 人', false);
@@ -11224,6 +11492,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
       if (!snapshot && isCurrentMonth && daily && daily.error) throw daily.error;
       if (!snapshot) {
         snapshot = await NS.rangeData.fetchSnapshot(scope, Object.assign({}, query, {
+          signal: controller.signal,
           onProgress: function (p) {
             if (seq === state.seq) setText('统计中… ' + p.done + '/' + p.total + ' 人', false);
           }
@@ -11248,10 +11517,15 @@ button,input,select,textarea{font:inherit;color:inherit;}
       const missing = canWarnMissing ? NS.stats.missingHours(rows, missBasis).count : 0;
       renderResult(sum, hasFieldMap, !!snapshot.truncated, range, snapshot.savedAt, missing,
         snapshot.memberErrors, rows, scope.members.length);
+      if (!force && !isCurrentMonth) {
+        NS.rangeData.refreshThisMonthIfNeeded(scope, prefs).catch(warn);
+      }
     } catch (e) {
       if (seq !== state.seq || isAbort(e)) return;
       warn(e);
       renderError(e);
+    } finally {
+      if (state.abort === controller) state.abort = null;
     }
   }
 
@@ -11406,6 +11680,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
 
   const NS = (window.YXWT = window.YXWT || {});
   const HOST_ID = 'yxwt-options-host';
+  let restoreFocus = null;
 
   function warn(e) {
     try {
@@ -11419,6 +11694,10 @@ button,input,select,textarea{font:inherit;color:inherit;}
     const host = document.getElementById(HOST_ID);
     if (host && host.parentNode) host.parentNode.removeChild(host);
     document.removeEventListener('keydown', onEsc, true);
+    if (restoreFocus) {
+      restoreFocus();
+      restoreFocus = null;
+    }
   }
 
   function onEsc(e) {
@@ -11435,7 +11714,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
     const host = document.createElement('div');
     host.id = HOST_ID;
     host.style.cssText = [
-      'position:fixed', 'inset:0', 'z-index:2147483001',
+      'position:fixed', 'inset:0', 'z-index:2147483200',
       'background:rgba(10,15,25,.46)', 'display:flex',
       'align-items:center', 'justify-content:center', 'padding:24px'
     ].join(';');
@@ -11468,6 +11747,18 @@ button,input,select,textarea{font:inherit;color:inherit;}
 
         // 设置页里点「打开云效」之类的链接要开新标签，别把设置页自己顶掉
         Array.prototype.forEach.call(doc.querySelectorAll('a[href]'), function (a) {
+          const href = a.getAttribute('href');
+          if (href.startsWith('#')) {
+            a.addEventListener('click', function (event) {
+              const target = doc.getElementById(href.slice(1));
+              if (!target) return;
+              event.preventDefault();
+              target.tabIndex = -1;
+              target.focus({ preventScroll: true });
+              target.scrollIntoView({ block: 'start' });
+            });
+            return;
+          }
           a.target = '_blank';
           a.rel = 'noopener noreferrer';
         });
@@ -11486,6 +11777,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
         close.addEventListener('click', closeOptions);
         doc.body.insertBefore(close, doc.body.firstChild);
         doc.addEventListener('keydown', onEsc);
+        restoreFocus = NS.ui.focusDialog(doc, doc.body, close);
 
         if (typeof NS.__optionsApp === 'function') NS.__optionsApp(win, doc);
       } catch (e) {
@@ -11551,8 +11843,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
     if (!NS || !NS.panel || typeof NS.panel.toggle !== 'function') {
       throw new Error('面板模块未就绪');
     }
-    const r = NS.panel.toggle();
-    if (r && typeof r.catch === 'function') r.catch(warn);
+    return NS.panel.toggle();
   }
 
   /** 焦点在输入类控件里时不抢快捷键；面板自己的输入框在 shadow DOM 里，要用 composedPath 取真实目标 */
@@ -11577,8 +11868,10 @@ button,input,select,textarea{font:inherit;color:inherit;}
     if (!isH || isEditableTarget(e)) return;
     e.preventDefault();
     e.stopPropagation();
+    if (e.repeat) return;
     try {
-      togglePanel();
+      const result = togglePanel();
+      if (result && typeof result.catch === 'function') result.catch(warn);
     } catch (err) {
       warn(err);
     }
@@ -11615,12 +11908,19 @@ button,input,select,textarea{font:inherit;color:inherit;}
       return true;                                           // 异步回响应，必须占住通道
     }
     if (msg.type !== TOGGLE_MSG) return undefined;
+    function fail(error) {
+      warn(error);
+      sendResponse({ ok: false, error: (error && error.message) || String(error) });
+    }
     try {
-      togglePanel();
+      const result = togglePanel();
+      if (result && typeof result.then === 'function') {
+        result.then(function () { sendResponse({ ok: true }); }, fail);
+        return true;
+      }
       sendResponse({ ok: true });
-    } catch (e) {
-      warn(e);
-      sendResponse({ ok: false, error: (e && e.message) || String(e) });
+    } catch (error) {
+      fail(error);
     }
     return false;
   }

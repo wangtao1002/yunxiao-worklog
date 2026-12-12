@@ -10,8 +10,9 @@
   const U = NS.util;
 
   const HOST_ID = 'yxwt-panel';
-  const MAX_RENDER_ROWS = 500;    // 明细表一次最多渲染多少行，防止 DOM 爆炸
+  const TABLE_PAGE_SIZE = 50;
   const GROUP_TOP = 15;
+  const VIEWS = [['overview', '总览'], ['groups', '分组分析'], ['tasks', '任务明细']];
 
   // label 用于正文里引用口径名；optLabel 是下拉里的文案，可以更啰嗦一点
   const BASIS_OPTIONS = [
@@ -42,75 +43,48 @@
 
   const PANEL_CSS = [
     '.yxp-root{',
-    '  --yxp-bg:#ffffff;--yxp-bg-sub:#f5f7fb;--yxp-bg-soft:#fafbfd;',
-    '  --yxp-border:#e2e8f2;--yxp-border-strong:#cbd5e6;',
-    '  --yxp-text:#182131;--yxp-text-dim:#5d6a7f;--yxp-text-faint:#8a97ab;',
-    '  --yxp-primary:#2f6bff;--yxp-primary-weak:#eaf0ff;--yxp-primary-text:#ffffff;',
-    '  --yxp-good:#0e9d68;--yxp-warn:#dd8400;--yxp-bad:#e04437;',
-    '  --yxp-h0:#eef1f7;--yxp-h1:#d6e2ff;--yxp-h2:#a8c3ff;--yxp-h3:#6f9bff;--yxp-h4:#2f6bff;',
-    '  --yxp-h4-text:#ffffff;--yxp-h3-text:#ffffff;',
-    '  --yxp-edit:#fff6e2;--yxp-fail:#ffe9e6;',
-    '  font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;',
-    '}',
-    '@media (prefers-color-scheme:dark){',
-    '  .yxp-root{',
-    '    --yxp-bg:#161a21;--yxp-bg-sub:#1d222b;--yxp-bg-soft:#1a1f27;',
-    '    --yxp-border:#2b323e;--yxp-border-strong:#3b4453;',
-    '    --yxp-text:#e6ebf3;--yxp-text-dim:#9aa7bb;--yxp-text-faint:#77839a;',
-    '    --yxp-primary:#5b8cff;--yxp-primary-weak:#1e2842;--yxp-primary-text:#0d1220;',
-    '    --yxp-good:#3fc08c;--yxp-warn:#f0a53a;--yxp-bad:#ff6b5c;',
-    '    --yxp-h0:#232833;--yxp-h1:#25355a;--yxp-h2:#2f4a86;--yxp-h3:#3b62b8;--yxp-h4:#5b8cff;',
-    '    --yxp-h4-text:#0d1220;--yxp-h3-text:#eaf0ff;',
-    '    --yxp-edit:#3a3018;--yxp-fail:#3d1f1c;',
-    '  }',
-    '}',
-    // [data-theme] 显式覆盖，优先级高于系统偏好
-    ':host([data-theme="light"]) .yxp-root{',
-    '  --yxp-bg:#ffffff;--yxp-bg-sub:#f5f7fb;--yxp-bg-soft:#fafbfd;',
-    '  --yxp-border:#e2e8f2;--yxp-border-strong:#cbd5e6;',
-    '  --yxp-text:#182131;--yxp-text-dim:#5d6a7f;--yxp-text-faint:#8a97ab;',
-    '  --yxp-primary:#2f6bff;--yxp-primary-weak:#eaf0ff;--yxp-primary-text:#ffffff;',
-    '  --yxp-good:#0e9d68;--yxp-warn:#dd8400;--yxp-bad:#e04437;',
-    '  --yxp-h0:#eef1f7;--yxp-h1:#d6e2ff;--yxp-h2:#a8c3ff;--yxp-h3:#6f9bff;--yxp-h4:#2f6bff;',
-    '  --yxp-h4-text:#ffffff;--yxp-h3-text:#ffffff;',
-    '  --yxp-edit:#fff6e2;--yxp-fail:#ffe9e6;',
-    '}',
-    ':host([data-theme="dark"]) .yxp-root{',
-    '  --yxp-bg:#161a21;--yxp-bg-sub:#1d222b;--yxp-bg-soft:#1a1f27;',
-    '  --yxp-border:#2b323e;--yxp-border-strong:#3b4453;',
-    '  --yxp-text:#e6ebf3;--yxp-text-dim:#9aa7bb;--yxp-text-faint:#77839a;',
-    '  --yxp-primary:#5b8cff;--yxp-primary-weak:#1e2842;--yxp-primary-text:#0d1220;',
-    '  --yxp-good:#3fc08c;--yxp-warn:#f0a53a;--yxp-bad:#ff6b5c;',
-    '  --yxp-h0:#232833;--yxp-h1:#25355a;--yxp-h2:#2f4a86;--yxp-h3:#3b62b8;--yxp-h4:#5b8cff;',
-    '  --yxp-h4-text:#0d1220;--yxp-h3-text:#eaf0ff;',
-    '  --yxp-edit:#3a3018;--yxp-fail:#3d1f1c;',
+    '  --yxp-bg:var(--yx-surface);--yxp-bg-sub:var(--yx-surface-2);--yxp-bg-soft:var(--yx-bg);',
+    '  --yxp-border:var(--yx-border);--yxp-border-strong:var(--yx-border-strong);',
+    '  --yxp-text:var(--yx-text);--yxp-text-dim:var(--yx-text-dim);--yxp-text-faint:var(--yx-text-dim);',
+    '  --yxp-primary:var(--yx-accent);--yxp-primary-weak:var(--yx-accent-soft);--yxp-primary-text:var(--yx-on-accent);',
+    '  --yxp-good:var(--yx-ok);--yxp-warn:var(--yx-warn);--yxp-bad:var(--yx-danger);',
+    '  --yxp-h0:var(--yx-surface-2);--yxp-h1:color-mix(in srgb,var(--yx-accent) 14%,var(--yx-surface));',
+    '  --yxp-h2:color-mix(in srgb,var(--yx-accent) 32%,var(--yx-surface));',
+    '  --yxp-h3:color-mix(in srgb,var(--yx-accent) 88%,var(--yx-surface));--yxp-h4:var(--yx-accent);',
+    '  --yxp-h4-text:var(--yx-on-accent);--yxp-h3-text:var(--yx-on-accent);',
+    '  --yxp-edit:color-mix(in srgb,var(--yx-warn) 12%,var(--yx-surface));',
+    '  --yxp-fail:color-mix(in srgb,var(--yx-danger) 10%,var(--yx-surface));',
+    '  font-family:var(--yx-font);',
     '}',
     '.yxp-hidden{display:none !important;}',
     '.yxp-root *{box-sizing:border-box;}',
     '.yxp-overlay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;',
-    '  display:flex;align-items:center;justify-content:center;padding:20px;',
-    '  background:rgba(10,15,25,.46);}',
-    '.yxp-card{display:flex;flex-direction:column;width:96vw;max-width:1360px;max-height:92vh;',
-    '  background:var(--yxp-bg);color:var(--yxp-text);border-radius:16px;overflow:hidden;',
-    '  box-shadow:0 24px 70px rgba(8,14,26,.42);font-size:13px;line-height:1.5;}',
-    '@media (min-width:1010px){.yxp-card{min-width:960px;}}',
+    '  display:flex;align-items:flex-start;justify-content:center;padding:20px;background:var(--yx-overlay);}',
+    '.yxp-card{display:flex;flex-direction:column;width:100%;max-width:1320px;',
+    '  min-height:min(650px,75dvh);max-height:calc(100dvh - 40px);',
+    '  background:var(--yxp-bg);color:var(--yxp-text);border:1px solid var(--yxp-border);border-radius:18px;overflow:hidden;',
+    '  box-shadow:var(--yx-shadow-lg);font-size:13px;line-height:1.5;}',
+    '.yxp-root :focus-visible{outline:2px solid var(--yxp-primary);outline-offset:2px;}',
     '.yxp-num{font-variant-numeric:tabular-nums;}',
     // 顶栏
-    '.yxp-top{display:flex;align-items:center;gap:10px;padding:14px 18px;',
-    '  border-bottom:1px solid var(--yxp-border);background:var(--yxp-bg-soft);}',
-    '.yxp-logo{width:26px;height:26px;border-radius:8px;background:var(--yxp-primary);',
+    '.yxp-top{display:flex;align-items:center;gap:12px;padding:16px 22px;',
+    '  border-bottom:1px solid var(--yxp-border);background:var(--yxp-bg);}',
+    '.yxp-logo{width:36px;height:36px;border-radius:10px;background:var(--yxp-primary);',
     '  color:var(--yxp-primary-text);display:flex;align-items:center;justify-content:center;',
     '  font-size:13px;font-weight:700;flex:none;}',
-    '.yxp-title{font-size:15px;font-weight:600;letter-spacing:.2px;}',
-    '.yxp-org{color:var(--yxp-text-dim);font-size:12px;padding:2px 8px;border-radius:20px;',
-    '  background:var(--yxp-bg-sub);max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+    '.yxp-heading{min-width:0;}',
+    '.yxp-title{margin:0;font-size:17px;font-weight:700;letter-spacing:.01em;}',
+    '.yxp-org{color:var(--yxp-text-dim);font-size:12px;max-width:280px;',
+    '  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+    '.yxp-topactions{display:flex;align-items:center;gap:6px;flex:none;}',
     '.yxp-spacer{flex:1;}',
-    '.yxp-x{width:28px;height:28px;border-radius:8px;border:1px solid transparent;',
+    '.yxp-x{width:34px;height:34px;display:grid;place-items:center;border-radius:8px;border:1px solid transparent;',
     '  background:transparent;color:var(--yxp-text-dim);cursor:pointer;font-size:16px;line-height:1;}',
     '.yxp-x:hover{background:var(--yxp-bg-sub);color:var(--yxp-text);}',
     // 通用控件
-    '.yxp-btn{border:1px solid var(--yxp-border-strong);background:var(--yxp-bg);color:var(--yxp-text);',
-    '  border-radius:8px;padding:5px 11px;font-size:12px;cursor:pointer;font-family:inherit;}',
+    '.yxp-btn{display:inline-flex;align-items:center;gap:6px;min-height:32px;',
+    '  border:1px solid var(--yxp-border-strong);background:var(--yxp-bg);color:var(--yxp-text);',
+    '  border-radius:8px;padding:5px 11px;font-size:12px;cursor:pointer;font-family:inherit;white-space:nowrap;}',
     '.yxp-btn:hover:not(:disabled){border-color:var(--yxp-primary);color:var(--yxp-primary);}',
     '.yxp-btn:disabled{opacity:.5;cursor:not-allowed;}',
     '.yxp-btn.primary{background:var(--yxp-primary);border-color:var(--yxp-primary);color:var(--yxp-primary-text);}',
@@ -120,33 +94,39 @@
     '  color:var(--yxp-text);border-radius:8px;padding:5px 8px;font-size:12px;font-family:inherit;}',
     '.yxp-input:focus,.yxp-select:focus{outline:2px solid var(--yxp-primary-weak);border-color:var(--yxp-primary);}',
     // 筛选行
-    '.yxp-filters{display:flex;flex-direction:column;gap:8px;padding:12px 18px;',
-    '  border-bottom:1px solid var(--yxp-border);}',
+    '.yxp-filters{display:flex;flex-direction:column;gap:8px;padding:12px 22px 10px;}',
     '.yxp-frow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}',
+    '.yxp-rangebar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}',
+    '.yxp-querytools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}',
+    '.yxp-querymeta{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;}',
+    '.yxp-advanced{padding:10px;border:1px solid var(--yxp-border);border-radius:10px;background:var(--yxp-bg-soft);}',
+    '.yxp-field{display:inline-flex;align-items:center;gap:6px;}',
     '.yxp-flabel{color:var(--yxp-text-faint);font-size:12px;flex:none;}',
-    '.yxp-presets{display:flex;gap:4px;flex-wrap:wrap;background:var(--yxp-bg-sub);padding:3px;border-radius:10px;}',
+    '.yxp-presets{display:flex;gap:3px;flex-wrap:wrap;background:var(--yxp-bg-sub);padding:3px;border-radius:10px;}',
     '.yxp-preset{border:none;background:transparent;color:var(--yxp-text-dim);border-radius:7px;',
-    '  padding:4px 10px;font-size:12px;cursor:pointer;font-family:inherit;}',
+    '  min-height:30px;padding:4px 10px;font-size:12px;cursor:pointer;font-family:inherit;}',
     '.yxp-preset:hover{color:var(--yxp-text);}',
     '.yxp-preset.on{background:var(--yxp-bg);color:var(--yxp-primary);font-weight:600;',
     '  box-shadow:0 1px 3px rgba(20,30,50,.14);}',
     '.yxp-status{color:var(--yxp-text-dim);font-size:12px;}',
+    '.yxp-nav{display:flex;gap:16px;padding:0 22px;border-bottom:1px solid var(--yxp-border);flex:none;}',
+    '.yxp-navitem{min-height:40px;padding:6px 5px;border:0;border-bottom:2px solid transparent;',
+    '  background:none;color:var(--yxp-text-dim);font:inherit;font-weight:600;cursor:pointer;white-space:nowrap;}',
+    '.yxp-navitem[aria-selected="true"]{color:var(--yxp-primary);border-bottom-color:var(--yxp-primary);}',
     '.yxp-note{color:var(--yxp-warn);font-size:12px;}',
     // 字段缺失 / 成员加载失败这类「数字看着正常但其实不全」的告警，要比脚注醒目
     '.yxp-warnnote,.yxp-badnote{display:flex;align-items:center;gap:8px;flex-wrap:wrap;',
     '  padding:6px 10px;border-radius:8px;line-height:1.5;}',
     '.yxp-warnnote{border:1px solid var(--yxp-warn);background:var(--yxp-edit);}',
     '.yxp-badnote{border:1px solid var(--yxp-bad);background:var(--yxp-fail);color:var(--yxp-bad);}',
-    '.yxp-btn.yxp-tiny{padding:1px 8px;font-size:11px;}',
-    '.yxp-inputbad{border-color:var(--yxp-bad)!important;}',
+    '.yxp-btn.yxp-tiny{min-height:26px;padding:1px 8px;font-size:12px;}',
+    '.yxp-input[aria-invalid="true"]{border-color:var(--yxp-bad);}',
     '.yxp-hint{color:var(--yxp-text-faint);font-size:11px;}',
     '.yxp-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;',
     '  background:var(--yxp-primary-weak);color:var(--yxp-primary);font-size:12px;}',
     '.yxp-chip button{border:none;background:transparent;color:inherit;cursor:pointer;font-size:13px;padding:0;line-height:1;}',
-    // 统计不含自己是个反常态，chip 换成警示色，扫一眼就知道口径变了
-    '.yxp-chip-alt{background:var(--yxp-edit);color:var(--yxp-warn);}',
     '.yxp-memberbox{position:relative;}',
-    '.yxp-picker{position:absolute;top:calc(100% + 6px);left:0;z-index:2147483001;width:320px;',
+    '.yxp-picker{position:absolute;top:calc(100% + 6px);right:0;z-index:2147483001;width:min(320px,calc(100vw - 28px));',
     '  max-height:380px;overflow:auto;background:var(--yxp-bg);border:1px solid var(--yxp-border-strong);',
     '  border-radius:12px;box-shadow:0 14px 36px rgba(8,14,26,.28);padding:10px;}',
     '.yxp-picker h4{margin:0 0 8px;font-size:12px;color:var(--yxp-text-dim);font-weight:600;}',
@@ -158,35 +138,36 @@
     '.yxp-pitem span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
     '.yxp-pfoot{display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--yxp-border);}',
     // 主体
-    '.yxp-body{flex:1;overflow:auto;padding:16px 18px 4px;background:var(--yxp-bg);}',
-    '.yxp-sec{margin-bottom:18px;}',
-    '.yxp-sechead{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:13px;font-weight:600;}',
+    '.yxp-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px 22px;background:var(--yxp-bg-soft);}',
+    '.yxp-sec{margin-bottom:14px;padding:14px 16px;background:var(--yxp-bg);border:1px solid var(--yxp-border);border-radius:13px;}',
+    '.yxp-sec.yxp-overview{padding:0;border:0;background:transparent;}',
+    '.yxp-sechead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-size:15px;font-weight:700;}',
     '.yxp-sechead .yxp-sub{font-weight:400;color:var(--yxp-text-faint);font-size:12px;}',
     // 概览卡
-    // auto-fill 会保留空轨道，让常规统计和第二行工时目标卡始终等宽对齐
-    '.yxp-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;}',
-    '.yxp-workcards{margin-top:10px;}',
-    '@media (max-width:1080px){.yxp-cards{grid-template-columns:repeat(3,minmax(0,1fr));}}',
-    '@media (max-width:640px){.yxp-cards{grid-template-columns:repeat(2,minmax(0,1fr));}}',
+    '.yxp-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,138px),1fr));gap:8px;}',
+    '.yxp-metrics{display:flex;flex-wrap:wrap;gap:8px;}',
+    '.yxp-metrics>*{flex:1 1 115px;}',
+    '.yxp-workcards{margin-top:8px;}',
+    '.yxp-workcards .yxp-cardval{font-size:19px;}',
     '.yxp-cardbox{border:1px solid var(--yxp-border);border-radius:12px;padding:11px 12px;',
-    '  background:var(--yxp-bg-soft);min-width:0;}',
+    '  background:var(--yxp-bg);min-width:0;}',
     '.yxp-cardlabel{color:var(--yxp-text-faint);font-size:12px;}',
     '.yxp-cardval{font-size:22px;font-weight:650;margin-top:3px;font-variant-numeric:tabular-nums;',
     '  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
     '.yxp-cardval small{font-size:12px;font-weight:500;color:var(--yxp-text-faint);margin-left:2px;}',
-    '.yxp-cardsub{color:var(--yxp-text-faint);font-size:11px;margin-top:2px;',
-    '  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    '.yxp-cardsub{color:var(--yxp-text-faint);font-size:11px;margin-top:2px;overflow-wrap:anywhere;}',
+    '.yxp-cardbox.yxp-hero{flex:1.45 1 155px;background:linear-gradient(115deg,#0a3d34,#0f6355);',
+    '  color:#fff;border-color:transparent;}',
+    '.yxp-hero .yxp-cardval{font-size:28px;}',
+    '.yxp-hero .yxp-cardlabel,.yxp-hero .yxp-cardval small,.yxp-hero .yxp-cardsub{color:#d0f0e6;}',
     '.yxp-good{color:var(--yxp-good);}.yxp-warn{color:var(--yxp-warn);}.yxp-bad{color:var(--yxp-bad);}',
     // 可点的概览卡（目前只有「未填预计」）：是真 <button>，键盘和读屏都能用
     '.yxp-cardbtn{font-family:inherit;font-size:inherit;color:inherit;text-align:left;cursor:pointer;width:100%;}',
     '.yxp-cardbtn:hover{border-color:var(--yxp-bad);}',
-    '.yxp-cardbtn.on{border-color:var(--yxp-bad);background:var(--yxp-fail);}',
     '.yxp-cardbtn:focus-visible{outline:2px solid var(--yxp-bad);outline-offset:1px;}',
-    // 漏填预计工时的警示条：跟字段缺失告警同一套视觉，但带一个「只看这些」的出口
-    '.yxp-missbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;}',
     // 热力图
     '.yxp-calwrap{overflow-x:auto;padding-bottom:4px;}',
-    '.yxp-cal{display:grid;grid-template-columns:repeat(7,minmax(58px,1fr));gap:5px;min-width:460px;}',
+    '.yxp-cal{display:grid;grid-template-columns:repeat(7,minmax(36px,1fr));gap:5px;min-width:294px;}',
     '.yxp-calhead{color:var(--yxp-text-faint);font-size:11px;text-align:center;padding-bottom:2px;}',
     '.yxp-day{border:1px solid transparent;border-radius:9px;padding:5px 6px;min-height:52px;',
     '  display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;text-align:left;',
@@ -212,15 +193,19 @@
     '  padding:4px 12px;font-size:12px;cursor:pointer;font-family:inherit;}',
     '.yxp-tab.on{background:var(--yxp-bg);color:var(--yxp-primary);font-weight:600;}',
     '.yxp-bars{display:flex;flex-direction:column;gap:6px;}',
-    '.yxp-bar{display:flex;align-items:center;gap:10px;}',
+    '.yxp-bar{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:0;',
+    '  border-radius:8px;background:transparent;color:var(--yxp-text);font:inherit;text-align:left;cursor:pointer;}',
+    '.yxp-bar:hover{background:var(--yxp-bg-soft);}',
     '.yxp-barlabel{width:190px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;',
     '  color:var(--yxp-text-dim);}',
     '.yxp-bartrack{flex:1;height:16px;background:var(--yxp-bg-sub);border-radius:6px;overflow:hidden;min-width:60px;}',
-    '.yxp-barfill{height:100%;background:var(--yxp-primary);border-radius:6px;min-width:2px;}',
+    '.yxp-barfill{display:block;height:100%;background:var(--yxp-primary);border-radius:6px;min-width:2px;}',
     '.yxp-barval{width:150px;flex:none;text-align:right;color:var(--yxp-text-dim);font-size:12px;',
     '  font-variant-numeric:tabular-nums;}',
     // 明细表
     '.yxp-tbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;}',
+    '.yxp-pages{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:8px;}',
+    '.yxp-table td.yxp-no-results{text-align:center;padding:20px;color:var(--yxp-text-dim);}',
     // 有改动时要一直够得着「提交到云效」，否则 200 行滚下去就找不到了
     '.yxp-editbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 10px;',
     '  border:1px solid var(--yxp-warn);background:var(--yxp-edit);border-radius:10px;margin-bottom:8px;',
@@ -273,9 +258,18 @@
     '@keyframes yxp-sk{0%{background-position:0 0;}100%{background-position:-200% 0;}}',
     '@media (prefers-reduced-motion:reduce){.yxp-skel{animation:none;}}',
     // 底部
-    '.yxp-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 18px;',
-    '  border-top:1px solid var(--yxp-border);background:var(--yxp-bg-soft);}',
-    '.yxp-foot .yxp-status{margin-left:auto;}'
+    '.yxp-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 22px;',
+    '  border-top:1px solid var(--yxp-border);background:var(--yxp-bg);}',
+    '.yxp-foot .yxp-status{margin-right:auto;}',
+    '@media(max-width:700px){',
+    '  .yxp-overlay{padding:0;}.yxp-card{height:100dvh;max-height:none;border:0;border-radius:0;}',
+    '  .yxp-top,.yxp-filters,.yxp-body,.yxp-foot,.yxp-nav{padding-left:12px;padding-right:12px;}',
+    '  .yxp-sec{padding:12px;}.yxp-org{max-width:none;}.yxp-top{gap:8px;}',
+    '  .yxp-picker{position:fixed;top:clamp(90px,25dvh,170px);left:12px;right:12px;margin:auto;max-height:65dvh;}',
+    '  .yxp-nav{gap:14px;}.yxp-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;}',
+    '  .yxp-bartrack{grid-column:1/-1;grid-row:2;height:8px;}',
+    '  .yxp-barlabel,.yxp-barval{width:auto;}',
+    '}'
   ].join('\n');
 
   const state = {
@@ -301,6 +295,9 @@
     fieldWarn: '',          // 工时字段缺失的提示文案（缺 estimated / actual 时非空）
     pickerOpen: false,
     memberSearch: '',
+    filtersOpen: false,
+    dateDraft: null,
+    view: 'overview',
     rows: [],
     hasSnapshot: false,     // 当前精确区间是否已经加载并持久化
     snapshotKey: '',
@@ -310,8 +307,10 @@
     failed: {},             // {'rowId|est' / 'rowId|planEnd' …: 错误文案}，键由 failKey() 拼
     sortKey: 'planEnd',
     sortDir: 'desc',
+    tablePage: 0,
     search: '',
     dayFilter: null,
+    groupFilter: null,
     heatField: null,        // both 口径下热力图当前看哪个字段（null=跟随设置）
     missingOnly: false,     // 明细只看「没填工时」的行
     missingTop: true,       // 把这些行置顶（跟着提醒开关走，可在明细工具条临时关掉）
@@ -321,6 +320,7 @@
     submitProgress: null,   // {done, total}
     progress: null,         // {done, total, loaded}
     reqSeq: 0,
+    loadController: null,
     scrollLock: null
   };
 
@@ -379,7 +379,7 @@
 
   function ensureMounted() {
     if (state.mounted) return;
-    const m = NS.ui.mount(HOST_ID);
+    const m = NS.ui.mount(HOST_ID, { modal: true });
     refs.host = m.host;
     refs.root = m.root;
 
@@ -397,6 +397,15 @@
         // ui.confirmDialog 打开时 Esc 归它处理（它的监听在 shadow root 上，会被这里的捕获抢先）
         if (refs.root && refs.root.querySelector('.yx-dlgmask')) return;
         ev.stopPropagation();
+        if (state.pickerOpen || state.filtersOpen) {
+          const focusKey = state.pickerOpen ? 'members' : 'advanced';
+          if (state.pickerOpen) state.pickerOpen = false;
+          else state.filtersOpen = false;
+          renderFilters();
+          const control = refs.filters.querySelector('[data-focus-key="' + focusKey + '"]');
+          if (control) control.focus();
+          return;
+        }
         close();
       }
     };
@@ -462,7 +471,8 @@
     state.open = true;
     refs.overlay.classList.remove('yxp-hidden');
     lockScroll();
-    if (!state.booted && !state.loading) {
+    refs.restoreFocus = NS.ui.focusDialog(refs.root, refs.dialog, refs.title);
+    if ((!state.booted || !state.hasSnapshot) && !state.loading) {
       load({ preferCache: true });
     } else {
       // 重新打开时至少把 prefs 读新一遍，避免用的是上次打开时的写入模式
@@ -479,17 +489,37 @@
     if (!state.open) return;
     state.open = false;
     state.pickerOpen = false;
+    if (state.loadController) {
+      state.loadController.abort();
+      state.loadController = null;
+      state.reqSeq++;
+      state.loading = false;
+    }
     if (refs.overlay) refs.overlay.classList.add('yxp-hidden');
     unlockScroll();
-  }
-
-  function toggle() {
-    if (state.open) close();
-    else open();
+    if (refs.restoreFocus) refs.restoreFocus();
   }
 
   function isOpen() {
     return state.open === true;
+  }
+
+  function activePanel() {
+    if (isOpen()) return NS.panel;
+    const team = NS.teamPanel;
+    return team && team.isOpen() ? team : null;
+  }
+
+  async function openDefault() {
+    if (activePanel()) return;
+    const prefs = await NS.store.getPrefs().catch(function () { return {}; });
+    if (activePanel()) return;
+    return prefs.defaultView === 'team' && NS.teamPanel ? NS.teamPanel.open() : open();
+  }
+
+  function toggle() {
+    const active = activePanel();
+    return active ? active.close() : openDefault();
   }
 
   /* ---------------------------------------------------------------- 骨架 */
@@ -501,21 +531,36 @@
       if (ev.target === overlay) close();
     };
     const card = el('div', 'yxp-card');
+    card.addEventListener('click', function (event) {
+      if (state.pickerOpen && !event.target.closest('.yxp-memberbox')) {
+        state.pickerOpen = false;
+        renderFilters();
+      }
+    });
+    refs.dialog = card;
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-modal', 'true');
+    card.setAttribute('aria-labelledby', HOST_ID + '-title');
 
     // 顶栏
     const top = el('div', 'yxp-top');
     const org = el('div', 'yxp-org', '正在识别组织…');
+    const title = el('h1', 'yxp-title', '工时总览');
+    title.id = HOST_ID + '-title';
+    title.tabIndex = -1;
+    refs.title = title;
     refs.org = org;
+    const team = btn('yxp-btn ghost', '小组统计', function () {
+      close();
+      NS.teamPanel.open();
+    });
+    team.prepend(NS.ui.icon('users', 15));
     add(top,
-      el('div', 'yxp-logo', 'H'),
-      el('div', 'yxp-title', '云效工时统计'),
-      org,
+      add(el('div', 'yxp-logo'), NS.ui.icon('chart', 21)),
+      add(el('div', 'yxp-heading'), title, org),
       el('div', 'yxp-spacer'),
-      btn('yxp-btn primary', '小组统计', function () {
-        close();
-        NS.teamPanel.open();
-      }),
-      btn('yxp-x', '✕', close)
+      add(el('div', 'yxp-topactions'), team, iconButton('gear', '打开设置', openOptions),
+        iconButton('close', '关闭面板', close))
     );
 
     // 筛选区
@@ -528,24 +573,25 @@
     refs.stateBox = el('div', 'yxp-state yxp-hidden');
     refs.sections = el('div', 'yxp-sections');
 
-    refs.secOverview = el('section', 'yxp-sec');
+    refs.secOverview = el('section', 'yxp-sec yxp-overview');
     refs.secCalendar = el('section', 'yxp-sec');
     refs.secGroups = el('section', 'yxp-sec');
     refs.secTable = el('section', 'yxp-sec');
-    add(refs.sections, refs.secOverview, refs.secCalendar, refs.secGroups, refs.secTable);
+    const nav = buildViewTabs([
+      [refs.secOverview, refs.secCalendar], [refs.secGroups], [refs.secTable]
+    ]);
     add(body, refs.stateBox, refs.sections);
 
     // 底部
     const foot = el('div', 'yxp-foot');
     refs.footStatus = el('div', 'yxp-status', '');
     add(foot,
-      btn('yxp-btn', '复制 Markdown', copyMarkdown),
-      btn('yxp-btn', '导出 CSV', exportCsv),
-      btn('yxp-btn ghost', '打开设置', openOptions),
-      refs.footStatus
+      refs.footStatus,
+      btn('yxp-btn ghost', '复制 Markdown', copyMarkdown),
+      btn('yxp-btn', '导出 CSV', exportCsv)
     );
 
-    add(card, top, filters, body, foot);
+    add(card, top, filters, nav, body, foot);
     add(overlay, card);
     add(root, overlay);
     refs.root.appendChild(root);
@@ -554,128 +600,213 @@
     renderFilters();
   }
 
+  function iconButton(icon, label, handler) {
+    const button = btn('yxp-x', '', handler);
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    return add(button, NS.ui.icon(icon, 17));
+  }
+
+  function buildViewTabs(sections) {
+    const nav = el('div', 'yxp-nav');
+    nav.setAttribute('role', 'tablist');
+    nav.setAttribute('aria-label', '工时统计视图');
+    refs.views = {};
+    refs.tabs = {};
+    VIEWS.forEach(function ([key, label], index) {
+      const tab = btn('yxp-navitem', label, function () { selectView(key); });
+      const page = add(el('div', 'yxp-view'), ...sections[index]);
+      tab.id = HOST_ID + '-tab-' + key;
+      page.id = HOST_ID + '-view-' + key;
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-controls', page.id);
+      page.setAttribute('role', 'tabpanel');
+      page.setAttribute('aria-labelledby', tab.id);
+      refs.tabs[key] = tab;
+      refs.views[key] = page;
+      add(nav, tab);
+      add(refs.sections, page);
+    });
+    nav.onkeydown = function (event) {
+      const current = VIEWS.findIndex(function (view) { return refs.tabs[view[0]] === event.target; });
+      if (current < 0) return;
+      const last = VIEWS.length - 1;
+      const next = { ArrowLeft: (current + last) % VIEWS.length, ArrowRight: (current + 1) % VIEWS.length, Home: 0, End: last }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      selectView(VIEWS[next][0], true);
+    };
+    syncViewTabs();
+    return nav;
+  }
+
+  function syncViewTabs() {
+    VIEWS.forEach(function ([key]) {
+      const selected = state.view === key;
+      refs.tabs[key].setAttribute('aria-selected', String(selected));
+      refs.tabs[key].tabIndex = selected ? 0 : -1;
+      refs.views[key].hidden = !selected;
+    });
+  }
+
+  function selectView(key, focus) {
+    state.view = key;
+    syncViewTabs();
+    refs.body.scrollTop = 0;
+    renderAll();
+    if (focus) refs.tabs[key].focus();
+  }
+
   /* ---------------------------------------------------------------- 筛选行 */
 
   function renderFilters() {
-    // 必须赶在 clear() 之前记：clear 把选择器从 DOM 摘下来的瞬间 scrollTop 就归零了
+    const active = refs.root.activeElement;
+    const focusKey = active && refs.filters.contains(active) ? active.dataset.focusKey : '';
     if (refs.memberPicker) {
       const keepList = refs.memberPicker.querySelector('.yxp-plist');
       refs.memberPickerScroll = keepList ? keepList.scrollTop : 0;
     }
     const box = clear(refs.filters);
-    const presets = U.rangePresets();
-
-    // 第一行：时间范围
-    const row1 = el('div', 'yxp-frow');
-    const group = el('div', 'yxp-presets');
-    presets.forEach(function (p) {
-      const b = btn('yxp-preset' + (state.rangeKey === p.key ? ' on' : ''), p.label, function () {
-        state.rangeKey = p.key;
-        state.start = p.start;
-        state.end = p.end;
-        state.dayFilter = null;
+    const presets = el('div', 'yxp-presets');
+    presets.setAttribute('role', 'group');
+    presets.setAttribute('aria-label', '快捷时间范围');
+    U.rangePresets().forEach(function (preset) {
+      const selected = state.rangeKey === preset.key;
+      const button = btn('yxp-preset' + (selected ? ' on' : ''), preset.label, async function () {
+        if (state.rangeKey === preset.key && state.start === preset.start && state.end === preset.end) return;
+        if (!await confirmQueryChange()) return;
+        state.rangeKey = preset.key;
+        state.start = preset.start;
+        state.end = preset.end;
+        state.dateDraft = null;
         state.rangeError = '';
-        renderFilters();
-        load({ cacheOnly: true });
+        state.dayFilter = null;
+        load({ selection: true });
       });
-      b.title = p.start + ' ~ ' + p.end;
-      add(group, b);
+      button.title = preset.start + ' 至 ' + preset.end;
+      button.dataset.focusKey = 'preset-' + preset.key;
+      button.setAttribute('aria-pressed', String(selected));
+      add(presets, button);
     });
 
-    // 用 onchange 而不是 oninput：手敲日期时 oninput 每按一位就会触发一次请求
-    const dStart = el('input', 'yxp-input yxp-num');
-    dStart.type = 'date';
-    dStart.value = state.start;
-    dStart.onchange = function () { onCustomRange(dStart.value, null); };
-    const dEnd = el('input', 'yxp-input yxp-num');
-    dEnd.type = 'date';
-    dEnd.value = state.end;
-    dEnd.onchange = function () { onCustomRange(null, dEnd.value); };
-
-    if (state.rangeError) {
-      dStart.classList.add('yxp-inputbad');
-      dEnd.classList.add('yxp-inputbad');
-    }
-    add(row1, el('span', 'yxp-flabel', '时间范围'), group, dStart, el('span', 'yxp-flabel', '至'), dEnd);
-
-    // 第二行：口径 + 成员 + 刷新 + 进度
-    const row2 = el('div', 'yxp-frow');
-    const sel = el('select', 'yxp-select');
-    BASIS_OPTIONS.forEach(function (o) {
-      const opt = el('option', '', o.optLabel || o.label);
-      opt.value = o.key;
-      if (o.key === state.dateBasis) opt.selected = true;
-      add(sel, opt);
-    });
-    sel.onchange = function () {
-      state.dateBasis = sel.value;
-      state.dayFilter = null;
-      NS.store.setPrefs({ dateBasis: sel.value }).catch(function () {});
-      renderFilters();
-      load({ cacheOnly: true });
-    };
-
-    const memberBox = el('div', 'yxp-memberbox yxp-frow');
-    refs.memberChip = memberSummaryChip();
-    add(memberBox, el('span', 'yxp-flabel', '成员'), refs.memberChip);
-    const pickBtn = btn('yxp-btn', memberPickLabel(), function () {
+    const memberBox = el('div', 'yxp-memberbox');
+    const pickBtn = btn('yxp-btn', memberSummaryText(), function () {
       state.pickerOpen = !state.pickerOpen;
       if (state.pickerOpen) state.memberSearch = '';
       renderFilters();
+      if (state.pickerOpen) {
+        const search = refs.memberPicker.querySelector('.yxp-membersearch');
+        if (search) search.focus();
+      }
     });
+    pickBtn.dataset.focusKey = 'members';
+    pickBtn.setAttribute('aria-label', '选择统计成员，' + memberSummaryText());
+    pickBtn.setAttribute('aria-expanded', String(state.pickerOpen));
     refs.memberPickBtn = pickBtn;
     add(memberBox, pickBtn);
     refs.memberBox = memberBox;
     if (state.pickerOpen) {
-      // 复用已有的选择器节点：renderFilters 会被 load()、切口径等多处调用，
-      // 每次重建会把 43 人列表的滚动位置弹回顶部、键盘焦点丢掉，连点多个人还会掉勾。
-      // 只有通讯录本身变了（导入/删除）才通过 invalidateMemberPicker() 强制重建。
       if (!refs.memberPicker) refs.memberPicker = buildMemberPicker();
-      // scrollTop 已在函数开头记下（clear 之前），这里挂好、末尾 restore 还回去
       add(memberBox, refs.memberPicker);
     } else {
       refs.memberPicker = null;
       refs.memberPickerScroll = 0;
     }
 
-    const refreshBtn = btn('yxp-btn', state.loading ? '加载中…' : (state.hasSnapshot ? '刷新此区间' : '加载此区间'), function () {
-      if (!state.loading) load({ force: true });
+    const advanced = btn('yxp-btn ghost', '日期与口径', function () {
+      state.filtersOpen = !state.filtersOpen;
+      state.pickerOpen = false;
+      renderFilters();
     });
-    refreshBtn.disabled = !!state.loading;
+    advanced.dataset.focusKey = 'advanced';
+    advanced.setAttribute('aria-expanded', String(state.filtersOpen));
 
-    refs.status = el('div', 'yxp-status', '');
-    const basisLabelEl = el('span', 'yxp-flabel', '归集口径');
-    basisLabelEl.title = '一个工作项算到哪一天头上：按它的计划完成日 / 实际完成日 / 计划开始日';
-    const basisHint = el('span', 'yxp-hint', '（一个任务算到哪一天）');
-    add(row2, basisLabelEl, sel, basisHint, memberBox, refreshBtn, refs.status);
+    const refreshBtn = btn('yxp-btn' + (state.hasSnapshot ? '' : ' primary'),
+      state.loading ? '查询中…' : (state.hasSnapshot ? '刷新' : '查询'), function () {
+        if (!state.loading) load({ force: true });
+      });
+    refreshBtn.dataset.focusKey = 'refresh';
+    refreshBtn.disabled = state.loading || state.submitting;
+    refreshBtn.prepend(NS.ui.icon('refresh', 14));
 
-    add(box, row1, row2);
+    add(box, add(el('div', 'yxp-rangebar'), presets,
+      add(el('div', 'yxp-querytools'), advanced, memberBox, refreshBtn)
+    ));
 
-    if (state.rangeError) add(box, el('div', 'yxp-note yxp-badnote', state.rangeError));
+    if (state.filtersOpen) add(box, renderAdvancedFilters());
 
-    // 工时字段缺失告警：位置显眼，并直接给一个「打开设置」的出口
+    refs.status = el('div', 'yxp-status');
+    refs.status.setAttribute('role', 'status');
+    add(box, add(el('div', 'yxp-querymeta'),
+      el('span', 'yxp-hint', '按' + basisLabel(state.dateBasis) + '归集'), refs.status));
     if (state.fieldWarn) {
-      const warnRow = el('div', 'yxp-note yxp-warnnote', state.fieldWarn + ' ');
+      const warnRow = el('div', 'yxp-note yxp-warnnote', state.fieldWarn);
       add(warnRow, btn('yxp-btn ghost yxp-tiny', '打开设置', openOptions));
       add(box, warnRow);
     }
-
-    // 成员加载失败：概览卡照常出数，不在这里说一声用户根本发现不了统计缺人
     if (state.memberErrors.length) {
-      const txt = state.memberErrors.map(function (m) {
-        return m.name + '（' + m.error + '）';
+      const text = state.memberErrors.map(function (member) {
+        return member.name + '（' + member.error + '）';
       }).join('、');
       add(box, el('div', 'yxp-note yxp-badnote',
-        '以下成员加载失败，本次统计不含他们的数据：' + txt + '。可点「刷新」重试。'));
+        '以下成员未计入统计：' + text + '。可刷新重试。'));
     }
-
-    // finishTime 口径的本地过滤提示（SPEC 7 明确要求这句文案）
     if (state.dateBasis === 'finishTime') {
       add(box, el('div', 'yxp-note',
-        '实际完成口径为本地过滤：先按「计划完成时间」拉取前后各 ' + NS.rangeData.FINISH_PAD_DAYS + ' 天的数据再按实际完成时间筛选，区间外的任务可能不全。'));
+        '按实际完成时间筛选计划完成日前后各 ' + NS.rangeData.FINISH_PAD_DAYS + ' 天的候选任务，可能有遗漏。'));
     }
     restoreMemberPickerScroll();
+    if (focusKey) {
+      const next = box.querySelector('[data-focus-key="' + focusKey + '"]') ||
+        (focusKey === 'apply-dates' && advanced);
+      if (next && !next.disabled) next.focus({ preventScroll: true });
+    } else if (active && refs.memberPicker && refs.memberPicker.contains(active)) {
+      active.focus({ preventScroll: true });
+    }
     renderStatus();
+  }
+
+  function renderAdvancedFilters() {
+    const draft = state.dateDraft || (state.dateDraft = { start: state.start, end: state.end });
+    const form = el('form', 'yxp-advanced yxp-frow');
+    for (const [key, label] of [['start', '开始日期'], ['end', '结束日期']]) {
+      const input = el('input', 'yxp-input yxp-num');
+      input.type = 'date';
+      input.value = draft[key];
+      input.dataset.focusKey = key;
+      input.oninput = function () { draft[key] = input.value; };
+      if (state.rangeError) input.setAttribute('aria-invalid', 'true');
+      add(form, add(el('label', 'yxp-field'), el('span', 'yxp-flabel', label), input));
+    }
+    const apply = btn('yxp-btn', '应用日期');
+    apply.type = 'submit';
+    apply.dataset.focusKey = 'apply-dates';
+    form.onsubmit = function (event) {
+      event.preventDefault();
+      onCustomRange(draft.start, draft.end);
+    };
+    const basis = el('select', 'yxp-select');
+    basis.dataset.focusKey = 'basis';
+    BASIS_OPTIONS.forEach(function (option) {
+      const item = el('option', '', option.optLabel);
+      item.value = option.key;
+      add(basis, item);
+    });
+    basis.value = state.dateBasis;
+    basis.onchange = async function () {
+      const next = basis.value;
+      if (!await confirmQueryChange()) {
+        basis.value = state.dateBasis;
+        return;
+      }
+      state.dateBasis = next;
+      state.dayFilter = null;
+      NS.store.setPrefs({ dateBasis: next }).catch(function () {});
+      load({ selection: true });
+    };
+    add(form, apply, add(el('label', 'yxp-field'), el('span', 'yxp-flabel', '归集口径'), basis));
+    if (state.rangeError) add(form, el('span', 'yxp-note yxp-bad', state.rangeError));
+    return form;
   }
 
   function restoreMemberPickerScroll() {
@@ -684,18 +815,11 @@
     if (pl) pl.scrollTop = refs.memberPickerScroll;
   }
 
-  function memberSummaryChip() {
+  function memberSummaryText() {
     const me = selfName();
-    const n = state.memberIds.length;
-    let txt;
-    if (!state.includeSelf && !n) txt = '没有选中任何人';
-    else if (!state.includeSelf) {
-      // 不含自己是个反常态，文案要说破，否则用户会以为数字算漏了
-      const only = n === 1 ? firstMemberName() : n + ' 人';
-      txt = '不含我 · ' + only;
-    } else if (!n) txt = '只看我（' + me + '）';
-    else txt = me + ' 等 ' + (n + 1) + ' 人';
-    return el('span', 'yxp-chip' + (state.includeSelf ? '' : ' yxp-chip-alt'), txt);
+    const count = state.memberIds.length;
+    if (!state.includeSelf) return count === 1 ? firstMemberName() : '成员 ' + count + ' 人';
+    return count ? me + ' 等 ' + (count + 1) + ' 人' : '只看我';
   }
 
   function firstMemberName() {
@@ -748,7 +872,7 @@
       const cb = el('input', '');
       cb.type = 'checkbox';
       cb.checked = state.memberIds.indexOf(id) >= 0;
-      cb.onchange = function () { onToggleMember(id, cb.checked); };
+      cb.onchange = function () { onToggleMember(id, cb.checked, cb); };
       add(label, cb, el('span', '', c.name || id));
       const rm = btn('yxp-x', '✕', function () { onRemoveContact(id); });
       rm.title = '从通讯录移除';
@@ -782,24 +906,20 @@
     if (state.importing) setImportBtnBusy(true);
     add(foot,
       refs.importBtn,
-      btn('yxp-btn ghost', '只看我', function () {
+      btn('yxp-btn ghost', '只看我', async function () {
+        if (!await confirmQueryChange()) return;
         state.memberIds = [];
         state.includeSelf = true;
         saveMembers();
         invalidateMemberPicker();
-        renderFilters();
-        load();
+        load({ selection: true });
       }),
       btn('yxp-btn ghost', '不含我', function () {
         if (!state.memberIds.length) {
           toast('先勾选至少一位同事，再把自己摘掉。', 'error');
           return;
         }
-        state.includeSelf = false;
-        saveMembers();
-        invalidateMemberPicker();
-        renderFilters();
-        load();
+        onToggleSelf(false);
       })
     );
     add(box, foot);
@@ -815,23 +935,29 @@
     return Object.keys(map || {}).sort().join(',');
   }
 
-  function memberPickLabel() {
-    const n = pickedCount();
-    return n === 1 && state.includeSelf ? '+ 成员' : '成员 (' + n + ')';
-  }
-
-  // 勾选成员只刷新汇总文案，不重建选择器：通讯录可能有几十人，
-  // 整块重绘会把滚动位置弹回顶部、键盘焦点也丢，连点多个人还会掉勾。
   function refreshMemberSummary() {
-    if (refs.memberChip && refs.memberChip.parentNode) {
-      const next = memberSummaryChip();
-      refs.memberChip.parentNode.replaceChild(next, refs.memberChip);
-      refs.memberChip = next;
-    }
-    if (refs.memberPickBtn) refs.memberPickBtn.textContent = memberPickLabel();
+    if (!refs.memberPickBtn) return;
+    const label = memberSummaryText();
+    refs.memberPickBtn.textContent = label;
+    refs.memberPickBtn.setAttribute('aria-label', '选择统计成员，' + label);
   }
 
-  function onToggleMember(id, on) {
+  async function confirmQueryChange() {
+    if (state.submitting) {
+      toast('正在提交工时改动，请等提交完成。', 'info');
+      return false;
+    }
+    if (!Object.keys(state.edits).length) return true;
+    return NS.ui.confirmDialog(refs.root, {
+      title: '切换统计范围？',
+      body: '当前任务明细有未提交的编辑。切换后将加载新范围，未提交的改动会丢失。',
+      cancelText: '保留编辑',
+      okText: '丢弃并切换',
+      danger: true
+    });
+  }
+
+  async function onToggleMember(id, on, control) {
     const i = state.memberIds.indexOf(id);
     // 取消最后一个人、且自己也没勾上 —— 那就一个人都不剩了，拦下来
     if (!on && i >= 0 && state.memberIds.length === 1 && !state.includeSelf) {
@@ -842,81 +968,92 @@
       renderFilters();
       return;
     }
+    if (!await confirmQueryChange()) { control.checked = !on; return; }
     if (on && i < 0) state.memberIds.push(id);
     if (!on && i >= 0) state.memberIds.splice(i, 1);
     saveMembers();
     refreshMemberSummary();
-    load();
+    load({ selection: true });
   }
 
-  function onToggleSelf(on, cb) {
+  async function onToggleSelf(on, cb) {
     if (!on && !state.memberIds.length) {
       toast('至少要选一个人。先勾一位同事，再把自己摘掉。', 'error');
       if (cb) cb.checked = true;                  // 勾回去，别让界面停在一个不成立的状态
       return;
     }
+    if (!await confirmQueryChange()) { if (cb) cb.checked = !on; return; }
     state.includeSelf = !!on;
+    if (!cb) invalidateMemberPicker();
     saveMembers();
     refreshMemberSummary();
-    // 成员变了就得重新拉：缓存是按「成员组合」存的，这里走 cacheOnly 会停在
-    // 「加载此区间」等用户再点一次，对用户来说就是「取消了自己却没反应」。
-    load();
+    load({ selection: true });
   }
 
-  function onRemoveContact(id) {
-    const i = state.memberIds.indexOf(id);
-    if (i >= 0) state.memberIds.splice(i, 1);
-    delete state.contacts[id];
-    Promise.resolve()
-      .then(function () { return NS.store.removeContact(state.ctx.orgId, id); })
-      .catch(function () {});
-    // 删人必须重建列表，但把滚动位置还回去，否则删一个就弹回顶部
-    const prev = refs.memberPicker ? refs.memberPicker.querySelector('.yxp-plist') : null;
-    const top = prev ? prev.scrollTop : 0;
-    state.contactsSig = contactsSig(state.contacts);
-    invalidateMemberPicker();
-    renderFilters();
-    const next = refs.memberPicker ? refs.memberPicker.querySelector('.yxp-plist') : null;
-    if (next && top) next.scrollTop = top;
+  async function onRemoveContact(id) {
+    const orgId = state.ctx && state.ctx.orgId;
+    if (!orgId) return;
+    const selected = state.memberIds.includes(id);
+    if (selected && !await confirmQueryChange()) return;
+    try {
+      const book = await NS.store.removeContact(orgId, id);
+      if (!state.open || !state.ctx || state.ctx.orgId !== orgId) return;
+      state.contacts = book;
+      state.contactsSig = contactsSig(book);
+      const list = refs.memberPicker && refs.memberPicker.querySelector('.yxp-plist');
+      const top = list ? list.scrollTop : 0;
+      invalidateMemberPicker();
+      if (selected) {
+        state.memberIds = state.memberIds.filter(function (memberId) { return memberId !== id; });
+        if (!state.memberIds.length) state.includeSelf = true;
+        saveMembers();
+        load({ selection: true });
+      } else {
+        renderFilters();
+      }
+      const next = refs.memberPicker && refs.memberPicker.querySelector('.yxp-plist');
+      if (next) next.scrollTop = top;
+    } catch (error) {
+      toast('移除联系人失败：' + errMsg(error), 'error');
+    }
   }
 
-  function onCustomRange(start, end) {
-    if (start) state.start = start;
-    if (end) state.end = end;
-    if (!state.start || !state.end) return;
-    // 起止反了先不查，但必须说一声：否则页面毫无反应，用户以为插件卡死了
-    if (state.start > state.end) {
-      state.rangeError = '开始日期（' + state.start + '）晚于结束日期（' + state.end + '），调整后自动查询。';
+  async function onCustomRange(start, end) {
+    if (!start || !end || start > end) {
+      state.rangeError = !start || !end ? '请选择完整的开始和结束日期。' : '结束日期不能早于开始日期。';
       renderFilters();
       return;
     }
+    if (!await confirmQueryChange()) return;
+    state.start = start;
+    state.end = end;
     state.rangeError = '';
     state.rangeKey = 'custom';
     state.dayFilter = null;
-    renderFilters();
-    load({ cacheOnly: true });
+    state.filtersOpen = false;
+    load({ selection: true });
   }
 
   function renderStatus() {
     if (!refs.status) return;
+    const range = state.start && state.end ? state.start + ' 至 ' + state.end : '';
     let txt = '';
     if (state.loading) {
       const p = state.progress;
-      if (p && p.total) txt = (p.label || '加载中') + ' ' + p.done + '/' + p.total + ' 位成员 · 已取 ' + p.loaded + ' 条';
-      else txt = '正在识别身份与工时字段…';
-    } else if (state.error) {
-      txt = '';
-    } else if (state.booted && !state.hasSnapshot) {
-      txt = state.start + ' ~ ' + state.end + ' · 未加载';
-    } else if (state.booted) {
+      const progress = p && p.total
+        ? (p.label || '查询中') + ' ' + p.done + '/' + p.total + ' 位成员'
+        : '正在查询…';
+      txt = [range, progress, state.hasSnapshot ? '显示上次结果' : ''].filter(Boolean).join(' · ');
+    } else if (state.hasSnapshot) {
       const rows = taskScopeRows();
-      const bits = [state.start + ' ~ ' + state.end, '共 ' + rows.length + ' 条'];
+      const bits = [range, '共 ' + rows.length + ' 条'];
       if (taskScope() === 'completed') bits.push('仅已完成');
       if (state.truncated) bits.push('已达分页上限，数据可能不全');
       if (state.loadedAt) {
         const d = new Date(state.loadedAt);
-        const p2 = function (n) { return (n < 10 ? '0' : '') + n; };
-        bits.push('最后刷新 ' + U.toYMD(d) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()));
+        bits.push('更新于 ' + U.toYMD(d) + ' ' + d.toLocaleTimeString('zh-CN', {
+          hour: '2-digit', minute: '2-digit', hour12: false
+        }));
       }
       txt = bits.join(' · ');
     }
@@ -929,9 +1066,10 @@
       if (state.memberErrors.length) {
         parts.push(state.memberErrors.length + ' 位成员加载失败，统计不含其数据（见上方提示）');
       }
-      if (state.dailyError) parts.push('本月自动刷新失败，当前显示上次快照：' + state.dailyError);
+      if (state.dailyError) parts.push('本月自动更新失败：' + state.dailyError);
+      if (state.error && state.hasSnapshot) parts.push('刷新失败，显示上次结果：' + state.error.message);
       refs.footStatus.textContent = parts.join(' · ');
-      refs.footStatus.className = 'yxp-status' + (state.memberErrors.length || state.dailyError ? ' yxp-bad' : '');
+      refs.footStatus.className = 'yxp-status' + (state.memberErrors.length || state.dailyError || state.error ? ' yxp-bad' : '');
     }
   }
 
@@ -984,21 +1122,32 @@
   }
 
   async function load(options) {
+    if (state.submitting) return;
     const mode = options || {};
     ensureMounted();
+    if (state.loadController) state.loadController.abort();
+    const controller = new AbortController();
+    state.loadController = controller;
     const seq = ++state.reqSeq;
+    let keepVisible = !!(mode.force && state.hasSnapshot);
     state.loading = true;
     state.error = null;
-    state.memberErrors = [];
     state.dailyError = '';
-    state.fieldWarn = '';
     state.progress = null;
-    state.truncated = false;
+    if (!keepVisible) {
+      state.hasSnapshot = false;
+      state.tablePage = 0;
+      state.memberErrors = [];
+      state.fieldWarn = '';
+      state.truncated = false;
+    }
     renderFilters();
-    renderLoadingBody();
+    if (keepVisible) renderEditBar();
+    else renderLoadingBody();
 
     try {
       await ensureConfig();
+      if (seq !== state.reqSeq) return;
       // 把界面上的实时选择带进去，别让 resolve 回读存储把它覆盖掉（详见 rangeData.resolve 注释）。
       // state.booted 之前 state 里还是默认值，那时才该以存储为准。
       const scope = await NS.rangeData.resolve(state.prefs, state.booted ? {
@@ -1026,12 +1175,18 @@
         dateBasis: state.dateBasis,
         excludeCancelled: state.prefs.excludeCancelled !== false
       };
+      const key = NS.rangeData.cacheKey(scope, query);
+      if (keepVisible && key !== state.snapshotKey) {
+        keepVisible = false;
+        state.hasSnapshot = false;
+        renderLoadingBody();
+      }
       const monthRange = NS.rangeData.currentMonthRange();
       const isCurrentMonth = query.start === monthRange.start && query.end === monthRange.end;
+      const autoRefresh = !mode.selection && !mode.force;
       let daily = null;
-      // 手动强刷本月本身已经是全量刷新，不再额外发一次“每日自动刷新”。
-      if (!(mode.force && isCurrentMonth)) {
-        daily = await NS.rangeData.refreshThisMonthIfNeeded(scope, state.prefs, {
+      if (isCurrentMonth && autoRefresh) {
+        daily = await NS.rangeData.refreshThisMonthIfNeeded(scope, query, {
           onProgress: function (p) {
             if (seq !== state.reqSeq) return;
             state.progress = Object.assign({ label: '自动刷新本月' }, p);
@@ -1046,22 +1201,9 @@
       if (!snapshot && !mode.force) snapshot = await NS.rangeData.readSnapshot(scope, query);
       if (!snapshot && isCurrentMonth && daily && daily.error) throw daily.error;
       if (seq !== state.reqSeq) return;
-      if (!snapshot && mode.cacheOnly) {
-        state.rows = [];
-        state.hasSnapshot = false;
-        state.snapshotKey = NS.rangeData.cacheKey(scope, query);
-        state.loadedAt = null;
-        state.booted = true;
-        state.loading = false;
-        state.progress = null;
-        renderFilters();
-        renderAll();
-        return;
-      }
       if (!snapshot) {
-        state.rows = [];
-        state.hasSnapshot = false;
         snapshot = await NS.rangeData.fetchSnapshot(scope, Object.assign({}, query, {
+          signal: controller.signal,
           onProgress: function (p) {
             if (seq !== state.reqSeq) return;
             state.progress = p;
@@ -1073,12 +1215,15 @@
 
       state.rows = snapshot.rows || [];
       state.hasSnapshot = true;
-      state.snapshotKey = snapshot.cacheKey || NS.rangeData.cacheKey(scope, query);
+      state.snapshotKey = snapshot.cacheKey || key;
       state.memberErrors = snapshot.memberErrors || [];
       state.truncated = !!snapshot.truncated;
-      state.edits = {};
-      state.failed = {};
-      state.failedDetail = {};
+      if (!keepVisible) {
+        state.edits = {};
+        state.failed = {};
+        state.failedDetail = {};
+        state.groupFilter = null;
+      }
       state.booted = true;
       state.loading = false;
       state.loadedAt = Number(snapshot.savedAt) || Date.now();
@@ -1094,8 +1239,18 @@
       state.missingTop = !(state.prefs && state.prefs.warnMissingEst === false);
       renderFilters();
       renderAll();
+      if (!isCurrentMonth && autoRefresh) {
+        NS.rangeData.refreshThisMonthIfNeeded(scope, query).then(function (result) {
+          if (result.error) showDailyError(result.error);
+        }, showDailyError);
+      }
       if (mode.force && NS.summarybar && typeof NS.summarybar.refresh === 'function') {
         NS.summarybar.refresh();
+      }
+      function showDailyError(error) {
+        if (seq !== state.reqSeq) return;
+        state.dailyError = errMsg(error);
+        renderStatus();
       }
     } catch (e) {
       if (seq !== state.reqSeq) return;
@@ -1106,7 +1261,9 @@
         kind: e && e.__yxwtField ? 'field' : (msg.indexOf('未登录') >= 0 ? 'login' : 'other')
       };
       renderFilters();
-      renderErrorBody();
+      renderAll();
+    } finally {
+      if (seq === state.reqSeq) state.loadController = null;
     }
   }
 
@@ -1124,11 +1281,9 @@
   }
 
   function renderLoadingBody() {
-    // 已经有数据时不清空，只在筛选行显示进度，避免刷新时界面闪烁
-    if (state.booted && state.rows.length) return;
     const box = showStateBox();
     const cards = el('div', 'yxp-cards');
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 5; i++) {
       const s = el('div', 'yxp-skel');
       s.style.height = '68px';
       add(cards, s);
@@ -1136,10 +1291,7 @@
     const bar = el('div', 'yxp-skel');
     bar.style.height = '150px';
     bar.style.marginTop = '12px';
-    const table = el('div', 'yxp-skel');
-    table.style.height = '220px';
-    table.style.marginTop = '12px';
-    add(box, cards, bar, table, el('div', 'yxp-status', '正在向云效拉取工作项…'));
+    add(box, el('div', 'yxp-status', '正在查询工作项…'), cards, bar);
     box.className = 'yxp-state';
     box.style.textAlign = 'left';
   }
@@ -1182,18 +1334,6 @@
     add(box, acts);
   }
 
-  function renderNotLoadedBody() {
-    const box = showStateBox();
-    box.className = 'yxp-state';
-    box.style.textAlign = 'center';
-    add(box, el('div', 'big', '这个时间区间还没有加载数据'));
-    add(box, el('div', 'msg', state.start + ' ~ ' + state.end +
-      ' 尚无本地快照。只会加载当前所选区间，不会一次性拉取其它月份。'));
-    const acts = el('div', 'acts');
-    add(acts, btn('yxp-btn primary', '加载所选时间', function () { load({ force: true }); }));
-    add(box, acts);
-  }
-
   function basisLabel(key) {
     for (let i = 0; i < BASIS_OPTIONS.length; i++) if (BASIS_OPTIONS[i].key === key) return BASIS_OPTIONS[i].label;
     return key;
@@ -1202,9 +1342,9 @@
   /* ---------------------------------------------------------------- 渲染：总入口 */
 
   function renderAll() {
-    if (state.error) { renderErrorBody(); return; }
-    if (state.loading && !state.rows.length) { renderLoadingBody(); return; }
-    if (!state.hasSnapshot) { renderNotLoadedBody(); renderStatus(); return; }
+    if (state.error && !state.hasSnapshot) { renderErrorBody(); return; }
+    if (state.loading && !state.hasSnapshot) { renderLoadingBody(); return; }
+    if (!state.hasSnapshot) { renderStatus(); return; }
     if (!taskScopeRows().length) { renderEmptyBody(); return; }
     showSections();
     renderOverview();
@@ -1312,10 +1452,22 @@
   }
 
   function toggleMissingOnly() {
+    if (state.view !== 'tasks') {
+      showTasks({ missing: true });
+      return;
+    }
     state.missingOnly = !state.missingOnly;
-    renderOverview();
-    renderGroups();
+    state.tablePage = 0;
     renderTable();
+  }
+
+  function showTasks(filter) {
+    state.dayFilter = filter.day || null;
+    state.groupFilter = filter.group || null;
+    state.missingOnly = !!filter.missing;
+    state.search = '';
+    state.tablePage = 0;
+    selectView('tasks', true);
   }
 
   /** 设置里的任务状态范围统一作用于概览、日历、分组和明细。 */
@@ -1329,6 +1481,8 @@
     const missOnly = state.missingOnly && canWarnMissing();
     return taskScopeRows().filter(function (r) {
       if (state.dayFilter && r.date !== state.dayFilter) return false;
+      const group = state.groupFilter;
+      if (group && String(NS.stats.groupKeyOf(r, group.by).key) !== group.key) return false;
       if (missOnly && !isMissing(r)) return false;
       if (!q) return true;
       return (
@@ -1340,44 +1494,36 @@
   }
 
   function filterActive() {
-    return !!(state.dayFilter || state.search.trim() || (state.missingOnly && canWarnMissing()));
+    return !!(state.dayFilter || state.groupFilter || state.search.trim() || (state.missingOnly && canWarnMissing()));
   }
 
   /* ---------------------------------------------------------------- 概览卡 */
 
   function renderOverview() {
+    if (state.view !== 'overview') return;
     const sec = clear(refs.secOverview);
-    const rows = visibleRows();
+    const rows = taskScopeRows();
     const s = NS.stats.summarize(rows) || { count: 0, est: 0, act: 0, diff: 0, days: 0, avgPerDay: 0 };
     const od = NS.stats.overdue(rows, Date.now()) || { total: 0, overdue: 0, rate: 0 };
 
-    const head = el('h3', 'yxp-sechead', '概览');
-    if (filterActive()) {
-      const bits = [];
-      if (state.dayFilter) bits.push(state.dayFilter);
-      if (state.missingOnly && canWarnMissing()) bits.push('未填预计工时');
-      if (state.search.trim()) bits.push('“' + truncate(state.search.trim(), 12) + '”');
-      add(head, el('span', 'yxp-sub', '当前筛选：' + bits.join(' · ')));
-    }
+    const head = el('h2', 'yxp-sechead', '区间汇总');
     add(sec, head);
-
-    renderMissingBar(sec);
 
     const fm = state.fieldMap || {};
     const noEst = !(fm.estimated && fm.estimated.id);
     const noAct = !(fm.actual && fm.actual.id);
 
-    const cards = el('div', 'yxp-cards');
-    add(cards, card('任务数', String(s.count), '', ''));
+    const cards = el('div', 'yxp-metrics');
     // 只用预计的团队不该看到实际工时那一套，反之亦然；「偏差」是两者相减，只有都用时才有意义
     if (usesEst()) {
       add(cards, card(fieldLabel('est'), hours(s.est), 'h',
-        noEst ? '字段未识别，按 0 计算' : '', noEst ? 'yxp-warn' : ''));
+        noEst ? '字段未识别，按 0 计算' : '', noEst ? 'yxp-warn' : '', { prominent: !noEst }));
     }
     if (usesAct()) {
       add(cards, card(fieldLabel('act'), hours(s.act), 'h',
-        noAct ? '字段未识别，按 0 计算' : '', noAct ? 'yxp-warn' : ''));
+        noAct ? '字段未识别，按 0 计算' : '', noAct ? 'yxp-warn' : '', { prominent: !usesEst() && !noAct }));
     }
+    add(cards, card('任务数', String(s.count), '', ''));
 
     if (hoursBasis() === 'both') {
       const diff = Number(s.diff) || 0;
@@ -1403,10 +1549,11 @@
       const miss = countMissing(rows);
       const label = hoursBasis() === 'actual' ? '未填实际'
         : (hoursBasis() === 'both' ? '未填工时' : '未填预计');
+      const missing = hoursBasis() === 'both' && miss ? NS.stats.missingHours(rows, 'both') : null;
       add(cards, card(label, String(miss), '条',
-        miss ? (state.missingOnly ? '点一下看全部' : '点一下只看这些') : '都填了',
+        missing ? '未填预计 ' + missing.est + ' · 未填实际 ' + missing.act : (miss ? '查看任务' : '都填了'),
         miss ? 'yxp-bad' : 'yxp-good',
-        { onClick: (miss || state.missingOnly) ? toggleMissingOnly : null, active: state.missingOnly }));
+        { onClick: miss ? toggleMissingOnly : null }));
     }
 
     add(sec, cards);
@@ -1414,9 +1561,7 @@
     // 工时目标统一从新的一行开始；所有范围都有总工时和总偏差，本周/本月再追加截止今日两项。
     const workCards = el('div', 'yxp-cards yxp-workcards');
 
-    const calStart = state.dayFilter || state.start;
-    const calEnd = state.dayFilter || state.end;
-    const work = NS.workcalendar.summarize(calStart, calEnd, dailyTarget(), pickedCount());
+    const work = NS.workcalendar.summarize(state.start, state.end, dailyTarget(), pickedCount());
     let workSub = work.workdays + ' 个工作日 × ' + hours(work.dailyHours) + 'h';
     if (work.memberCount > 1) workSub += ' × ' + work.memberCount + ' 人';
     if (work.unsupportedYears.length) {
@@ -1441,7 +1586,6 @@
 
       addWorkDiffCard(workCards, '截止今日工时偏差', rows, through.hours, '截止今日工时');
     }
-
     add(sec, workCards);
   }
 
@@ -1456,34 +1600,11 @@
     add(box, card(label, sign, 'h', workDiffBasisLabel() + ' − ' + targetName, tone));
   }
 
-  /**
-   * 漏填工时的警示条。数字用的是**任务状态范围内的整个时间区间**，不随下面的搜索 /
-   * 单日下钻变化——它回答的是「这次查的这段时间里有没有漏记」，一点筛选就跳数会看不懂。
-   */
-  function renderMissingBar(sec) {
-    if (!canWarnMissing()) return;
-    const rows = taskScopeRows();
-    const total = countMissing(rows);
-    if (!total) return;
-    const bar = el('div', 'yxp-note yxp-badnote yxp-missbar');
-    let what = '「' + fieldLabel('est') + '」';
-    if (hoursBasis() === 'actual') what = '「' + fieldLabel('act') + '」';
-    else if (hoursBasis() === 'both') {
-      // both 口径下分别报数，只说「没填全」用户会不知道该补哪一个
-      const m = NS.stats.missingHours(rows, 'both');
-      what = '工时（' + fieldLabel('est') + '缺 ' + m.est + ' 条、' + fieldLabel('act') + '缺 ' + m.act + ' 条）';
-    }
-    add(bar, el('span', '', '⚠ ' + state.start + ' ~ ' + state.end + ' 这段里有 ' + total +
-      ' 条任务没填' + what + '，已在下方明细里标红并置顶。'));
-    add(bar, btn('yxp-btn yxp-tiny', state.missingOnly ? '看全部' : '只看这 ' + total + ' 条', toggleMissingOnly));
-    add(sec, bar);
-  }
-
   function card(label, value, unit, sub, cls, opts) {
     const o = opts || {};
     const clickable = typeof o.onClick === 'function';
     const box = el(clickable ? 'button' : 'div', 'yxp-cardbox' +
-      (clickable ? ' yxp-cardbtn' : '') + (clickable && o.active ? ' on' : ''));
+      (clickable ? ' yxp-cardbtn' : '') + (o.prominent ? ' yxp-hero' : ''));
     const val = el('div', 'yxp-cardval' + (cls ? ' ' + cls : ''), value);
     if (unit) add(val, el('small', '', unit));
     add(box, el('div', 'yxp-cardlabel', label), val);
@@ -1491,7 +1612,6 @@
     if (clickable) {
       box.type = 'button';
       box.onclick = o.onClick;
-      box.setAttribute('aria-pressed', o.active ? 'true' : 'false');
     }
     return box;
   }
@@ -1499,6 +1619,7 @@
   /* ---------------------------------------------------------------- 日历热力图 */
 
   function renderCalendar() {
+    if (state.view !== 'overview') return;
     const sec = clear(refs.secCalendar);
     const target = dailyTarget();
     const days = NS.stats.byDay(taskScopeRows(), state.start, state.end, {
@@ -1511,9 +1632,8 @@
       ? state.heatField : primaryField();
     const fieldName = fieldLabel(field);
 
-    const head = el('h3', 'yxp-sechead', '日历热力图');
-    add(head, el('span', 'yxp-sub', '按「' + basisLabel(state.dateBasis) +
-      '」归集 · 格子内为当日' + fieldName + '（h），色深同口径 · 点某天筛选下方明细'));
+    const head = el('h2', 'yxp-sechead', '工时日历');
+    add(head, el('span', 'yxp-sub', '选择日期查看任务'));
     add(head, el('div', 'yxp-spacer'));
     if (hoursBasis() === 'both') {
       const sw = el('div', 'yxp-tabs');
@@ -1525,7 +1645,7 @@
       });
       add(head, sw);
     }
-    add(head, legend());
+    add(head, legend(fieldName));
     add(sec, head);
 
     if (!days.length) {
@@ -1582,10 +1702,10 @@
     }
   }
 
-  function legend() {
+  function legend(fieldName) {
     const box = el('div', 'yxp-legend');
     // 说明色阶量的是「预计工时」而不是任务数——格子里的大数字同口径
-    add(box, el('span', '', '预计工时 少'));
+    add(box, el('span', '', fieldName + ' 少'));
     for (let i = 0; i <= 4; i++) {
       const i0 = el('i', '');
       i0.style.background = 'var(--yxp-h' + i + ')';
@@ -1627,16 +1747,13 @@
   }
 
   function onPickDay(ymd) {
-    state.dayFilter = state.dayFilter === ymd ? null : ymd;
-    renderCalendar();
-    renderOverview();
-    renderGroups();
-    renderTable();
+    showTasks({ day: ymd });
   }
 
   /* ---------------------------------------------------------------- 分组统计 */
 
   function renderGroups() {
+    if (state.view !== 'groups') return;
     const sec = clear(refs.secGroups);
     const head = el('h3', 'yxp-sechead', '分组统计');
     const tabs = el('div', 'yxp-tabs');
@@ -1649,7 +1766,7 @@
     add(head, tabs);
     add(sec, head);
 
-    const rows = visibleRows();
+    const rows = taskScopeRows();
     const groups = NS.stats.groupBy(rows, state.groupTab, primaryField()) || [];
     if (!groups.length) {
       add(sec, el('div', 'yxp-status', '没有可分组的数据。'));
@@ -1671,15 +1788,17 @@
     const expanded = !!state.groupExpanded[state.groupTab];
     const shown = expanded ? groups : groups.slice(0, GROUP_TOP);
     shown.forEach(function (g) {
-      const line = el('div', 'yxp-bar');
-      const label = el('div', 'yxp-barlabel', g.label || g.key || '(空)');
+      const line = btn('yxp-bar', '', function () {
+        showTasks({ group: { by: state.groupTab, key: g.key, label: g.label } });
+      });
+      const label = el('span', 'yxp-barlabel', g.label || g.key || '(空)');
       label.title = String(g.label || g.key || '');
-      const track = el('div', 'yxp-bartrack');
-      const fill = el('div', 'yxp-barfill');
+      const track = el('span', 'yxp-bartrack');
+      const fill = el('span', 'yxp-barfill');
       const metric = useEst ? g[primaryField()] : g.count;
       fill.style.width = Math.max(2, Math.round((metric / (max || 1)) * 100)) + '%';
       add(track, fill);
-      const val = el('div', 'yxp-barval',
+      const val = el('span', 'yxp-barval',
         [g.count + ' 条'].concat(
           usesEst() ? [fieldLabel('est') + ' ' + hours(g.est) + 'h'] : [],
           usesAct() ? [fieldLabel('act') + ' ' + hours(g.act) + 'h'] : []
@@ -1713,12 +1832,13 @@
   }
 
   function renderTable() {
+    if (state.view !== 'tasks') return;
     const sec = clear(refs.secTable);
     // 「能不能编辑」是按列判断的（预计 / 实际 / 两个计划日期各自看字段有没有识别出来）
     const canEditAct = canEditField('act');
     const canEdit = canEditAct || canEditField('est');
 
-    const head = el('h3', 'yxp-sechead', '明细');
+    const head = el('h2', 'yxp-sechead', '任务明细');
     refs.tableCount = el('span', 'yxp-sub', '');
     add(head, refs.tableCount);
     add(sec, head);
@@ -1728,31 +1848,38 @@
     const search = el('input', 'yxp-input');
     search.type = 'search';
     search.placeholder = '搜索标题 / 编号 / 项目';
+    search.setAttribute('aria-label', '搜索任务标题、编号或项目');
     search.value = state.search;
     search.style.width = '220px';
     // 搜索只重绘表体和统计，不重建工具条，否则输入框会被销毁、焦点丢失
     const onSearch = U.debounce(function () {
       state.search = search.value || '';
+      state.tablePage = 0;
       renderTableBody();
-      renderOverview();
-      renderGroups();
     }, 220);
     search.oninput = onSearch;
     add(bar, search);
 
-    if (state.dayFilter) {
-      const chip = el('span', 'yxp-chip', '仅看 ' + state.dayFilter);
-      add(chip, btn('', '✕', function () { onPickDay(state.dayFilter); }));
-      add(bar, chip);
+    if (state.dayFilter || state.groupFilter) {
+      const label = state.dayFilter || state.groupFilter.label;
+      const remove = btn('yxp-btn ghost', label + ' ×', function () {
+        state.dayFilter = null;
+        state.groupFilter = null;
+        state.tablePage = 0;
+        renderTable();
+        refs.secTable.querySelector('input[type="search"]').focus();
+      });
+      remove.setAttribute('aria-label', '清除筛选 ' + label);
+      add(bar, remove);
     }
 
     if (canWarnMissing()) {
       const missCount = countMissing(taskScopeRows());
       if (missCount || state.missingOnly) {
         const only = btn('yxp-btn' + (state.missingOnly ? ' primary' : ''),
-          state.missingOnly ? '✓ 只看未填预计（' + missCount + '）' : '只看未填预计（' + missCount + '）',
+          '只看未填（' + missCount + '）',
           toggleMissingOnly);
-        only.title = '只显示没填「预计工时」的任务，再点一次看全部';
+        only.setAttribute('aria-pressed', String(state.missingOnly));
         add(bar, only);
 
         const lab = el('label', 'yxp-check');
@@ -1761,6 +1888,7 @@
         cb.checked = !!state.missingTop;
         cb.onchange = function () {
           state.missingTop = !!cb.checked;
+          state.tablePage = 0;
           renderTableBody();
         };
         add(lab, cb, el('span', '', '未填置顶'));
@@ -1798,6 +1926,10 @@
     add(sec, refs.editBar);
 
     const wrap = el('div', 'yxp-tablewrap');
+    wrap.tabIndex = 0;
+    wrap.setAttribute('role', 'region');
+    wrap.setAttribute('aria-label', '任务列表');
+    refs.tableWrap = wrap;
     const table = el('table', 'yxp-table');
     const thead = el('thead', '');
     const tr = el('tr', '');
@@ -1832,6 +1964,7 @@
         const doSort = function () {
           if (state.sortKey === c.key) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
           else { state.sortKey = c.key; state.sortDir = c.key === 'est' || c.key === 'act' ? 'desc' : 'asc'; }
+          state.tablePage = 0;
           renderTable();
           const next = refs.tbody && refs.tbody.parentNode
             ? refs.tbody.parentNode.querySelector('th[data-sortkey="' + c.key + '"]')
@@ -1860,8 +1993,12 @@
     add(wrap, table);
     add(sec, wrap);
 
-    refs.tableNote = el('div', 'yxp-status yxp-hidden', '');
-    add(sec, refs.tableNote);
+    refs.pageNav = el('div', 'yxp-pages yxp-hidden');
+    refs.tableNote = el('span', 'yxp-status');
+    refs.tableNote.setAttribute('role', 'status');
+    refs.previousPage = btn('yxp-btn', '上一页', function () { changePage(-1); });
+    refs.nextPage = btn('yxp-btn', '下一页', function () { changePage(1); });
+    add(sec, add(refs.pageNav, refs.tableNote, refs.previousPage, refs.nextPage));
 
     renderTableBody();
   }
@@ -1871,8 +2008,8 @@
     const b = refs.fillBtn;
     if (!b) return;
     const fillable = visibleRows().filter(function (r) { return fillableFrom(r) > 0; }).length;
-    b.textContent = filterActive() ? '按预计工时填充当前 ' + fillable + ' 条' : '按预计工时一键填充';
-    b.title = '只填当前列表里「实际工时」为 0 且云效上已有预计工时的行（' + fillable +
+    b.textContent = '按预计填充 ' + fillable + ' 条';
+    b.title = '处理筛选结果所有页中「实际工时」为 0 且云效已有预计工时的任务（' + fillable +
       ' 条），仍需点「提交到云效」才会写回';
     b.disabled = !!state.submitting || !fillable;
   }
@@ -1882,24 +2019,34 @@
     if (!refs.tbody) return;
     const rows = sortRows(visibleRows());
     const tbody = clear(refs.tbody);
-    const limited = rows.slice(0, MAX_RENDER_ROWS);
-    limited.forEach(function (r) { add(tbody, buildRow(r)); });
+    const pageCount = Math.max(1, Math.ceil(rows.length / TABLE_PAGE_SIZE));
+    state.tablePage = Math.max(0, Math.min(state.tablePage, pageCount - 1));
+    const from = state.tablePage * TABLE_PAGE_SIZE;
+    const to = Math.min(from + TABLE_PAGE_SIZE, rows.length);
+    rows.slice(from, to).forEach(function (r) { add(tbody, buildRow(r)); });
+    if (!rows.length) {
+      const cell = el('td', 'yxp-no-results', '没有符合筛选条件的任务');
+      cell.colSpan = visibleColumns().length;
+      add(tbody, add(el('tr'), cell));
+    }
 
     if (refs.tableCount) refs.tableCount.textContent = rows.length + ' / ' + taskScopeRows().length + ' 条';
     syncFillBtn();
 
-    if (refs.tableNote) {
-      if (rows.length > limited.length) {
-        refs.tableNote.textContent = '为了不卡界面，只渲染了前 ' + MAX_RENDER_ROWS + ' 行，还有 ' +
-          (rows.length - limited.length) + ' 行未显示；缩小时间范围或用搜索框过滤。';
-        refs.tableNote.classList.remove('yxp-hidden');
-      } else {
-        refs.tableNote.textContent = '';
-        refs.tableNote.classList.add('yxp-hidden');
-      }
-    }
+    refs.pageNav.classList.toggle('yxp-hidden', pageCount === 1);
+    refs.tableNote.textContent = rows.length ? (from + 1) + '–' + to + ' / ' + rows.length + ' 条' : '';
+    refs.previousPage.disabled = state.tablePage === 0;
+    refs.nextPage.disabled = state.tablePage >= pageCount - 1;
 
     renderEditBar();
+  }
+
+  function changePage(step) {
+    state.tablePage += step;
+    renderTableBody();
+    refs.tableWrap.scrollTop = 0;
+    const target = step < 0 ? refs.previousPage : refs.nextPage;
+    if (target.disabled) (step < 0 ? refs.nextPage : refs.previousPage).focus();
   }
 
   function buildRow(r) {
@@ -2323,7 +2470,7 @@
       : '· 当前会真实写回云效'));
     add(bar, el('div', 'yxp-spacer'));
     const submitBtn = btn('yxp-btn primary', dryRun ? '提交（预演）' : '提交到云效', submitEdits);
-    submitBtn.disabled = !list.length;
+    submitBtn.disabled = !list.length || state.loading;
     add(bar, submitBtn);
     add(bar, btn('yxp-btn', '撤销全部', undoAll));
   }
@@ -2420,6 +2567,7 @@
   }
 
   async function submitEdits() {
+    if (state.loading) return;
     const list = changedList();
     if (!list.length) return;
     // changedList 已经把「字段没识别出来」的改动过滤掉了，这里只做兜底
@@ -2655,8 +2803,13 @@
 
   /* ---------------------------------------------------------------- 底部工具条 */
 
+  function exportRows() {
+    if (!state.hasSnapshot) return [];
+    return state.view === 'tasks' ? visibleRows() : taskScopeRows();
+  }
+
   function copyMarkdown() {
-    const rows = visibleRows();
+    const rows = exportRows();
     if (!rows.length) { toast('没有可复制的数据', 'info'); return; }
     let md = '';
     try {
@@ -2675,13 +2828,13 @@
       return;
     }
     U.copyText(md).then(function (okc) {
-      if (okc) toast('已复制 ' + rows.length + ' 条（当前筛选）的 Markdown', 'success');
+      if (okc) toast('已复制 ' + rows.length + ' 条任务的 Markdown', 'success');
       else toast('复制失败，请手动选择内容复制', 'error');
     });
   }
 
   function exportCsv() {
-    const rows = visibleRows();
+    const rows = exportRows();
     if (!rows.length) { toast('没有可导出的数据', 'info'); return; }
     try {
       const csv = NS.stats.toCsv(rows);
@@ -2758,6 +2911,7 @@
   NS.panel = {
     toggle: toggle,
     open: open,
+    openDefault: openDefault,
     close: close,
     isOpen: isOpen
   };

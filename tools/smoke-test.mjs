@@ -699,6 +699,10 @@ eq('store 默认归集口径', cfg0.prefs.dateBasis, 'planEnd');
 eq('store 默认统计全部任务', cfg0.prefs.taskScope, 'all');
 eq('store 默认达标工时逐任务取较大值', cfg0.prefs.workDiffBasis, 'max');
 eq('store 默认时间范围', cfg0.prefs.defaultRange, 'thisWeek');
+eq('store 旧配置默认打开个人统计', (await store.getPrefs()).defaultView, 'personal');
+await store.setPrefs({ defaultView: 'team' });
+eq('store 可从偏好读取小组默认视图', (await store.getPrefs()).defaultView, 'team');
+await store.setPrefs({ defaultView: 'personal' });
 eq('store 默认悬浮条显示项为空（沿用旧版样式）', cfg0.prefs.summaryBarItems, []);
 eq('store 默认团队统计包含自己', cfg0.prefs.includeSelf, true);
 eq('store 默认显示合计条', cfg0.prefs.showSummaryBar, true);
@@ -1640,6 +1644,8 @@ const mkKey = (over) => Object.assign(
   fire({ metaKey: true });
   fire({ altKey: false });
   eq('content Ctrl/Cmd/无 Alt 时不触发', calls.filter((c) => c === 'toggle').length, 2);
+  fire({ repeat: true });
+  eq('content 按住快捷键不反复开关面板', calls.filter((c) => c === 'toggle').length, 2);
 
   // 输入框里不抢快捷键
   ['INPUT', 'TEXTAREA', 'SELECT'].forEach((tag) => {
@@ -1703,6 +1709,24 @@ const mkKey = (over) => Object.assign(
   const ret = box.__msgListeners[0]({ type: 'YXWT_TOGGLE_PANEL' }, {}, (r) => { resp = r; });
   eq('content 面板未就绪时不抛异常，回报 ok=false', [ret, resp.ok], [false, false]);
   ok('content 面板未就绪时带出原因', String(resp.error).indexOf('未就绪') >= 0, resp.error);
+}
+
+{
+  let fail = false;
+  const box = makeContentSandbox('devops.aliyun.com', {
+    panel: {
+      async toggle() { if (fail) throw new Error('无法打开面板'); }
+    },
+    summarybar: { init() {} }
+  });
+  const onMessage = box.__msgListeners[0];
+  const open = () => new Promise((resolve) => {
+    const asyncReply = onMessage({ type: 'YXWT_TOGGLE_PANEL' }, {}, resolve);
+    eq('content 等待默认视图异步打开', asyncReply, true);
+  });
+  eq('content 打开默认视图后回报成功', await open(), { ok: true });
+  fail = true;
+  eq('content 默认视图打开失败时回传原因', await open(), { ok: false, error: '无法打开面板' });
 }
 
 /* ---- background.js ---- */
@@ -1848,9 +1872,9 @@ ok('options 改统计展示口径时清除并保存不再可用的悬浮条指�
   optionsSource.includes('savePrefs({ hoursBasis: next, summaryBarItems: nextItems })'));
 ok('options 支持一键恢复悬浮条默认显示',
   optionsSource.includes("savePrefs({ summaryBarItems: [] })"));
-const generalSettingOrder = ['id="dateBasis"', 'id="taskScope"', 'id="workDiffBasis"', 'id="defaultRange"']
+const generalSettingOrder = ['id="stats"', 'id="defaultRange"', 'id="dateBasis"', 'id="workDiffBasis"', 'id="taskScope"', 'id="appearance"']
   .map((needle) => optionsHtml.indexOf(needle));
-ok('options 两个新设置紧跟默认归集口径，之后才是默认时间范围',
+ok('options 将默认范围放在统计偏好顶部，统计与外观分别成组',
   generalSettingOrder.every((pos, i) => pos >= 0 && (i === 0 || pos > generalSettingOrder[i - 1])), generalSettingOrder);
 ok('options 保存任务状态范围和达标工时口径',
   optionsSource.includes('savePrefs({ taskScope: this.value })') &&

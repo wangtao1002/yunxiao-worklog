@@ -38,10 +38,15 @@
     ['yesterday', '昨天'],
     ['thisWeek', '本周'],
     ['lastWeek', '上周'],
+    ['nextWeek', '下周'],
     ['thisMonth', '本月'],
     ['lastMonth', '上月'],
     ['last7', '近 7 天'],
     ['last30', '近 30 天']
+  ];
+  const VIEW_OPTIONS = [
+    ['personal', '个人统计'],
+    ['team', '小组统计']
   ];
   // 注意：fillSelect 吃的是 [value, label] 数组对，不是对象 —— 写成对象会渲染出一排空白选项
   const HOURS_BASIS_OPTIONS = [
@@ -315,6 +320,7 @@
     $('workDiffBasis').value = p.workDiffBasis === 'estimated' || p.workDiffBasis === 'actual'
       ? p.workDiffBasis : 'max';
     $('workDiffBasisHint').textContent = WORK_DIFF_BASIS_HINTS[$('workDiffBasis').value] || '';
+    $('defaultView').value = p.defaultView === 'team' ? 'team' : 'personal';
     $('defaultRange').value = p.defaultRange;
     $('theme').value = p.theme;
     $('excludeCancelled').checked = !!p.excludeCancelled;
@@ -349,6 +355,15 @@
     $('workDiffBasis').addEventListener('change', function () {
       $('workDiffBasisHint').textContent = WORK_DIFF_BASIS_HINTS[this.value] || '';
       savePrefs({ workDiffBasis: this.value });
+    });
+    $('defaultView').addEventListener('change', function () {
+      const select = this;
+      const value = select.value;
+      savePrefs({ defaultView: value }).then(function (cfg) {
+        if (!cfg && select.value === value) {
+          select.value = state.cfg.prefs.defaultView === 'team' ? 'team' : 'personal';
+        }
+      });
     });
     $('defaultRange').addEventListener('change', function () {
       const select = this;
@@ -789,6 +804,7 @@
     fillSelect($('taskScope'), TASK_SCOPE_OPTIONS);
     fillSelect($('workDiffBasis'), WORK_DIFF_BASIS_OPTIONS);
     fillSelect($('hoursBasis'), HOURS_BASIS_OPTIONS);
+    fillSelect($('defaultView'), VIEW_OPTIONS);
     fillSelect($('defaultRange'), RANGE_OPTIONS);
     fillSelect($('theme'), THEME_OPTIONS);
 

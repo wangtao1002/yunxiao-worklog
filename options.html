@@ -9,16 +9,16 @@
 
   :root {
     color-scheme: only light;
-    --bg: #f4f6fa;
-    --bg-soft: #edf1f8;
+    --bg: #f1f5f3;
+    --bg-soft: #edf3f0;
     --card: #ffffff;
-    --border: #e2e8f2;
-    --border-strong: #ccd6e6;
-    --text: #17202c;
-    --muted: #66738a;
-    --accent: #2f6bff;
+    --border: #dce7e2;
+    --border-strong: #bccfc7;
+    --text: #182c28;
+    --muted: #526c64;
+    --accent: #086f61;
     --accent-ink: #ffffff;
-    --accent-soft: rgba(47, 107, 255, .10);
+    --accent-soft: rgba(8, 111, 97, .11);
     --danger: #cf3438;
     --danger-soft: rgba(207, 52, 56, .09);
     --ok: #1c8b52;
@@ -29,16 +29,16 @@
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       color-scheme: only dark;
-      --bg: #0e1118;
-      --bg-soft: #151a24;
-      --card: #161b25;
-      --border: #262d3b;
-      --border-strong: #3a4457;
-      --text: #e7ecf4;
-      --muted: #8d99ad;
-      --accent: #6d9bff;
-      --accent-ink: #0e1118;
-      --accent-soft: rgba(109, 155, 255, .14);
+      --bg: #111b1a;
+      --bg-soft: #243530;
+      --card: #182623;
+      --border: #30433d;
+      --border-strong: #48635a;
+      --text: #e5f0ec;
+      --muted: #a5bfb5;
+      --accent: #6be0c1;
+      --accent-ink: #0b211b;
+      --accent-soft: rgba(107, 224, 193, .14);
       --danger: #ff6f72;
       --danger-soft: rgba(255, 111, 114, .13);
       --ok: #4ecb8a;
@@ -48,16 +48,16 @@
 
   :root[data-theme="dark"] {
     color-scheme: only dark;
-    --bg: #0e1118;
-    --bg-soft: #151a24;
-    --card: #161b25;
-    --border: #262d3b;
-    --border-strong: #3a4457;
-    --text: #e7ecf4;
-    --muted: #8d99ad;
-    --accent: #6d9bff;
-    --accent-ink: #0e1118;
-    --accent-soft: rgba(109, 155, 255, .14);
+    --bg: #111b1a;
+    --bg-soft: #243530;
+    --card: #182623;
+    --border: #30433d;
+    --border-strong: #48635a;
+    --text: #e5f0ec;
+    --muted: #a5bfb5;
+    --accent: #6be0c1;
+    --accent-ink: #0b211b;
+    --accent-soft: rgba(107, 224, 193, .14);
     --danger: #ff6f72;
     --danger-soft: rgba(255, 111, 114, .13);
     --ok: #4ecb8a;
@@ -77,7 +77,18 @@
   code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
   .num, input[type="number"] { font-variant-numeric: tabular-nums; }
 
-  .wrap { max-width: 920px; margin: 0 auto; padding: 34px 20px 72px; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 30px 22px 64px; }
+  .settings-layout { display: grid; grid-template-columns: 164px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .settings-nav {
+    position: sticky; top: 20px; display: grid; gap: 3px; padding: 8px;
+    border: 1px solid var(--border); border-radius: var(--radius); background: var(--card);
+  }
+  .settings-nav a {
+    text-decoration: none; color: var(--muted); padding: 8px 10px; border-radius: 7px;
+    font-size: 13px; font-weight: 600;
+  }
+  .settings-nav a:hover, .settings-nav a:focus-visible { color: var(--accent); background: var(--accent-soft); }
+  .settings-main { min-width: 0; }
 
   /* 顶部 */
   .hd { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
@@ -92,11 +103,12 @@
   /* 卡片 */
   .card {
     background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-    box-shadow: var(--shadow); padding: 6px 22px 20px; margin-bottom: 18px;
+    box-shadow: var(--shadow); padding: 6px 22px 16px; margin-bottom: 14px; scroll-margin-top: 18px;
   }
+  .card:target { border-color: var(--accent); }
   .card > h2 {
     display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-    margin: 0; padding: 16px 0 12px; font-size: 14.5px; font-weight: 650;
+    margin: 0; padding: 15px 0 12px; font-size: 16px; font-weight: 650;
   }
   .card > h2 .tools { margin-left: auto; display: flex; gap: 8px; }
   .card > h2::before {
@@ -237,6 +249,11 @@
   .dlg-actions { display: flex; justify-content: flex-end; gap: 10px; }
 
   @media (max-width: 680px) {
+    .wrap { padding: 22px 14px 42px; }
+    .settings-layout { grid-template-columns: 1fr; gap: 12px; }
+    .settings-nav { position: static; display: flex; flex-wrap: wrap; }
+    .settings-nav a { padding: 6px 8px; }
+    .card { padding-inline: 14px; }
     .row { grid-template-columns: 1fr; gap: 8px; }
     .fm-row { grid-template-columns: 1fr; }
     .fm-row .k { margin-top: 4px; }
@@ -250,8 +267,8 @@
     <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
       <defs>
         <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#4d84ff"/>
-          <stop offset="1" stop-color="#1b47cf"/>
+          <stop offset="0" stop-color="#158a77"/>
+          <stop offset="1" stop-color="#08554a"/>
         </linearGradient>
       </defs>
       <rect x="0" y="0" width="48" height="48" rx="11" fill="url(#lg)"/>
@@ -260,148 +277,173 @@
       <rect x="31" y="12" width="6" height="26" rx="2" fill="#fff"/>
     </svg>
     <div>
-      <h1>云效工时统计</h1>
-      <p class="sub">本地设置 · 所有数据只保存在这台浏览器里</p>
+      <h1>工时统计设置</h1>
+      <p class="sub">设置自动保存到当前浏览器</p>
     </div>
     <span class="ver" id="ver">v-</span>
   </header>
 
   <div class="warn" id="fatal" hidden></div>
 
-  <section class="card general" id="general">
-    <h2>常规设置</h2>
+  <div class="settings-layout">
+    <nav class="settings-nav" aria-label="设置分类">
+      <a href="#stats">统计偏好</a>
+      <a href="#appearance">悬浮条与主题</a>
+      <a href="#write">写入权限</a>
+      <a href="#fields">字段映射</a>
+      <a href="#people">通讯录</a>
+      <a href="#local-data">本地数据</a>
+    </nav>
+    <main class="settings-main">
+      <div id="general">
+        <section class="card" id="stats">
+          <h2>统计偏好</h2>
+          <div class="row">
+            <div class="lb">
+              <label class="lb" for="defaultView">默认打开视图</label>
+              <small id="defaultViewHint">适用于工具栏图标、Alt+H 和悬浮条入口</small>
+            </div>
+            <div><select id="defaultView" aria-describedby="defaultViewHint"></select></div>
+          </div>
 
-    <div class="row">
-      <div class="lb">每日标准工时<small>用于日历热力图判断某天工时是否不足</small></div>
-      <div class="field">
-        <input type="number" id="dailyTargetHours" min="0" max="24" step="0.5" class="num">
-        <span class="unit">小时 / 天</span>
+          <div class="row">
+            <label class="lb" for="defaultRange">默认时间范围<small>悬浮统计和打开面板时默认使用的区间</small></label>
+            <div><select id="defaultRange"></select></div>
+          </div>
+
+          <div class="row">
+            <label class="lb" for="dateBasis">默认归集口径<small>把一个工作项算到哪一天头上</small></label>
+            <div><select id="dateBasis"></select></div>
+          </div>
+
+          <div class="row">
+            <label class="lb" for="hoursBasis">统计展示口径<small>热力图、日均工时、未填提醒和分组排序拿哪个字段当基准</small></label>
+            <div>
+              <select id="hoursBasis"></select>
+              <div class="hint" id="hoursBasisHint"></div>
+            </div>
+          </div>
+
+          <div class="row">
+            <label class="lb" for="dailyTargetHours">每日标准工时<small>用于日历热力图判断某天工时是否不足</small></label>
+            <div class="field">
+              <input type="number" id="dailyTargetHours" min="0" max="24" step="0.5" class="num">
+              <span class="unit">小时 / 天</span>
+            </div>
+          </div>
+
+          <div class="row">
+            <label class="lb" for="workDiffBasis">达标工时口径<small>“工时偏差”和“截止今日工时偏差”拿哪组工时与工作日目标比较</small></label>
+            <div>
+              <select id="workDiffBasis"></select>
+              <div class="hint" id="workDiffBasisHint"></div>
+            </div>
+          </div>
+
+          <div class="row">
+            <label class="lb" for="taskScope">任务状态范围<small>全部任务，或仅统计云效已标记完成的任务</small></label>
+            <div><select id="taskScope"></select></div>
+          </div>
+
+          <div class="row">
+            <div class="lb">排除已取消<small>状态名里带「取消」的工作项不计入统计</small></div>
+            <div><label class="check"><input type="checkbox" id="excludeCancelled"><span>统计时排除已取消的工作项</span></label></div>
+          </div>
+
+          <div class="row">
+            <div class="lb">未填工时提醒<small>统计范围里没填工时的任务标红、置顶，合计条上也会显示条数</small></div>
+            <div><label class="check"><input type="checkbox" id="warnMissingEst"><span>提醒没填工时的任务（按上面的统计展示口径）</span></label></div>
+          </div>
+        </section>
+        <section class="card" id="appearance">
+          <h2>悬浮条与主题</h2>
+          <div class="row">
+            <label class="lb" for="theme">主题</label>
+            <div><select id="theme"></select></div>
+          </div>
+
+          <div class="row">
+            <div class="lb">列表页合计条<small>在云效工作项列表页底部常驻一条合计</small></div>
+            <div><label class="check"><input type="checkbox" id="showSummaryBar"><span>显示列表页合计条</span></label></div>
+          </div>
+
+          <div class="row top">
+            <div class="lb">悬浮条显示项<small>不选择时沿用当前默认样式；自定义后「范围」固定显示</small></div>
+            <div>
+              <div class="metric-picks" id="summaryBarItems"></div>
+              <div class="metric-foot">
+                <span class="metric-note" id="summaryBarItemsNote"></span>
+                <button class="btn sm" id="summaryBarItemsReset" type="button" hidden>恢复默认显示</button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="card" id="write">
+          <h2>写入权限</h2>
+          <div class="row top">
+            <div class="lb">写入模式<small>面板明细里修改工时（预计 / 实际）和计划开始 / 完成时间后如何处理</small></div>
+            <div class="radios">
+              <label>
+                <input type="radio" name="writeMode" value="dryRun">
+                <span>只读预演（dry-run）<small>只显示「旧值 → 新值」，不向云效发送任何写请求。推荐。</small></span>
+              </label>
+              <label>
+                <input type="radio" name="writeMode" value="live">
+                <span>允许写回云效<small>确认后逐条写入云效的工作项字段。</small></span>
+              </label>
+              <div class="warn" id="live-warn" hidden>
+                <strong>注意：写回云效不可撤销。</strong>
+                云效的字段写入接口是从前端脚本里扫出来的，官方未公开，行为可能随云效改版变化。
+                插件会「先读原值 → 写入 → 再读复核」并逐条列出改动，但仍请先在少量工作项上验证，
+                确认无误后再批量提交。误写的值需要你自己在云效里改回来。
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
-    </div>
 
-    <div class="row">
-      <div class="lb">默认归集口径<small>把一个工作项算到哪一天头上</small></div>
-      <div><select id="dateBasis"></select></div>
-    </div>
+      <section class="card" id="fields">
+        <h2>
+          工时字段映射
+          <span class="tools"><button class="btn" id="btn-redetect" type="button">重新探测</button></span>
+        </h2>
+        <p class="hint">
+          工时字段的 identifier 每个企业都不一样，插件会在云效页面里自动探测并缓存到本地。
+          本页是扩展页面，无法直接访问云效接口，所以这里只展示已缓存的结果；
+          「重新探测」会通知一个已打开的云效标签页重新探测。手动保存后的映射标记为「手动」，自动探测不会再覆盖它。
+        </p>
+        <div id="fieldmaps"></div>
+      </section>
 
-    <div class="row">
-      <div class="lb">任务状态范围<small>全部任务，或仅统计云效已标记完成的任务</small></div>
-      <div><select id="taskScope"></select></div>
-    </div>
+      <section class="card" id="people">
+        <h2>通讯录</h2>
+        <p class="hint">
+          云效没有可用的成员搜索接口，团队统计的同事名单靠面板里的「从当前视图导入同事」逐步积累。
+          这里可以删掉不再需要的人。
+        </p>
+        <div id="contacts"></div>
+      </section>
 
-    <div class="row">
-      <div class="lb">达标工时口径<small>“工时偏差”和“截止今日工时偏差”拿哪组工时与工作日目标比较</small></div>
-      <div>
-        <select id="workDiffBasis"></select>
-        <div class="hint" id="workDiffBasisHint"></div>
-      </div>
-    </div>
+      <section class="card danger" id="local-data">
+        <h2>本地数据</h2>
+        <p class="hint">清除后字段映射需要重新探测，通讯录需要重新积累，偏好设置回到默认值。云效上的数据不受影响。</p>
+        <button class="btn danger" id="btn-clear" type="button">清除全部本地数据</button>
+      </section>
 
-    <div class="row">
-      <div class="lb">默认时间范围<small>悬浮统计和打开面板时默认使用的区间</small></div>
-      <div><select id="defaultRange"></select></div>
-    </div>
-
-    <div class="row top">
-      <div class="lb">悬浮条显示项<small>不选择时沿用当前默认样式；自定义后「范围」固定显示</small></div>
-      <div>
-        <div class="metric-picks" id="summaryBarItems"></div>
-        <div class="metric-foot">
-          <span class="metric-note" id="summaryBarItemsNote"></span>
-          <button class="btn sm" id="summaryBarItemsReset" type="button" hidden>恢复默认显示</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="row">
-      <div class="lb">排除已取消<small>状态名里带「取消」的工作项不计入统计</small></div>
-      <div><label class="check"><input type="checkbox" id="excludeCancelled"><span>统计时排除已取消的工作项</span></label></div>
-    </div>
-
-    <div class="row">
-      <div class="lb">统计展示口径<small>热力图、日均工时、未填提醒和分组排序拿哪个字段当基准</small></div>
-      <div>
-        <select id="hoursBasis"></select>
-        <div class="hint" id="hoursBasisHint"></div>
-      </div>
-    </div>
-
-    <div class="row">
-      <div class="lb">未填工时提醒<small>统计范围里没填工时的任务标红、置顶，合计条上也会显示条数</small></div>
-      <div><label class="check"><input type="checkbox" id="warnMissingEst"><span>提醒没填工时的任务（按上面的统计展示口径）</span></label></div>
-    </div>
-
-    <div class="row">
-      <div class="lb">列表页合计条<small>在云效工作项列表页底部常驻一条合计</small></div>
-      <div><label class="check"><input type="checkbox" id="showSummaryBar"><span>显示列表页合计条</span></label></div>
-    </div>
-
-    <div class="row">
-      <div class="lb">主题</div>
-      <div><select id="theme"></select></div>
-    </div>
-
-    <div class="row top">
-      <div class="lb">写入模式<small>面板明细里修改工时（预计 / 实际）和计划开始 / 完成时间后如何处理</small></div>
-      <div class="radios">
-        <label>
-          <input type="radio" name="writeMode" value="dryRun">
-          <span>只读预演（dry-run）<small>只显示「旧值 → 新值」，不向云效发送任何写请求。推荐。</small></span>
-        </label>
-        <label>
-          <input type="radio" name="writeMode" value="live">
-          <span>允许写回云效<small>确认后逐条写入云效的工作项字段。</small></span>
-        </label>
-        <div class="warn" id="live-warn" hidden>
-          <strong>注意：写回云效不可撤销。</strong>
-          云效的字段写入接口是从前端脚本里扫出来的，官方未公开，行为可能随云效改版变化。
-          插件会「先读原值 → 写入 → 再读复核」并逐条列出改动，但仍请先在少量工作项上验证，
-          确认无误后再批量提交。误写的值需要你自己在云效里改回来。
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>
-      工时字段映射
-      <span class="tools"><button class="btn" id="btn-redetect" type="button">重新探测</button></span>
-    </h2>
-    <p class="hint">
-      工时字段的 identifier 每个企业都不一样，插件会在云效页面里自动探测并缓存到本地。
-      本页是扩展页面，无法直接访问云效接口，所以这里只展示已缓存的结果；
-      「重新探测」会通知一个已打开的云效标签页重新探测。手动保存后的映射标记为「手动」，自动探测不会再覆盖它。
-    </p>
-    <div id="fieldmaps"></div>
-  </section>
-
-  <section class="card">
-    <h2>通讯录</h2>
-    <p class="hint">
-      云效没有可用的成员搜索接口，团队统计的同事名单靠面板里的「从当前视图导入同事」逐步积累。
-      这里可以删掉不再需要的人。
-    </p>
-    <div id="contacts"></div>
-  </section>
-
-  <section class="card danger">
-    <h2>危险区</h2>
-    <p class="hint">清除后字段映射需要重新探测，通讯录需要重新积累，偏好设置回到默认值。云效上的数据不受影响。</p>
-    <button class="btn danger" id="btn-clear" type="button">清除全部本地数据</button>
-  </section>
-
-  <footer class="foot">
-    <span id="foot-ver">云效工时统计</span>
-    <details>
-      <summary>隐私说明</summary>
-      <p>
-        本插件不收集、不上传任何数据，也没有任何埋点或远程配置。
-        所有统计都在你的浏览器里完成，网络请求只发往你正在使用的云效（devops.aliyun.com）；
-        设置、字段映射和通讯录只保存在浏览器本地的 chrome.storage.local 里，
-        随时可以用上面的「清除全部本地数据」删掉。插件不含任何第三方脚本或远程资源。
-      </p>
-    </details>
-  </footer>
+      <footer class="foot">
+        <span id="foot-ver">云效工时统计</span>
+        <details>
+          <summary>隐私说明</summary>
+          <p>
+            本插件不收集、不上传任何数据，也没有任何埋点或远程配置。
+            所有统计都在你的浏览器里完成，网络请求只发往你正在使用的云效（devops.aliyun.com）；
+            设置、字段映射和通讯录只保存在浏览器本地的 chrome.storage.local 里，
+            随时可以用上面的「清除全部本地数据」删掉。插件不含任何第三方脚本或远程资源。
+          </p>
+        </details>
+      </footer>
+    </main>
+  </div>
 
 </div>
 

@@ -26,6 +26,7 @@
       taskScope: 'all',          // 'all' | 'completed'，仅影响本地展示与统计，不改变区间快照
       // 工作日目标偏差采用的有效工时：逐任务取预计/实际较大值，或固定使用其中一列。
       workDiffBasis: 'max',      // 'max' | 'estimated' | 'actual'
+      defaultView: 'personal',  // 'personal' | 'team'
       defaultRange: 'thisWeek',
       // 空数组保持旧版悬浮条样式；非空时按所选概览指标显示，range 由 summaryItems 强制保留。
       summaryBarItems: [],
@@ -158,6 +159,12 @@
   function get() {
     return rawGet().then(function (raw) {
       return deepMerge(DEFAULTS, raw);
+    });
+  }
+
+  function getPrefs() {
+    return callArea('get', 'prefs').then(function (raw) {
+      return deepMerge(DEFAULTS.prefs, raw && raw.prefs);
     });
   }
 
@@ -784,6 +791,7 @@
   NS.store = {
     DEFAULTS: deepFreeze(clone(DEFAULTS)),
     get: get,
+    getPrefs: getPrefs,
     set: set,
     setPrefs: setPrefs,
     getFieldMap: getFieldMap,

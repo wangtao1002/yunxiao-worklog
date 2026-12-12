@@ -14,6 +14,7 @@
 
   const NS = (window.YXWT = window.YXWT || {});
   const HOST_ID = 'yxwt-options-host';
+  let restoreFocus = null;
 
   function warn(e) {
     try {
@@ -27,6 +28,10 @@
     const host = document.getElementById(HOST_ID);
     if (host && host.parentNode) host.parentNode.removeChild(host);
     document.removeEventListener('keydown', onEsc, true);
+    if (restoreFocus) {
+      restoreFocus();
+      restoreFocus = null;
+    }
   }
 
   function onEsc(e) {
@@ -43,7 +48,7 @@
     const host = document.createElement('div');
     host.id = HOST_ID;
     host.style.cssText = [
-      'position:fixed', 'inset:0', 'z-index:2147483001',
+      'position:fixed', 'inset:0', 'z-index:2147483200',
       'background:rgba(10,15,25,.46)', 'display:flex',
       'align-items:center', 'justify-content:center', 'padding:24px'
     ].join(';');
@@ -76,6 +81,18 @@
 
         // 设置页里点「打开云效」之类的链接要开新标签，别把设置页自己顶掉
         Array.prototype.forEach.call(doc.querySelectorAll('a[href]'), function (a) {
+          const href = a.getAttribute('href');
+          if (href.startsWith('#')) {
+            a.addEventListener('click', function (event) {
+              const target = doc.getElementById(href.slice(1));
+              if (!target) return;
+              event.preventDefault();
+              target.tabIndex = -1;
+              target.focus({ preventScroll: true });
+              target.scrollIntoView({ block: 'start' });
+            });
+            return;
+          }
           a.target = '_blank';
           a.rel = 'noopener noreferrer';
         });
@@ -94,6 +111,7 @@
         close.addEventListener('click', closeOptions);
         doc.body.insertBefore(close, doc.body.firstChild);
         doc.addEventListener('keydown', onEsc);
+        restoreFocus = NS.ui.focusDialog(doc, doc.body, close);
 
         if (typeof NS.__optionsApp === 'function') NS.__optionsApp(win, doc);
       } catch (e) {

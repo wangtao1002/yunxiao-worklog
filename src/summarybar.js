@@ -40,16 +40,16 @@
   };
 
   const DARK_TOKENS = [
-    '--yxwt-fg:#e6e8ee;',
-    '--yxwt-bar-bg:rgba(24,26,32,.94);',
+    '--yxwt-fg:#e5f0ec;',
+    '--yxwt-bar-bg:rgba(24,38,35,.96);',
     '--yxwt-border:rgba(255,255,255,.16);',
     '--yxwt-shadow:0 6px 20px rgba(0,0,0,.35);',
     '--yxwt-drag-shadow:0 10px 28px rgba(0,0,0,.45);',
-    '--yxwt-muted:#aab4c4;',
-    '--yxwt-dim:#aab4c4;',
-    '--yxwt-accent:#8ba8ff;',
-    '--yxwt-accent-ink:#0d1220;',
-    '--yxwt-accent-soft:rgba(139,168,255,.16);',
+    '--yxwt-muted:#a5bfb5;',
+    '--yxwt-dim:#a5bfb5;',
+    '--yxwt-accent:#6be0c1;',
+    '--yxwt-accent-ink:#0b211b;',
+    '--yxwt-accent-soft:rgba(107,224,193,.14);',
     '--yxwt-good:#3ddc97;',
     '--yxwt-warn:#f5a524;',
     '--yxwt-bad:#ff8275;',
@@ -61,13 +61,13 @@
     // 宽度按内容走，默认停在右下角，位置记在本地。
     '.yxwt-sb{',
     '  position:fixed;z-index:2147483000;',
-    '  box-sizing:border-box;height:32px;padding:0 6px 0 10px;',
-    '  display:inline-flex;align-items:center;gap:10px;width:max-content;max-width:none;',
-    '  border-radius:16px;cursor:grab;user-select:none;touch-action:none;',
+    '  box-sizing:border-box;height:38px;padding:0 6px 0 8px;',
+    '  display:inline-flex;align-items:center;gap:9px;width:max-content;max-width:calc(100vw - 24px);',
+    '  border-radius:12px;cursor:grab;user-select:none;',
     '  font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;',
     '  font-size:12px;line-height:1;letter-spacing:.01em;',
-    '  color:var(--yxwt-fg,#1d2333);',
-    '  background:var(--yxwt-bar-bg,rgba(255,255,255,.84));',
+    '  color:var(--yxwt-fg,#182c28);',
+    '  background:var(--yxwt-bar-bg,rgba(255,255,255,.94));',
     '  -webkit-backdrop-filter:saturate(180%) blur(14px);',
     '  backdrop-filter:saturate(180%) blur(14px);',
     '  border:1px solid var(--yxwt-border,rgba(17,24,39,.12));',
@@ -83,14 +83,14 @@
     '.yxwt-sb__brand{',
     '  flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;',
     '  padding:3px 8px;border-radius:999px;font-size:12px;font-weight:600;',
-    '  color:var(--yxwt-accent,#2f6bff);',
-    '  background:var(--yxwt-accent-soft,rgba(47,107,255,.10));',
+    '  color:var(--yxwt-accent,#086f61);',
+    '  background:var(--yxwt-accent-soft,rgba(8,111,97,.11));',
     '}',
     '.yxwt-sb__dot{width:6px;height:6px;border-radius:50%;background:currentColor;}',
-    // 指标值必须完整可读：消息区和整条浮标都按内容宽度展开，不收缩、不滚动、不显示省略号。
+    // 窄屏只在指标区横向滚动，操作按钮始终可用。
     '.yxwt-sb__msg{',
-    '  flex:0 0 auto;min-width:max-content;display:flex;align-items:center;gap:14px;',
-    '  overflow:visible;white-space:nowrap;',
+    '  flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:12px;',
+    '  overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;white-space:nowrap;',
     '}',
     '.yxwt-sb__item{display:inline-flex;align-items:baseline;gap:5px;',
     '  flex:0 0 auto;min-width:max-content;overflow:visible;}',
@@ -105,9 +105,9 @@
     '.yxwt-sb__text.is-error{color:var(--yxwt-danger,#c62f2f);}',
     '.yxwt-sb__btn{',
     '  flex:0 0 auto;appearance:none;border:0;cursor:pointer;',
-    '  height:22px;padding:0 10px;border-radius:6px;',
+    '  height:28px;padding:0 10px;border-radius:7px;',
     '  font-family:inherit;font-size:12px;font-weight:600;',
-    '  color:var(--yxwt-accent-ink,#fff);background:var(--yxwt-accent,#2f6bff);',
+    '  color:var(--yxwt-accent-ink,#fff);background:var(--yxwt-accent,#086f61);',
     '  transition:filter .15s ease,transform .15s ease;',
     '}',
     '.yxwt-sb__btn:hover{filter:brightness(1.08);}',
@@ -119,16 +119,16 @@
     '}',
     '.yxwt-sb__icon{',
     '  flex:0 0 auto;appearance:none;border:0;cursor:pointer;background:transparent;',
-    '  width:20px;height:20px;border-radius:5px;line-height:1;font-size:12px;font-family:inherit;',
+    '  width:26px;height:26px;border-radius:6px;line-height:1;font-size:12px;font-family:inherit;',
     '  color:var(--yxwt-muted,#6b7280);',
     '}',
-    '.yxwt-sb__icon:hover{background:var(--yxwt-accent-soft,rgba(47,107,255,.10));}',
+    '.yxwt-sb__icon:hover{background:var(--yxwt-accent-soft,rgba(8,111,97,.11));}',
     '.yxwt-sb__btn:focus-visible,.yxwt-sb__icon:focus-visible,.yxwt-sb__retry:focus-visible{',
-    '  outline:2px solid var(--yxwt-accent,#2f6bff);outline-offset:2px;',
+    '  outline:2px solid var(--yxwt-accent,#086f61);outline-offset:2px;',
     '}',
     '@media (max-width:720px){',
     '  .yxwt-sb{gap:8px;padding:0 6px;}',
-    '  .yxwt-sb__brand{display:none;}',
+    '  .yxwt-sb__name{display:none;}',
     '  .yxwt-sb__msg{gap:10px;}',
     '}',
     '@media (prefers-color-scheme:dark){',
@@ -528,6 +528,8 @@
     if (!bar) return;
     if (on) bar.classList.add('is-mini');
     else bar.classList.remove('is-mini');
+    state.els.brand.setAttribute('aria-expanded', String(!on));
+    state.els.brand.setAttribute('aria-label', on ? '展开工时统计条' : '折叠工时统计条');
     keepInView();
   }
 
@@ -548,6 +550,8 @@
     if (!bar) return;
     const r = bar.getBoundingClientRect();
     if (!r.width) return;
+    const msg = state.els.msg;
+    msg.tabIndex = msg.scrollWidth > msg.clientWidth ? 0 : -1;
     const p = clampPos(r.left, r.top, r.width, r.height);
     bar.style.left = p.x + 'px';
     bar.style.top = p.y + 'px';
@@ -574,6 +578,8 @@
       const button = t && t.closest ? t.closest('button') : null;
       const brandButton = button && button.classList.contains('yxwt-sb__brand');
       if (button && !brandButton) return;
+      const msg = state.els && state.els.msg;
+      if (msg && msg.contains(t) && msg.scrollWidth > msg.clientWidth) return;
       dragging = true;
       moved = false;
       sx = e.clientX; sy = e.clientY;
@@ -654,8 +660,13 @@
       toggleMini();
     });
     const msg = el('div', 'yxwt-sb__msg');
+    msg.setAttribute('role', 'region');
+    msg.setAttribute('aria-label', '区间工时指标');
     const btn = el('button', 'yxwt-sb__btn', '详细统计');
-    if (btn.setAttribute) btn.setAttribute('type', 'button');
+    if (btn.setAttribute) {
+      btn.setAttribute('type', 'button');
+      btn.title = '按设置中的默认视图打开统计';
+    }
 
     // 设置入口：合计条上原本没有任何指引，用户想关掉只能自己去扩展管理里翻
     const gear = el('button', 'yxwt-sb__icon', '⚙');
@@ -691,7 +702,7 @@
       unmount();
     });
 
-    return { bar: bar, msg: msg, btn: btn };
+    return { bar: bar, brand: brand, msg: msg, btn: btn };
   }
 
   function openOptions() {
@@ -736,6 +747,7 @@
     applyMini(!!(state.prefs && state.prefs[MINI_KEY]));
     applyPos(state.prefs && state.prefs[POS_KEY]);
     makeDraggable(state.els.bar);
+    window.addEventListener('resize', keepInView);
     return true;
   }
 
@@ -743,6 +755,7 @@
     state.seq++;   // 让在途请求的结果失效
     abortInFlight();
     if (!state.mounted) return;
+    window.removeEventListener('resize', keepInView);
     try {
       if (NS.ui && typeof NS.ui.unmount === 'function') NS.ui.unmount(HOST_ID);
     } catch (e) {
@@ -759,12 +772,12 @@
 
   function openPanel() {
     const panel = NS.panel;
-    if (!panel || typeof panel.open !== 'function') {
+    if (!panel || typeof panel.openDefault !== 'function') {
       warn('面板模块未就绪');
       return;
     }
     try {
-      const r = panel.open();
+      const r = panel.openDefault();
       if (r && typeof r.catch === 'function') r.catch(warn);
     } catch (e) {
       warn(e);
@@ -787,6 +800,7 @@
       msg.appendChild(el('span', 'yxwt-sb__text', text));
     }
     state.errored = !!isError;
+    keepInView();
   }
 
   function setMetrics(items, title) {
@@ -951,7 +965,7 @@
     if (missing > 0) {
       const what = state.prefs && state.prefs.hoursBasis === 'actual' ? '「实际工时」'
         : (state.prefs && state.prefs.hoursBasis === 'both' ? '工时（预计或实际缺一个就算）' : '「预计工时」');
-      title += '\n⚠ ' + missing + ' 条没填' + what + '，上面的合计是偏低的；点「详细统计」可以标红置顶看是哪些。';
+      title += '\n⚠ ' + missing + ' 条没填' + what + '，合计可能偏低。可在个人统计的「任务明细」查看。';
     }
     if (memberErrors && memberErrors.length) title += '\n⚠ ' + memberErrors.length + ' 位成员加载失败，本次统计不含其数据。';
     if (truncated) title += '\n数据达到分页上限，统计可能不完整。';
@@ -988,6 +1002,8 @@
     addPagePadding();   // SPA 换页后滚动容器可能换了，重算一次避让
     const seq = ++state.seq;
     abortInFlight();
+    const controller = new AbortController();
+    state.abort = controller;
 
     renderLoading(0, 0);
 
@@ -1007,8 +1023,7 @@
       const monthRange = NS.rangeData.currentMonthRange();
       const isCurrentMonth = query.start === monthRange.start && query.end === monthRange.end;
       let daily = null;
-      // 次日首次访问自动全量刷新本月。面板同时打开时会复用 rangeData 内的同一个在途请求。
-      if (!(force && isCurrentMonth)) {
+      if (!force && isCurrentMonth) {
         daily = await NS.rangeData.refreshThisMonthIfNeeded(scope, prefs, {
           onProgress: function (p) {
             if (seq === state.seq) setText('自动刷新本月… ' + p.done + '/' + p.total + ' 人', false);
@@ -1021,6 +1036,7 @@
       if (!snapshot && isCurrentMonth && daily && daily.error) throw daily.error;
       if (!snapshot) {
         snapshot = await NS.rangeData.fetchSnapshot(scope, Object.assign({}, query, {
+          signal: controller.signal,
           onProgress: function (p) {
             if (seq === state.seq) setText('统计中… ' + p.done + '/' + p.total + ' 人', false);
           }
@@ -1045,10 +1061,15 @@
       const missing = canWarnMissing ? NS.stats.missingHours(rows, missBasis).count : 0;
       renderResult(sum, hasFieldMap, !!snapshot.truncated, range, snapshot.savedAt, missing,
         snapshot.memberErrors, rows, scope.members.length);
+      if (!force && !isCurrentMonth) {
+        NS.rangeData.refreshThisMonthIfNeeded(scope, prefs).catch(warn);
+      }
     } catch (e) {
       if (seq !== state.seq || isAbort(e)) return;
       warn(e);
       renderError(e);
+    } finally {
+      if (state.abort === controller) state.abort = null;
     }
   }
 

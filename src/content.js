@@ -26,8 +26,7 @@
     if (!NS || !NS.panel || typeof NS.panel.toggle !== 'function') {
       throw new Error('面板模块未就绪');
     }
-    const r = NS.panel.toggle();
-    if (r && typeof r.catch === 'function') r.catch(warn);
+    return NS.panel.toggle();
   }
 
   /** 焦点在输入类控件里时不抢快捷键；面板自己的输入框在 shadow DOM 里，要用 composedPath 取真实目标 */
@@ -52,8 +51,10 @@
     if (!isH || isEditableTarget(e)) return;
     e.preventDefault();
     e.stopPropagation();
+    if (e.repeat) return;
     try {
-      togglePanel();
+      const result = togglePanel();
+      if (result && typeof result.catch === 'function') result.catch(warn);
     } catch (err) {
       warn(err);
     }
@@ -90,12 +91,19 @@
       return true;                                           // 异步回响应，必须占住通道
     }
     if (msg.type !== TOGGLE_MSG) return undefined;
+    function fail(error) {
+      warn(error);
+      sendResponse({ ok: false, error: (error && error.message) || String(error) });
+    }
     try {
-      togglePanel();
+      const result = togglePanel();
+      if (result && typeof result.then === 'function') {
+        result.then(function () { sendResponse({ ok: true }); }, fail);
+        return true;
+      }
       sendResponse({ ok: true });
-    } catch (e) {
-      warn(e);
-      sendResponse({ ok: false, error: (e && e.message) || String(e) });
+    } catch (error) {
+      fail(error);
     }
     return false;
   }

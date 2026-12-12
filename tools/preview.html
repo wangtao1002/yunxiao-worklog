@@ -118,8 +118,7 @@
     setTimeout(() => {
       const host = document.getElementById('yxwt-panel');
       if (!host) return;
-      const btn = [...host.shadowRoot.querySelectorAll('button')]
-        .find((x) => x.textContent.trim() === '刷新此区间' || x.textContent.trim() === '加载此区间');
+      const btn = host.shadowRoot.querySelector('[data-focus-key="refresh"]');
       if (btn) btn.click();
     }, 120);
   }

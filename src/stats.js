@@ -637,6 +637,7 @@
     filterByTaskScope: filterByTaskScope,
     workHoursTotal: workHoursTotal,
     groupBy: groupBy,
+    groupKeyOf: groupKeyOf,
     byDay: byDay,
     byMember: byMember,
     overdue: overdue,

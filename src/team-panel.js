@@ -11,20 +11,29 @@
   const QUERY_CONCURRENCY = 6;
   const CSS = [
     '.tmt-mask.yx-hide{display:none !important;}',
-    '.tmt-panel{max-width:1200px;}',
-    '.tmt-logo{width:29px;height:29px;display:grid;place-items:center;border-radius:9px;',
+    '.tmt-panel{max-width:1320px;height:min(920px,calc(100dvh - 56px));border-radius:18px;}',
+    '.tmt-logo{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;',
     '  background:var(--yx-accent);color:var(--yx-on-accent);font-weight:700;}',
-    '.tmt-org{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;',
-    '  padding:3px 9px;border-radius:20px;background:var(--yx-surface-2);color:var(--yx-text-dim);font-size:12px;}',
-    '.tmt-filter{display:flex;flex-direction:column;gap:9px;padding:12px 16px;',
+    '.tmt-heading{min-width:0;}.tmt-heading .yx-title{font-size:17px;}',
+    '.tmt-org{display:block;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;',
+    '  color:var(--yx-text-dim);font-size:12px;}',
+    '.tmt-filter{display:flex;flex-direction:column;gap:8px;padding:12px 18px;',
     '  background:var(--yx-surface);border-bottom:1px solid var(--yx-border);}',
     '.tmt-filter .yx-row{gap:7px;}',
-    '.tmt-date{width:140px;}',
-    '.tmt-layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:14px;align-items:start;}',
+    '.tmt-filter .yx-seg{flex-wrap:wrap;}',
+    '.tmt-filter .yx-seg button{height:30px;}',
+    '.tmt-date{width:132px;}',
+    '.tmt-filterrow{justify-content:space-between;}',
+    '.tmt-advanced{border:1px solid var(--yx-border);border-radius:8px;padding:8px 10px;}',
+    '.tmt-advanced summary,.tmt-transfer summary{cursor:pointer;color:var(--yx-text-dim);}',
+    '.tmt-advanced form,.tmt-transfer .yx-row{margin-top:8px;}',
+    '.tmt-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start;}',
     '.tmt-side,.tmt-report{min-width:0;}',
     '.tmt-side{display:flex;flex-direction:column;gap:10px;}',
     '.tmt-sidehead,.tmt-reporthead{display:flex;align-items:center;gap:8px;justify-content:space-between;}',
     '.tmt-sidehead h2,.tmt-reporthead h2{font-size:14px;margin:0;}',
+    '.tmt-reporthead h2{font-size:16px;}',
+    '.tmt-transfer{margin-top:6px;padding-top:9px;border-top:1px solid var(--yx-border);}',
     '.tmt-groupitem{display:flex;align-items:center;gap:6px;padding:8px 0;',
     '  border-bottom:1px solid var(--yx-border);}',
     '.tmt-groupitem:last-child{border-bottom:0;}',
@@ -44,9 +53,9 @@
     '.tmt-manual button{grid-column:1/-1;}',
     '.tmt-score{display:flex;flex-direction:column;gap:11px;}',
     '.tmt-scorecard{background:var(--yx-surface);border:1px solid var(--yx-border);',
-    '  border-radius:10px;overflow:hidden;}',
+    '  border-radius:12px;overflow:hidden;}',
     '.tmt-scoretop{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;',
-    '  gap:10px;align-items:center;width:100%;padding:12px 14px;border:0;',
+    '  gap:12px;align-items:center;width:100%;padding:14px 16px;border:0;',
     '  background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;}',
     '.tmt-scoretop:hover{background:var(--yx-surface-2);}',
     '.tmt-scoretop:focus-visible{outline:2px solid var(--yx-accent);outline-offset:-2px;}',
@@ -57,8 +66,9 @@
     '  color:var(--yx-accent);background:var(--yx-accent-soft);font-weight:700;}',
     '.tmt-rank.is-incomplete{color:var(--yx-warn);background:var(--yx-surface-2);}',
     '.tmt-scoretitle{font-weight:650;font-size:14px;}',
-    '.tmt-metrics{display:flex;gap:14px;flex-wrap:wrap;justify-content:flex-end;font-size:12px;}',
-    '.tmt-metrics strong{font-size:17px;color:var(--yx-text);font-variant-numeric:tabular-nums;}',
+    '.tmt-metrics{display:flex;gap:15px;justify-content:flex-end;font-size:12px;}',
+    '.tmt-metrics>span{display:grid;min-width:50px;}',
+    '.tmt-metrics strong{font-size:20px;color:var(--yx-text);font-variant-numeric:tabular-nums;}',
     '.tmt-metrics .is-main strong{color:var(--yx-accent);}',
     '.tmt-members{border-top:1px solid var(--yx-border);padding:3px 14px 8px;}',
     '.tmt-member{display:grid;grid-template-columns:minmax(0,1fr) 90px 90px 62px;',
@@ -81,9 +91,11 @@
     '  align-items:center;gap:10px;color:var(--yx-text-dim);}',
     '.tmt-empty strong{font-size:16px;color:var(--yx-text);}',
     '.tmt-footmsg{font-size:12px;color:var(--yx-text-dim);}',
-    '@media(max-width:820px){.tmt-layout{grid-template-columns:1fr;}.tmt-scoretop{grid-template-columns:40px minmax(0,1fr) auto;}',
+    '@media(max-width:820px){.tmt-layout{grid-template-columns:1fr;}.tmt-scoretop{grid-template-columns:36px minmax(0,1fr) auto;}',
     '  .tmt-metrics{grid-column:2;justify-content:flex-start;}.tmt-expand{grid-column:3;grid-row:1/3;}',
-    '  .tmt-member{grid-template-columns:minmax(0,1fr) 70px 70px 45px;}}'
+    '  .tmt-member{grid-template-columns:minmax(0,1fr) 48px 48px 35px;}}',
+    '@media(max-width:600px){.tmt-panel{height:100dvh;max-height:100dvh;}.tmt-filter{padding:10px 12px;}',
+    '  .tmt-panel .yx-head,.tmt-panel .yx-body{padding-inline:12px;}.tmt-org{max-width:none;}}'
   ].join('\n');
 
   const state = {
@@ -100,6 +112,8 @@
     start: '',
     end: '',
     dateBasis: 'planEnd',
+    dateDraft: null,
+    filtersOpen: false,
     basis: 'est',
     scope: null,
     snapshot: null,
@@ -183,7 +197,7 @@
 
   function ensureMounted() {
     if (state.mounted) return;
-    const mounted = NS.ui.mount(HOST_ID);
+    const mounted = NS.ui.mount(HOST_ID, { modal: true });
     refs.root = mounted.root;
     refs.host = mounted.host;
     const style = document.createElement('style');
@@ -192,20 +206,28 @@
     const mask = el('div', 'yx-mask tmt-mask yx-hide');
     mask.onclick = function (event) { if (event.target === mask) close(); };
     const panel = el('div', 'yx-panel tmt-panel');
+    refs.dialog = panel;
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-labelledby', HOST_ID + '-title');
     const head = el('div', 'yx-head');
+    const title = el('h1', 'yx-title', '小组工时统计');
+    title.id = HOST_ID + '-title';
+    title.tabIndex = -1;
+    refs.title = title;
     refs.org = el('span', 'tmt-org', '正在识别组织…');
     add(head,
-      el('span', 'tmt-logo', 'H'),
-      el('h1', 'yx-title', '小组工时统计'),
-      refs.org,
+      add(el('span', 'tmt-logo'), NS.ui.icon('users', 20)),
+      add(el('div', 'tmt-heading'), title, refs.org),
       el('span', 'yx-grow'),
-      button('返回总览', backToOverview, 'is-ghost'),
+      button('个人统计', openPersonal, 'is-ghost'),
       button('关闭', close, 'is-ghost')
     );
     refs.filters = el('div', 'tmt-filter');
     refs.body = el('div', 'yx-body');
     const foot = el('div', 'yx-foot');
     refs.foot = el('span', 'tmt-footmsg', '自定义小组只保存在本机当前浏览器。');
+    refs.foot.setAttribute('role', 'status');
     add(foot, refs.foot);
     add(panel, head, refs.filters, refs.body, foot);
     add(mask, panel);
@@ -235,6 +257,7 @@
     state.importing = false;
     refs.mask.classList.add('yx-hide');
     unlockScroll();
+    if (refs.restoreFocus) refs.restoreFocus();
   }
 
   function showOrgChanged() {
@@ -271,7 +294,7 @@
     return false;
   }
 
-  function backToOverview() {
+  function openPersonal() {
     close();
     NS.panel.open();
   }
@@ -300,87 +323,107 @@
     state.rangeKey = key;
     state.start = preset.start;
     state.end = preset.end;
+    state.dateDraft = null;
     state.rangeError = '';
+    state.filtersOpen = false;
     renderFilters();
     load(true);
   }
 
   function onCustomDate(start, end) {
+    if (!start || !end || start > end) {
+      state.rangeError = !start || !end ? '请选择完整的开始和结束日期。' : '开始日期不能晚于结束日期。';
+      renderFilters();
+      return;
+    }
     state.start = start;
     state.end = end;
     state.rangeKey = 'custom';
-    if (!start || !end || start > end) {
-      cancelLoad();
-      state.loading = false;
-      state.scope = null;
-      state.snapshot = null;
-      state.progress = null;
-      state.rangeError = !start || !end ? '请选择完整的开始和结束日期。' : '开始日期不能晚于结束日期。';
-      renderFilters();
-      renderReport();
-      renderFoot();
-      return;
-    }
     state.rangeError = '';
+    state.filtersOpen = false;
     renderFilters();
     load(true);
   }
 
   function renderFilters() {
     if (!refs.filters) return;
+    const active = refs.root.activeElement;
+    const focusKey = active && active.dataset.focusKey;
     const box = clear(refs.filters);
-    const row1 = el('div', 'yx-row');
-    add(row1, el('span', 'yx-label', '时间范围'));
+    const row = el('div', 'yx-row tmt-filterrow');
     const presets = el('div', 'yx-seg');
+    presets.setAttribute('role', 'group');
+    presets.setAttribute('aria-label', '小组快捷时间范围');
     U.rangePresets().forEach(function (preset) {
-      const b = el('button', state.rangeKey === preset.key ? 'is-on' : '', preset.label);
-      b.type = 'button';
-      b.onclick = function () { applyRangePreset(preset.key); };
-      add(presets, b);
+      const selected = state.rangeKey === preset.key;
+      const control = button(preset.label, function () { applyRangePreset(preset.key); });
+      control.className = selected ? 'is-on' : '';
+      control.dataset.focusKey = 'preset-' + preset.key;
+      control.setAttribute('aria-pressed', String(selected));
+      add(presets, control);
     });
-    const start = input('date', state.start, '', 'tmt-date');
-    const end = input('date', state.end, '', 'tmt-date');
-    start.setAttribute('aria-label', '开始日期');
-    end.setAttribute('aria-label', '结束日期');
-    start.onchange = function () { onCustomDate(start.value, end.value); };
-    end.onchange = function () { onCustomDate(start.value, end.value); };
-    add(row1, presets, start, el('span', 'yx-label', '至'), end);
+    const refresh = button(state.loading ? '查询中…' : '刷新', function () { load(false); });
+    refresh.dataset.focusKey = 'refresh';
+    refresh.disabled = !state.groups.length || !selectedIds().length || state.loading || !state.start || !state.end;
+    const sort = el('select', 'yx-select');
+    sort.dataset.focusKey = 'rank';
+    [['est', '预计工时'], ['act', '实际工时']].forEach(function ([key, label]) {
+      const item = el('option', '', label);
+      item.value = key;
+      add(sort, item);
+    });
+    sort.value = state.basis;
+    sort.onchange = function () {
+      state.basis = sort.value;
+      renderReport();
+    };
+    add(row, presets, add(el('div', 'yx-row'),
+      add(el('label', 'yx-row'), el('span', 'yx-label', '排名口径'), sort), refresh));
+    add(box, row);
 
-    const row2 = el('div', 'yx-row');
-    add(row2, el('span', 'yx-label', '任务归集日期'));
+    const advanced = el('details', 'tmt-advanced');
+    advanced.open = state.filtersOpen;
+    advanced.ontoggle = function () {
+      if (advanced.isConnected) state.filtersOpen = advanced.open;
+    };
+    const title = el('summary', '', '日期与口径');
+    title.dataset.focusKey = 'advanced';
+    const form = el('form', 'yx-row');
+    const draft = state.dateDraft || (state.dateDraft = { start: state.start, end: state.end });
+    for (const [key, label] of [['start', '开始日期'], ['end', '结束日期']]) {
+      const control = input('date', draft[key], '', 'tmt-date');
+      control.dataset.focusKey = key;
+      control.oninput = function () { draft[key] = control.value; };
+      if (state.rangeError) control.setAttribute('aria-invalid', 'true');
+      add(form, add(el('label', 'yx-row'), el('span', 'yx-label', label), control));
+    }
+    const apply = button('应用日期');
+    apply.type = 'submit';
+    apply.dataset.focusKey = 'dates';
+    form.onsubmit = function (event) {
+      event.preventDefault();
+      onCustomDate(draft.start, draft.end);
+    };
     const dateBasis = el('select', 'yx-select');
-    [
-      ['planEnd', '计划完成时间'],
-      ['finishTime', '实际完成时间'],
-      ['planStart', '计划开始时间']
-    ].forEach(function (pair) {
-      const option = el('option', '', pair[1]);
-      option.value = pair[0];
-      add(dateBasis, option);
-    });
+    dateBasis.dataset.focusKey = 'basis';
+    for (const [key, label] of [['planEnd', '计划完成时间'], ['finishTime', '实际完成时间'], ['planStart', '计划开始时间']]) {
+      const item = el('option', '', label);
+      item.value = key;
+      add(dateBasis, item);
+    }
     dateBasis.value = state.dateBasis;
     dateBasis.onchange = function () {
       state.dateBasis = dateBasis.value;
       load(true);
     };
-    add(row2, dateBasis, el('span', 'yx-label', '排名按'));
-    const basis = el('select', 'yx-select');
-    [['est', '预计工时'], ['act', '实际工时']].forEach(function (pair) {
-      const option = el('option', '', pair[1]);
-      option.value = pair[0];
-      add(basis, option);
-    });
-    basis.value = state.basis;
-    basis.onchange = function () {
-      state.basis = basis.value;
-      renderReport();
-    };
-    const refresh = button('刷新这个区间', function () { load(false); });
-    refresh.disabled = !state.groups.length || !selectedIds().length || state.loading ||
-      !state.start || !state.end || !!state.rangeError;
-    add(row2, basis, refresh);
-    if (state.rangeError) add(row2, note(state.rangeError, 'tmt-alert'));
-    add(box, row1, row2);
+    add(form, apply, add(el('label', 'yx-row'), el('span', 'yx-label', '归集口径'), dateBasis));
+    if (state.rangeError) add(form, note(state.rangeError, 'tmt-alert'));
+    add(box, add(advanced, title, form));
+    if (focusKey) {
+      const control = box.querySelector('[data-focus-key="' + focusKey + '"]') ||
+        (focusKey === 'dates' && title);
+      if (control && !control.disabled) control.focus({ preventScroll: true });
+    }
   }
 
   function render() {
@@ -389,7 +432,7 @@
     const layout = el('div', 'tmt-layout');
     refs.side = el('div', 'tmt-side');
     refs.report = el('div', 'tmt-report');
-    add(layout, refs.side, refs.report);
+    add(layout, refs.report, refs.side);
     add(body, layout);
     renderSide();
     renderReport();
@@ -400,7 +443,9 @@
     const side = clear(refs.side);
     const list = el('div', 'yx-card');
     const head = el('div', 'tmt-sidehead');
-    add(head, el('h2', '', '我的小组'), button('＋ 新建', function () { startEdit(null); }, 'is-primary is-sm'));
+    const create = button('新建小组', function () { startEdit(null); }, 'is-primary is-sm');
+    create.disabled = !state.ctx;
+    add(head, el('h2', '', '管理小组'), create);
     add(list, head);
 		const transfer = el('div', 'yx-row')
 		const exportButton = button('导出小组配置', exportGroups, 'is-sm')
@@ -415,8 +460,8 @@
 		exportButton.disabled = !orgId || !state.groups.length || state.saving
 		importButton.disabled = !orgId || state.saving
 		add(transfer, exportButton, importButton, file)
-		add(list, transfer)
-    if (!state.groups.length) add(list, note('尚未创建小组。创建后才会查询成员工时。'));
+    const config = el('details', 'tmt-transfer');
+    add(config, el('summary', '', '导入或导出配置'), transfer);
     state.groups.forEach(function (group) {
       const item = el('div', 'tmt-groupitem');
       const name = el('span', 'tmt-groupname', group.name);
@@ -430,6 +475,7 @@
       );
       add(list, item);
     });
+    add(list, config);
     add(side, list);
     if (state.editingId !== null) renderEditor();
     add(side, note('成员可加入多个组；每组独立统计，组间有重叠时不要把各组总工时相加。', 'tmt-sidehint'));
@@ -746,11 +792,15 @@
       ? state.start + ' 至 ' + state.end : ''));
     add(header, el('h2', '', '小组排名'), actions);
     add(report, header);
-    if (state.error && !state.ctx) {
+    if (!state.ctx && state.error) {
       const failure = el('div', 'yx-card tmt-empty');
       add(failure, el('strong', '', '无法读取当前组织'), note(state.error),
         button('重试', function () { close(); open(); }, 'is-primary'));
       add(report, failure);
+      return;
+    }
+    if (!state.ctx) {
+      add(report, el('div', 'yx-card tmt-empty', '正在识别当前组织…'));
       return;
     }
     if (!state.groups.length) {
@@ -767,13 +817,9 @@
       add(report, el('div', 'yx-card tmt-empty', '请先给小组添加成员。'));
       return;
     }
-    if (state.rangeError) {
-      add(report, el('div', 'yx-card tmt-empty', state.rangeError));
-      return;
-    }
     if (state.loading && !state.snapshot) {
       const loading = el('div', 'yx-card tmt-empty');
-      add(loading, el('strong', '', '正在查询小组成员工时…'), note('每位成员分别查询，人数较多时需要一些时间。'));
+      add(loading, el('strong', '', '正在查询小组工时…'));
       add(report, loading);
       return;
     }
@@ -938,7 +984,7 @@
       renderFoot();
       return;
     }
-    if (state.rangeError || !state.start || !state.end || state.start > state.end) return;
+    if (!state.start || !state.end || state.start > state.end) return;
     const controller = new AbortController();
     state.loadController = controller;
     state.loading = true;
@@ -1013,6 +1059,7 @@
     state.open = true;
     refs.mask.classList.remove('yx-hide');
     lockScroll();
+    refs.restoreFocus = NS.ui.focusDialog(refs.root, refs.dialog, refs.title);
     state.error = '';
     state.scope = null;
     state.snapshot = null;
@@ -1057,6 +1104,7 @@
         state.rangeKey = preset.key;
         state.start = preset.start;
         state.end = preset.end;
+        state.dateDraft = null;
         state.dateBasis = state.prefs.dateBasis || 'planEnd';
         state.basis = state.prefs.hoursBasis === 'actual' ? 'act' : 'est';
       }

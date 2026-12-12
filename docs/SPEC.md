@@ -66,6 +66,7 @@ const DEFAULTS = {
     dateBasis: 'planEnd',      // 'planEnd' | 'finishTime' | 'planStart'
     taskScope: 'all',          // 'all' | 'completed'，仅影响本地统计展示
     workDiffBasis: 'max',      // 'max' | 'estimated' | 'actual'，工作日目标偏差口径
+    defaultView: 'personal', // 'personal' | 'team'
     defaultRange: 'thisWeek',
     summaryBarItems: [],       // 空数组沿用旧版；非空按选择显示且强制包含 range
     members: [],               // 团队视图里额外纳入的 userId 数组（不含自己）
@@ -398,8 +399,8 @@ members = [me, ...prefs.members(仅当用户选了)]
 单个成员失败不能让整体失败：那个人显示为「加载失败（原因）」，其余照常统计。
 
 区间快照按组织、成员集合、归集口径、起止日期、排除取消开关和字段映射签名精确区分。
-默认区间首次无快照时加载；切换到其它无快照区间只显示「未加载」，由用户点击后仅加载当前区间。
-本月快照记录完整拉取时间；本地自然日变化后首次访问自动重新全量拉取本月。插件写回成功时同步修正所有命中工作项的快照，但不修改完整拉取时间。
+选择区间优先使用精确快照，没有快照时只加载该区间。自定义起止日期在应用后一起生效。
+本月快照记录完整拉取时间。本地自然日变化后首次访问会自动更新本月，查看其它区间时先显示该区间结果。插件写回成功时同步修正所有命中工作项的快照，保留原完整拉取时间。
 概览中的工作日总工时和截止今日工时使用随脚本打包的 2023—2026 法定休假/调休数据；缺失年份退回周一至周五并提示更新脚本。
 
 ## 8. src/summarybar.js → `YXWT.summarybar`
@@ -424,7 +425,7 @@ members = [me, ...prefs.members(仅当用户选了)]
 // 1) 只在 devops.aliyun.com 运行
 // 2) chrome.runtime.onMessage: {type:'YXWT_TOGGLE_PANEL'} -> YXWT.panel.toggle()
 // 3) 初始化 summarybar
-// 4) 快捷键 Alt+H 打开面板（在 input/textarea/contenteditable 里不触发）
+// 4) Alt+H 关闭当前统计面板，未打开时按 prefs.defaultView 开启（输入控件内不触发）
 // 5) 顶层 try/catch，任何异常只 console.warn，不能影响云效本身
 ```
 
